@@ -1,46 +1,80 @@
-# Iteración 1 — planificación de trabajo
+# Iteración 1 — Planificación revisada v4
 
-**Estado:** planificada, no iniciada. **Duración prevista:** 1 al 14 de diciembre de 2026 (14 días, a confirmar frente al campus). **Capacidad propuesta:** 30 horas netas (15 h/semana, hipótesis). **Responsable:** estudiante en Single Scrum.
+> **Estado:** Sprint Backlog propuesto y no iniciado. No se ha implementado ni probado software. La fecha del informe de cierre sigue pendiente de aclaración docente.
 
-## Objetivo (Sprint Goal)
-Disponer de una primera versión reproducible del sistema, basada en Django y PostgreSQL, capaz de autenticar usuarios ficticios y restringir una funcionalidad según el rol asignado.
+**Periodo propuesto:** 1–14/12/2026 (14 días naturales; sujeto a validación por las fechas de Blackboard).  
+**Capacidad:** 30 horas netas estimadas (15 h/semana, hipótesis de planificación).  
+**Metodología:** Single Scrum, desarrollo individual.  
+**Product Backlog aprobado:** https://github.com/users/agustinleoarriola/projects/1/views/1
 
-## Historia de usuario principal
-**HU-I1-01**, refinamiento de PB-020: «Como miembro autorizado del equipo, quiero iniciar sesión y acceder únicamente a las funciones de mi rol para proteger las operaciones del sistema».
+## Sprint Goal
+Entregar una primera versión reproducible con Django y PostgreSQL, autenticación y permisos por rol, y consulta inicial de materias primas ficticias con conversiones exactas entre unidades comerciales y unidades base utilizando `Decimal` y `NUMERIC`.
 
-**Criterios:** (1) login con credenciales correctas; (2) rechazo de incorrectas; (3) una vista interna solo visible para rol autorizado; (4) autorización aplicada en el servidor; (5) pruebas reproducibles y documentadas.
+## Historias de usuario del incremento
 
-## Descomposición técnica
+### HU-I1-01 — Acceso seguro (PB-020)
+**Como** integrante autorizado del equipo, **quiero** iniciar sesión y acceder únicamente a funciones permitidas por mi perfil, **para** proteger las operaciones del sistema.
 
-| Ref. | Origen | Trabajo técnico | Horas | Alcance respecto al PB |
-|---|---|---|---:|---|
-| T1 | PB-002 | Refinar requisitos de acceso y criterios I1 | 3 | Parcial |
-| T2 | PB-003 | Definir actores, perfiles y permisos | 4 | Completo si se valida matriz de 3 roles |
-| T3 | PB-004 | Delimitar arquitectura inicial Django/PostgreSQL | 4 | Parcial |
-| T4 | PB-005 | Diseñar submodelo mínimo de acceso y organización | 4 | Parcial |
-| T5 | PB-019 | Inicializar repositorio y entorno reproducible | 6 | Completo si se verifica |
-| T6 | PB-020 | HU-I1-01: autenticación y autorización por rol | 6 | Completo si se verifica |
-| T7 | PB-017 | Probar acceso y registrar resultados I1 | 3 | Parcial |
-| **Total** | | | **30** | |
+**Criterios de aceptación:**
+- Inicio de sesión con credenciales válidas; rechazo de credenciales incorrectas
+- Autorización aplicada en el servidor, también al consultar la pantalla protegida
+- Pruebas documentadas de acceso autorizado y denegado
 
-## Secuencia propuesta
-- 1–2 dic: refinamiento y roles (T1, T2).
-- 3–4 dic: arquitectura y submodelo (T3, T4).
-- 5–7 dic: repositorio, entorno, configuración y migraciones (T5).
-- 8–11 dic: login y autorización de acceso (T6).
-- 12–14 dic: pruebas y evidencias, revisión del incremento (T7).
+### HU-I1-02 — Consulta inicial y equivalencias (PB-007, PB-022 y PB-024)
+**Como** responsable, **quiero** consultar materias primas ficticias con su presentación comercial y equivalencia exacta en unidades base, **para** interpretar correctamente cantidades antes de registrar consumos.
 
-El calendario es orientativo: no sustituye el registro de tiempos reales.
+**Criterios de aceptación:**
+- Al menos un artículo de prueba almacenado y consultable en PostgreSQL
+- Conversión exacta `0,7 L = 700 ml` y `0,05 L = 50 ml`
+- `Decimal` en Python y `NUMERIC` en PostgreSQL, sin redondeos intermedios
+- Pruebas registradas con resultado observado y evidencia
 
-## Definición de terminado del incremento
-- Proyecto reproducible con instrucciones, variables de entorno de ejemplo sin secretos y migraciones ejecutables.
-- Aplicación Django conectada a PostgreSQL, iniciable en un entorno limpio.
-- Roles y matriz de permisos de tres perfiles documentados; al menos dos permisos contrastados en pruebas.
-- Casos de credenciales válidas, inválidas y acceso denegado con resultados registrados.
-- Commits y GitHub Issues enlazados a los elementos PB.
+## Sprint Backlog — tareas técnicas, tiempos y trazabilidad
 
-## Fuera de alcance de I1
-CRUD completo de organización, materias primas, recetas, conversión decimal, consumo de stock y reposición. Los diseños globales PB-002, PB-004, PB-005 y PB-017 siguen abiertos después del avance parcial aquí previsto.
+| Tarea | Issue | Product Backlog | Trabajo técnico | Estimación |
+|---|---|---|---|---:|
+| T1 | #1 | PB-002 | Requisitos y criterios I1 | 2 h |
+| T2 | #2 | PB-003 | Roles y permisos iniciales | 2 h |
+| T3 | #3 | PB-004 | Arquitectura mínima | 2 h |
+| T4 | #4 | PB-005 | Submodelo de datos inicial | 2 h |
+| T5 | #5 | PB-019 | Django, PostgreSQL y entorno | 5 h |
+| T6 | #6 | PB-020 | Login y autorización en servidor | 5 h |
+| T7 | #7 | PB-017 | Pruebas y evidencias de I1 | 2 h |
+| T8 | #8 | PB-007 | Modelo de unidades y reglas | 3 h |
+| T9 | #9 | PB-022 | Consulta parcial del catálogo | 3 h |
+| T10 | #10 | PB-024 | Decimal / NUMERIC y precisión | 4 h |
+| **TOTAL** | | | | **30 h** |
 
-## Pendientes administrativos
-La captura del campus mostraba **Planificación #1** y **Informe #1 + Planificación #2** con fecha 30/11/2026. Conforme al comunicado docente, primero se entrega la planificación, después se ejecuta el sprint y finalmente se informa del cierre. Se debe confirmar el vencimiento efectivo del informe; no se redactará como concluido un sprint aún no ejecutado.
+**Parcialidad declarada:** PB-002, PB-003, PB-004, PB-005, PB-007, PB-017 y PB-022 son trabajos de alcance más amplio. No se cerrarán los ítems originales del Product Backlog por completar solo la parte propuesta para I1. Los demás ítems únicamente podrán cerrarse tras verificar todos sus criterios.
+
+## Secuencia orientativa
+
+- **1–3 dic:** requisitos y permisos, arquitectura mínima y reglas de unidades
+- **4–7 dic:** entorno reproducible, migraciones y submodelo
+- **8–12 dic:** autenticación, consulta inicial de catálogo y conversión decimal
+- **13–14 dic:** ejecución y registro de pruebas, integración, revisión e incidencias
+
+## Definition of Done del incremento
+1. Instalación reproducible, configuración sin secretos y migraciones sobre PostgreSQL
+2. Acceso protegido por rol y denegación aplicada en servidor
+3. Catálogo de prueba disponible en lectura bajo control de acceso
+4. Conversiones exactas de los dos ejemplos y comprobaciones sobre NUMERIC
+5. Pruebas ejecutadas y documentadas, incidencias registradas y commits asociados a issues mediante `refs #N`
+6. Actualización del estado de las issues únicamente si existen evidencias reales
+
+## Exclusiones I1
+No se completa el CRUD de productos, organización, proveedores o recetas. Tampoco se implementa descuento transaccional de inventario, preparación de cócteles, solicitud automática ni reportes. Estos elementos permanecen previstos en el Product Backlog.
+
+## Replanificación pendiente de validación
+La propuesta definitiva aprobada fechaba I1 del 12 al 25 de noviembre de 2026, I2 del 26/11 al 09/12 e I3 del 10 al 23/12. La nueva planificación I1 1–14/12 es una **revisión propuesta**, motivada por el estado de las entregas actuales; no consta aprobación de cambio de fechas. El portafolio vence el **03/02/2027**. Ver [registro de replanificación](CAMBIO_CRONOGRAMA_I1.md).
+
+Blackboard mostraba el 30/11/2026 tanto para Planificación #1 como para Informe #1 + Planificación #2, mientras que el profesor indicó que el segundo se realiza **al finalizar** I1. Confirmar el vencimiento efectivo antes de cerrar el cronograma.
+
+**Privacidad:** El repositorio es privado. La vista pública del Product Backlog no contiene el desglose de estas diez issues; se necesita habilitar acceso para la evaluación antes de entregar.
+
+## Fuentes
+- Propuesta definitiva aprobada (04/11/2026), planificación, p. 10
+- Correcciones de la propuesta preliminar, p. 2: precisión de unidades durante I1/I2
+- Correcciones del Product Backlog, p. 1: trazabilidad issue↔commit
+- «47GIIN - Sobre la planificación y cierre de las iteraciones», p. 1
+- Single Scrum y Requisitos para el desarrollo práctico
