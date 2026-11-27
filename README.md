@@ -10,10 +10,11 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Sprint 1 — alcance y desglose técnico](docs/SPRINT_1.md)
 - [Matriz inicial de roles](docs/MATRIZ_ROLES.md)
 - [Pruebas previstas](docs/PRUEBAS_I1.md)
+- [Registro de propuesta de replanificación](docs/CAMBIO_CRONOGRAMA_I1.md)
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.
-- Las siete issues del repositorio representan tareas de ejecución, sin duplicar elementos del proyecto público.
+- Las diez issues del repositorio representan tareas de ejecución, sin duplicar elementos del proyecto público.
 - Los commits de implementación deben citar la issue mediante `refs #N`; usar `closes #N` solo al satisfacer sus criterios de aceptación.
 - Completar una tarea parcial de la iteración no implica cerrar el elemento PB original.
 
