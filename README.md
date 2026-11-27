@@ -1,0 +1,1 @@
+# 47GIIN-inventarios-academico
