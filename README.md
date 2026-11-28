@@ -19,7 +19,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - Completar una tarea parcial de la iteración no implica cerrar el elemento PB original.
 
 ## Privacidad y alcance
-Este repositorio es **privado** inicialmente. No almacenar recetas o datos comerciales reales, contraseñas, datos personales ni configuración de producción. Para que el profesor pueda acceder a su contenido será necesario autorizarlo como colaborador o acordar una alternativa de presentación accesible.
+Este es un repositorio **académico** y solo debe contener datos ficticios. No almacenar recetas o información comercial real, contraseñas, claves, datos personales ni configuración de producción. Antes de entregar, comprobar desde una sesión sin iniciar sesión que el repositorio, sus issues y los documentos de planificación resultan accesibles al profesor.
 
 ## Desarrollo
 La implementación Django y PostgreSQL y los resultados de pruebas se incorporarán durante el Sprint 1. En esta fase solo se han añadido documentos de planificación, sin código ejecutado ni funcionalidades implementadas.
