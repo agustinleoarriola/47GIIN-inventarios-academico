@@ -70,7 +70,7 @@ La propuesta definitiva aprobada fechaba I1 del 12 al 25 de noviembre de 2026, I
 
 Blackboard mostraba el 30/11/2026 tanto para Planificación #1 como para Informe #1 + Planificación #2, mientras que el profesor indicó que el segundo se realiza **al finalizar** I1. Confirmar el vencimiento efectivo antes de cerrar el cronograma.
 
-**Privacidad:** El repositorio es privado. La vista pública del Product Backlog no contiene el desglose de estas diez issues; se necesita habilitar acceso para la evaluación antes de entregar.
+**Accesibilidad para evaluación:** Antes de la entrega se verificará desde una sesión sin iniciar sesión que el repositorio y las diez issues son accesibles públicamente. El Product Backlog aprobado es un tablero distinto y no contiene el desglose técnico de estas diez issues.
 
 ## Fuentes
 - Propuesta definitiva aprobada (04/11/2026), planificación, p. 10
