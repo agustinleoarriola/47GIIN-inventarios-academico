@@ -72,7 +72,11 @@ Blackboard mostraba el 30/11/2026 tanto para Planificación #1 como para Informe
 
 **Accesibilidad para evaluación:** Antes de la entrega se verificará desde una sesión sin iniciar sesión que el repositorio y las diez issues son accesibles públicamente. El Product Backlog aprobado es un tablero distinto y no contiene el desglose técnico de estas diez issues.
 
-## Fuentes## Aplicación de aclaraciones docentes del 28/11/2026
+## Fuentes## Desarrollo documental de la Planificación #1 (v7)
+
+La [versión ampliada v7](PLANIFICACION_I1_REFERENCIA_DOCENTE_v7.md) documenta la estructura del informe académico (portada, índice, alcance, historias, dependencias, tablas técnicas, horas, pruebas, roles y seguimiento). **No altera las diez issues ni sus estimaciones ni sustituye esta planificación base**. La comparación con el ejemplo mostrado por el profesor sirve solo de referencia de formato y granularidad.
+
+## Aplicación de aclaraciones docentes del 28/11/2026
 
 - **Numeración:** esta es la **primera iteración académica** de Blackboard; no se creará una entrega independiente «Sprint 0».
 - **Tipo:** Sprint 1 **mixto** (técnico y funcional); las dos historias mantienen su necesidad/beneficio de usuario.
