@@ -11,6 +11,10 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Matriz inicial de roles](docs/MATRIZ_ROLES.md)
 - [Pruebas previstas](docs/PRUEBAS_I1.md)
 - [Registro de propuesta de replanificación](docs/CAMBIO_CRONOGRAMA_I1.md)
+- [Aclaraciones docentes contrastadas (28/11)](docs/CRITERIOS_DOCENTES_2026-11-28.md)
+- [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
+- [Registro de asistencia mediante IA](docs/REGISTRO_IA.md)
+- [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.
