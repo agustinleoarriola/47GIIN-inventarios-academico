@@ -1,0 +1,41 @@
+# Matriz de trazabilidad y estrategia de validación — Iteración 1
+
+**Estado:** planificación, sin pruebas ejecutadas. El resultado real y la evidencia permanecen pendientes. Se conserva el Product Backlog original.
+
+## Objetivos e historias seleccionadas
+
+| HU del Sprint | Referencias PB | Tareas (issues) | Necesidad | Validación prevista |
+|---|---|---|---|---|
+| **HU-I1-01** | PB-020; apoyo PB-002, PB-003, PB-004, PB-005, PB-019, PB-017 | #1, #2, #3, #4, #5, #6, #7 | Acceso a funcionalidades según rol | PT-I1-01 a PT-I1-05, revisión de permisos y evidencias de servidor |
+| **HU-I1-02** | PB-007, PB-022, PB-024; apoyo PB-005, PB-017, PB-019 | #1, #3, #4, #5, #7, #8, #9, #10 | Consulta de materia prima ficticia y equivalencia comercial/base | PT-I1-06 a PT-I1-09, consulta a PostgreSQL y revisión de precisión decimal |
+
+No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni PB-022 una finalización del requisito integral.
+
+## Criterios y pruebas previstas
+
+| Historia | Criterio a comprobar | Prueba | Esperado | Observado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| HU-I1-01 | Login correcto | PT-I1-01 | Sesión autorizada | — | Planificada | Pendiente |
+| HU-I1-01 | Login incorrecto | PT-I1-02 | Rechazo | — | Planificada | Pendiente |
+| HU-I1-01 | Acceso denegado por rol | PT-I1-03 | Denegación desde servidor | — | Planificada | Pendiente |
+| HU-I1-01 | Acceso permitido por rol | PT-I1-04 | Acceso según política ficticia | — | Planificada | Pendiente |
+| HU-I1-01 | Acceso anónimo | PT-I1-05 | No se expone contenido | — | Planificada | Pendiente |
+| HU-I1-02 | Persistencia y lectura | PT-I1-06 | Producto ficticio recuperado desde PostgreSQL | — | Planificada | Pendiente |
+| HU-I1-02 | Conversión comercial a base | PT-I1-07 | 0,7 L = 700 ml | — | Planificada | Pendiente |
+| HU-I1-02 | Conversión comercial a base | PT-I1-08 | 0,05 L = 50 ml | — | Planificada | Pendiente |
+| HU-I1-02 | Persistencia precisa | PT-I1-09 | NUMERIC recupera el valor exacto | — | Planificada | Pendiente |
+
+**Al ejecutar una prueba:** reemplazar «—» con el valor realmente observado; registrar fecha, commit, comando/pasos y archivo o URL de evidencia. Marcar satisfecha/fallida, y abrir una incidencia si procede. Conservar historial de cambios y no sustituir silenciosamente una evidencia fallida.
+
+## Verificación de artefactos de diseño (no son pruebas de ejecución)
+- #1 (PB-002): revisión de trazabilidad de requisitos hacia HU, tareas y criterios; **pendiente**.
+- #2 (PB-003): revisión de la matriz mínima de roles, con accesos permitidos y denegados; **pendiente**.
+- #3 (PB-004): revisión de componentes e interfaces del submodelo inicial; **pendiente**.
+- #4 (PB-005): revisión de relaciones, claves y restricciones; el modelo completo en 3FN será otro hito; **pendiente**.
+- #8 (PB-007): revisión de unidades base y reglas, con ejemplos de conversión; **pendiente**.
+
+## Trazabilidad a nivel de cambios
+Registrar por cada tarea: `PB → HU → GitHub issue → commit (refs #N) → caso PT → resultado → evidencia → informe de cierre`.
+
+## Incidencias y desviaciones
+**Pendientes de ejecución.** Si aparecen, registrar fecha, trabajo planificado, trabajo real, motivo, impacto, acción correctiva y referencia al issue. No inventar horas efectivas ni resultados.
