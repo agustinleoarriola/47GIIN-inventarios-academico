@@ -72,7 +72,17 @@ Blackboard mostraba el 30/11/2026 tanto para Planificación #1 como para Informe
 
 **Accesibilidad para evaluación:** Antes de la entrega se verificará desde una sesión sin iniciar sesión que el repositorio y las diez issues son accesibles públicamente. El Product Backlog aprobado es un tablero distinto y no contiene el desglose técnico de estas diez issues.
 
-## Fuentes
+## Fuentes## Aplicación de aclaraciones docentes del 28/11/2026
+
+- **Numeración:** esta es la **primera iteración académica** de Blackboard; no se creará una entrega independiente «Sprint 0».
+- **Tipo:** Sprint 1 **mixto** (técnico y funcional); las dos historias mantienen su necesidad/beneficio de usuario.
+- **Validación por historia:** consultar la [matriz de trazabilidad y resultados previstos](TRAZABILIDAD_Y_CALIDAD_I1.md). HU-I1-01 → PT-I1-01 a PT-I1-05; HU-I1-02 → PT-I1-06 a PT-I1-09.
+- **Calidad de los diseños:** comprobar también la coherencia de requisitos, permisos, arquitectura, submodelo y unidades; las revisiones documentales no equivalen a pruebas de ejecución.
+- **Cambios durante el sprint:** no incorporar nuevas historias una vez iniciado; las tareas técnicas imprevistas se documentarán con motivo y efecto. Conservar la planificación base y los resultados reales.
+- **Informe de cierre:** al completar esta iteración se presentará un único PDF con resultados, problemas, pruebas, desviaciones y uso de IA, junto con la planificación de I2, más un vídeo accesible de máximo cinco minutos.
+- **Soporte académico:** [criterios docentes](CRITERIOS_DOCENTES_2026-11-28.md), [registro IA](REGISTRO_IA.md) y [guía de cierres/final](GUIA_CIERRES_Y_ENTREGA_FINAL.md).
+
+
 - Propuesta definitiva aprobada (04/11/2026), planificación, p. 10
 - Correcciones de la propuesta preliminar, p. 2: precisión de unidades durante I1/I2
 - Correcciones del Product Backlog, p. 1: trazabilidad issue↔commit
