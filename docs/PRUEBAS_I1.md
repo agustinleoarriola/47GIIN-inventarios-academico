@@ -1,5 +1,8 @@
 # Plan de pruebas de I1 — todos los resultados pendientes de ejecución
 
+**Trazabilidad:** cada caso PT-I1-01 a PT-I1-09 debe asociarse a una historia, criterio, issue, commit, resultado observado, evidencia y estado. Véase [TRAZABILIDAD_Y_CALIDAD_I1.md](TRAZABILIDAD_Y_CALIDAD_I1.md). También deberán revisarse los entregables de análisis y diseño de I1. Todos los resultados continúan pendientes.
+
+
 Se emplearán exclusivamente productos y cuentas ficticios. Las pruebas deben registrar fecha, versión/commit, resultado observado y evidencia reproducible antes de considerarse superadas.
 
 | ID | Historia | Escenario | Resultado esperado | Resultado observado |
