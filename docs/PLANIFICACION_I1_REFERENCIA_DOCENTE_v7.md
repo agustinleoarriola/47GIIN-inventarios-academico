@@ -15,16 +15,16 @@
 
 | Issue | PB | Prioridad del PB | Descripción técnica y evidencia esperada | Horas |
 |---|---|---|---|---:|
-| [#1](../issues/1) | PB-002 | P0 | Requisitos de acceso y consulta, criterios y trazabilidad a pruebas | 2 |
-| [#2](../issues/2) | PB-003 | P1 | Matriz mínima de permisos de tres perfiles ficticios | 2 |
-| [#3](../issues/3) | PB-004 | P0 | Arquitectura y límites de la primera versión | 2 |
-| [#4](../issues/4) | PB-005 | P0 | Submodelo inicial con claves, restricciones y unidades | 2 |
-| [#5](../issues/5) | PB-019 | P0 | Django, PostgreSQL, migraciones y entorno reproducible | 5 |
-| [#6](../issues/6) | PB-020 | P0 | Login, sesión y restricciones desde el servidor | 5 |
-| [#7](../issues/7) | PB-017 | P1 | Registro de pruebas, resultados e incidencias de I1 | 2 |
-| [#8](../issues/8) | PB-007 | P0 | Modelo de unidades base/presentación y equivalencias | 3 |
-| [#9](../issues/9) | PB-022 | P1 | Consulta **parcial** del catálogo de productos ficticios | 3 |
-| [#10](../issues/10) | PB-024 | P0 | Conversiones exactas Python Decimal / PostgreSQL NUMERIC | 4 |
+| [#1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/1) | PB-002 | P0 | Requisitos de acceso y consulta, criterios y trazabilidad a pruebas | 2 |
+| [#2](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/2) | PB-003 | P1 | Matriz mínima de permisos de tres perfiles ficticios | 2 |
+| [#3](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/3) | PB-004 | P0 | Arquitectura y límites de la primera versión | 2 |
+| [#4](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/4) | PB-005 | P0 | Submodelo inicial con claves, restricciones y unidades | 2 |
+| [#5](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/5) | PB-019 | P0 | Django, PostgreSQL, migraciones y entorno reproducible | 5 |
+| [#6](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/6) | PB-020 | P0 | Login, sesión y restricciones desde el servidor | 5 |
+| [#7](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/7) | PB-017 | P1 | Registro de pruebas, resultados e incidencias de I1 | 2 |
+| [#8](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/8) | PB-007 | P0 | Modelo de unidades base/presentación y equivalencias | 3 |
+| [#9](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/9) | PB-022 | P1 | Consulta **parcial** del catálogo de productos ficticios | 3 |
+| [#10](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/10) | PB-024 | P0 | Conversiones exactas Python Decimal / PostgreSQL NUMERIC | 4 |
 | **TOTAL** | | | | **30** |
 
 Las horas compartidas (T1, T3, T4, T5, T7) suman **13**. Trabajo directo HU-I1-01: T2 y T6 = **7**; trabajo directo HU-I1-02: T8, T9, T10 = **10**. Se contabiliza cada issue una sola vez. **No se asignan story points inventados**: el PB aprobado estima estos ítems técnicos con rangos de horas y categorías M/L.
