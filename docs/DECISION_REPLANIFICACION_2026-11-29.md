@@ -1,3 +1,7 @@
+> **Actualización del 29/11/2026 (criterio adoptado):** Este documento recoge una **alternativa de trabajo explorada y posteriormente descartada**. No se reconocerá como sprint formal una etapa de ejecución retrospectiva entre el 16 y el 29 de noviembre. La preparación y los commits reales se documentan como avances previos al primer sprint funcional. La Planificación #1 mantiene el primer sprint de implementación propuesto para el **01–14/12/2026** (dos HU, diez issues, 30 h). El Informe #1 que se presente el 30/11 será **un informe de situación preparatoria**, no un cierre funcional terminado; la denominada «Planificación #2» en Blackboard explicará la continuidad del trabajo aún no ejecutado. No se afirma disponer de una prórroga ni de validación oficial de este ajuste. **El resto de esta página se conserva por trazabilidad histórica y no debe interpretarse como decisión vigente.**
+
+---
+
 # Decisión documentada de replanificación — 29/11/2026
 
 **Asignatura:** 47GIIN · Proyecto de Ingeniería del Software
