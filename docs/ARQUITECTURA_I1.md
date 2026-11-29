@@ -16,7 +16,7 @@ Es una arquitectura inicial suficiente para HU-I1-01 y HU-I1-02. No pretende ser
 flowchart TB
     U["Usuario de prueba"]
     P["Presentación web<br/>vistas y plantillas Django"]
-    A["Autenticación y autorización<br/>sesión + perfil/grupo"]
+    A["Autenticación y autorización<br/>sesión + OrganizationMembership + grupo Django"]
     S["Servicios de aplicación<br/>consulta de catálogo"]
     C["Servicio de equivalencias<br/>Decimal"]
     M["Modelos y ORM Django"]
@@ -38,10 +38,10 @@ flowchart TB
 | Componente | Responsabilidad en I1 | Dependencias |
 |---|---|---|
 | Presentación web | Recibir solicitudes, mostrar inicio de sesión y listado de productos ficticios con sus unidades. | Servicios de aplicación; no aplica políticas de acceso solo en la interfaz. |
-| Autenticación/autorización Django | Validar credenciales, mantener sesión y comprobar permisos en cada petición protegida. | Usuario y grupo/perfil de prueba; middleware y permisos del servidor. |
+| Autenticación/autorización Django | Validar credenciales, mantener sesión y comprobar permisos en cada petición protegida. | Usuario, membresía activa en la organización ficticia y grupo/perfil; middleware y permisos del servidor. |
 | Servicios de aplicación | Coordinar consulta del catálogo y verificar las reglas antes de devolver los datos. | Autorización, ORM y servicio de equivalencias. |
 | Servicio de equivalencias | Convertir magnitudes compatibles con aritmética decimal exacta; rechazar dimensiones incompatibles. | Unidades definidas en el modelo; usa `Decimal`, sin `float`. |
-| Modelos y ORM | Representar organización, usuarios/perfiles y catálogo inicial; persistir y recuperar datos. | Configuración Django y PostgreSQL. |
+| Modelos y ORM | Representar organización, membresías de usuario/grupo y catálogo inicial; persistir y recuperar datos. | Configuración Django y PostgreSQL. |
 | PostgreSQL | Persistir los datos ficticios y cantidades decimales con `NUMERIC`. | Esquema y migraciones, que se prepararán durante implementación. |
 
 ## Límites y dependencias
