@@ -1,0 +1,5 @@
+# Django y driver PostgreSQL; también se fijan sus dependencias Python requeridas.
+Django==5.2.19
+asgiref==3.13.0
+sqlparse==0.6.1
+psycopg[binary]==3.3.9

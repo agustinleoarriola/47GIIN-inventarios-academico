@@ -18,3 +18,10 @@ htmlcov/
 *.dump
 *.sql.gz
 backups/
+
+# Artefactos de Django/build
+staticfiles/
+build/
+dist/
+*.egg-info/
+coverage.xml
