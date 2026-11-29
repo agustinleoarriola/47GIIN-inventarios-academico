@@ -1,3 +1,7 @@
+> **Calendario vigente para la entrega académica (29/11/2026):** se conserva la **línea base aprobada** en la propuesta definitiva: **Iteración 1: 12–25/11/2026** (catálogos, acceso y persistencia básica); **Iteración 2: 26/11–09/12/2026** (recetas, movimientos y consumos); **Iteración 3: 10–23/12/2026** (automatización, informes y pruebas); verificación integral **07–20/01/2027**. Las fechas **01–14/12/2026** que figuran más abajo proceden de una **alternativa de replanificación posteriormente descartada** y se conservan solo para mantener el historial de decisiones. **No se han completado aún las diez tareas funcionales del Sprint 1 ni se han ejecutado sus pruebas**. Los plazos indicados son los previstos, no periodos de ejecución acreditados. El retraso real se explicará en el Informe #1; no se afirma disponer de prórroga. Se mantienen las dos historias de usuario, las diez issues y la estimación de **30 h** sin cambios.
+
+---
+
 # Iteración 1 — Planificación revisada v4
 
 > **Estado:** Sprint Backlog propuesto y no iniciado. No se ha implementado ni probado software. La fecha del informe de cierre sigue pendiente de aclaración docente.
