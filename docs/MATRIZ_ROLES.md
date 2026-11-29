@@ -1,9 +1,59 @@
-# Matriz de permisos — propuesta de partida, no validada
+# Matriz de actores, perfiles y permisos
 
-| Acción simulada | Bartender | Responsable | Administración |
-|---|---|---|---|
-| Inicio de sesión | Sí | Sí | Sí |
-| Ver página interna de prueba | No | Sí | Sí |
-| Acceso a configuración administrativa | No | No | Sí |
+**Fecha de elaboración:** 29/11/2026  
+**Estado:** propuesta de diseño documental para revisión del estudiante. Las comprobaciones se planifican; no hay implementación de autorización ni pruebas ejecutadas.  
+**Issue:** [#2 — PB-003](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/2).
 
-**Nota:** estos permisos se refieren solo a funciones de prueba en I1. No atribuirlos a políticas reales del establecimiento. La matriz completa de operaciones de inventario será objeto de futuras iteraciones.
+Los tres perfiles ficticios previstos son **Bartender**, **Responsable de barra** y **Administración**. Esta política sirve al escenario académico y no describe reglas reales de ningún establecimiento. Las decisiones de acceso del primer incremento mantienen la matriz previa del repositorio: el Responsable y Administración pueden consultar la página protegida de I1; el Bartender no. HU-I1-02 es una historia de consulta del perfil Responsable. Administración se incluye como perfil autorizado para el escenario de pruebas.
+
+## Matriz mínima de I1
+
+| Acción / recurso | Bartender | Responsable de barra | Administración | Alcance |
+|---|---|---|---|---|
+| Iniciar sesión | Permitido | Permitido | Permitido | I1 |
+| Consultar la página de prueba protegida | Denegado | Permitido | Permitido | I1 |
+| Consultar el catálogo inicial ficticio con presentación y equivalencia | Denegado | Permitido | Permitido | I1; responde a HU-I1-02 |
+| Abrir configuración administrativa | Denegado | Denegado | Permitido | Solo se documenta como límite de rol; no es función implementada en I1 |
+| Acceso anónimo a recursos protegidos | Denegado | Denegado | Denegado | I1 |
+
+“Permitido” significa que la política del servidor autoriza la petición si el usuario está autenticado y pertenece al perfil indicado. Una respuesta visual que oculte un enlace sin comprobar la petición en el servidor no satisface este diseño.
+
+## Operaciones del producto completo
+
+La propuesta aprobada contempla módulos adicionales y mantiene el CRUD completo de usuarios y perfiles en el diseño integral. La autorización detallada para dichas operaciones no está fijada en las fuentes revisadas; por tanto, no se asignan permisos futuros por intuición.
+
+| Operación futura | Bartender | Responsable | Administración | Estado |
+|---|---|---|---|---|
+| Alta, edición y baja lógica de productos/proveedores | Pendiente | Pendiente | Pendiente | Definir en diseño global antes de implementarla |
+| Alta, edición y composición de recetas | Pendiente | Pendiente | Pendiente | Definir en diseño global |
+| Registrar consumos y movimientos | Pendiente | Pendiente | Pendiente | Definir junto con reglas del circuito y sus controles |
+| Revisar solicitudes internas de reposición | Pendiente | Pendiente | Pendiente | Confirmar en los requisitos de esa historia |
+| Consultar auditoría, informes y datos de organización | Pendiente | Pendiente | Pendiente | Definir en el modelo de permisos completo |
+| Crear usuarios, asignar perfiles y administrar configuración | Denegado | Denegado | Pendiente de concretar | Diseño futuro; no implementar en I1 |
+
+La propuesta aprobada describe el registro manual de preparaciones, movimientos y reposición, y prevé cuentas/perfiles de prueba configurados inicialmente; no exige un CRUD administrativo de usuarios para el primer prototipo. La tabla futura queda deliberadamente abierta hasta el refinamiento de esas historias y su validación académica.
+
+## Reglas de aplicación
+
+1. La autenticación identifica al usuario; el perfil/grupo determina las funciones autorizadas.
+2. Cada solicitud protegida se valida en el servidor, incluso si llega directamente a la URL.
+3. Sin usuario autenticado o sin permiso aplicable, el sistema deniega la acción y no revela el recurso protegido.
+4. Las cuentas y registros usados durante I1 serán ficticios. No se guardarán contraseñas en texto claro ni credenciales reales.
+5. La configuración y administración global de usuarios no se incluyen en I1; los datos de prueba se prepararán de forma controlada cuando comience la implementación.
+
+## Criterios de aceptación documental de T2
+
+- Los tres roles y sus permisos mínimos de I1 están especificados.
+- El diseño contiene casos permitidos y denegados para orientar PT-I1-03, PT-I1-04 y PT-I1-05.
+- Se distingue el alcance de I1 del diseño completo y se mantienen sin asignar las reglas futuras no aprobadas.
+- Estado de verificación: **documentación generada; revisión del estudiante pendiente; autorización en servidor y casos PT aún no implementados ni ejecutados**.
+
+## Trazabilidad y fuentes
+
+- PB-003 y HU-I1-01; [issue #2](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/2).
+- [Requisitos de I1](REQUISITOS_I1.md), en particular RF-I1-02 y RF-I1-03.
+- Propuesta definitiva aprobada, secciones «Control de acceso e integridad», «CRUD que se implementarán en el prototipo» y «Entorno tecnológico y metodológico», pp. 4, 6–9.
+- «Requisitos para el desarrollo práctico de la asignatura», apartado sobre usuarios y perfiles funcionales, p. 1.
+- [Planificación de I1](SPRINT_1.md) y matriz de [trazabilidad y calidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
+
+El alcance de PB-003 sigue siendo parcial: esta matriz no sustituye el diseño global de permisos ni cierra la issue.
