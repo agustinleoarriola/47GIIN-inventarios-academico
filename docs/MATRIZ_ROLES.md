@@ -1,7 +1,7 @@
 # Matriz de actores, perfiles y permisos
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** propuesta de diseño documental para revisión del estudiante. Las comprobaciones se planifican; no hay implementación de autorización ni pruebas ejecutadas.  
+**Estado:** política de roles documentada; autorización mínima de I1 implementada y probada en T6. Los permisos de funciones futuras y la revisión del estudiante siguen pendientes.  
 **Issue:** [#2 — PB-003](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/2).
 
 Los tres perfiles ficticios previstos son **Bartender**, **Responsable de barra** y **Administración**. Esta política sirve al escenario académico y no describe reglas reales de ningún establecimiento. Las decisiones de acceso del primer incremento mantienen la matriz previa del repositorio: el Responsable y Administración pueden consultar la página protegida de I1; el Bartender no. HU-I1-02 es una historia de consulta del perfil Responsable. Administración se incluye como perfil autorizado para el escenario de pruebas.
@@ -35,7 +35,7 @@ La propuesta aprobada describe el registro manual de preparaciones, movimientos 
 
 ## Reglas de aplicación
 
-1. La autenticación identifica al usuario; el perfil/grupo determina las funciones autorizadas.
+1. La autenticación identifica al usuario; para I1, la membresía activa de la organización determina el perfil autorizado. No se usan grupos globales para decidir permisos entre organizaciones.
 2. Cada solicitud protegida se valida en el servidor, incluso si llega directamente a la URL.
 3. Sin usuario autenticado o sin permiso aplicable, el sistema deniega la acción y no revela el recurso protegido.
 4. Las cuentas y registros usados durante I1 serán ficticios. No se guardarán contraseñas en texto claro ni credenciales reales.
