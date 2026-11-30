@@ -11,9 +11,9 @@
 - `MeasuredQuantity`: cantidad de demostración persistida con FK a `Unit`; no es un producto, presentación comercial ni pantalla de catálogo.
 - Migración `units.0001_initial`: crea las tablas y carga ml, L, g y unidad con factores exactos.
 - `convert_quantity`: solo acepta `Decimal`, rechaza dimensiones distintas y usa aritmética decimal de precisión alta con señal `Inexact` atrapada. No usa `float` ni redondea resultados intermedios.
-- Las cantidades que no se pueden guardar exactamente en seis decimales se rechazan con `NonRepresentableQuantity`; los factores cero/negativos y una segunda unidad base por dimensión quedan bloqueados por restricciones PostgreSQL.
+- El servicio de conversión rechaza resultados no representables con `NonRepresentableQuantity`; `ExactDecimalField` impide la conversión silenciosa a la escala de seis decimales antes de escribir cantidades/factores mediante el ORM. Las restricciones PostgreSQL mantienen factores positivos y una unidad base por dimensión.
 
-No se implementó la consulta de catálogo, materias primas, presentaciones comerciales o su interfaz T9. `MeasuredQuantity` sirve solo como persistencia genérica para verificar que la cantidad y su unidad sobreviven una ida y vuelta a la base de datos.
+`MeasuredQuantity` se conserva como fixture técnico de persistencia decimal; T9 incorpora `CommercialPresentation` con la misma validación estricta de escala. La consulta del catálogo y las presentaciones comerciales se documentan en `RESULTADOS_T9.md`.
 
 ## Precisión y escala
 
@@ -56,3 +56,14 @@ Las pruebas del runner crean una base temporal PostgreSQL y la eliminan al termi
 - `apps/units/migrations/0001_initial.py`: esquema y datos iniciales de unidades.
 - `apps/units/tests.py`: PT-I1-07/08/09 y restricciones de precisión.
 - [Diseño T8 de unidades](DISEÑO_UNIDADES_I1.md), [plan de pruebas](PRUEBAS_I1.md) y [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
+
+
+## Revisión independiente y refuerzo de escritura decimal
+
+El tutor principal comunicó que revisó el diseño y ejecutó independientemente el 30/11/2026 las 16 pruebas entonces existentes en PostgreSQL 16.2: 16/16 superadas, 20 migraciones en la base de pruebas, `manage.py check` sin incidencias, `makemigrations --check --dry-run` sin cambios y sin regresiones en las ocho pruebas de acceso. Esta ejecución pertenece al tutor principal y no a ChatGPT Work.
+
+En la comprobación adicional del tutor, `MeasuredQuantity.objects.create(amount=Decimal("0.7000009"))` se recuperó como `Decimal("0.700001")`. Esto confirma que la escala `NUMERIC(24,6)` por sí sola redondea al escribir y no sustituye la validación previa. Se añadió `apps/units/fields.py::ExactDecimalField`, se aplicó mediante una migración y se cubrió el rechazo del mismo valor en `objects.create()`, `QuerySet.update()` y `bulk_create()`. Las presentaciones comerciales T9 usan este campo. La escritura SQL directa y cualquier ruta que evite la preparación estándar del campo ORM no quedan interceptadas por esta validación; ver los límites detallados en `RESULTADOS_T9.md`.
+
+### Revalidación integrada tras T9
+
+Sobre PostgreSQL 16.2 con pgserver 0.1.4 se ejecutaron de nuevo `makemigrations --check --dry-run` (sin cambios), `migrate` (22 filas de migración aplicadas en la base local), `manage.py check` (0 incidencias), `seed_i1_demo`, `seed_i1_catalog` y `python manage.py test apps.access apps.units apps.catalog -v 1` (29/29 pruebas superadas). La consulta SQL confirmó que las presentaciones `0.700000 L` y `0.050000 L` se almacenan con tipo PostgreSQL `numeric`. Esta ejecución incluye las ocho pruebas de acceso de T6. Docker Compose/PostgreSQL 17.12 continúa pendiente.
