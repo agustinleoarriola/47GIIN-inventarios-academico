@@ -2,14 +2,14 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** scaffold Django/PostgreSQL de T5 documentado; migraciones y arranque quedan pendientes de verificación en un entorno con PostgreSQL.
+**Metodología:** Single Scrum. **Estado:** entorno T5 verificado independientemente en PostgreSQL 16.2; T6 implementa login/logout y autorización inicial por organización. Docker Compose/PostgreSQL 17.12 y catálogo siguen pendientes.
 
 ## Seguimiento
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)
 - [Vista I1 — núcleo candidato](https://github.com/users/agustinleoarriola/projects/1/views/2)
 - [Sprint 1 — planificación](https://github.com/users/agustinleoarriola/projects/1/views/3)
 - [Sprint 1 — alcance y desglose técnico](docs/SPRINT_1.md)
-- [Resultados y estado de T5 — PB-019](docs/RESULTADOS_T5.md)
+- [Resultados y estado de T5 — PB-019](docs/RESULTADOS_T5.md)\n- [Resultados y estado de T6 — PB-020](docs/RESULTADOS_T6.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
 - [Arquitectura inicial (T3)](docs/ARQUITECTURA_I1.md)
@@ -49,4 +49,4 @@ python manage.py check
 python manage.py runserver
 ~~~
 
-La configuración no usa SQLite. El registro real de lo ejecutado y de los pasos pendientes está en [RESULTADOS_T5.md](docs/RESULTADOS_T5.md). No se han implementado todavía funciones de negocio de T6–T10.
+La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Login: `/accounts/login/`; pantalla autorizada: `/acceso/prueba/`; cierre de sesión mediante POST desde la pantalla. El catálogo, las conversiones y las funciones de T8–T10 no están implementados. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md) y [RESULTADOS_T6.md](docs/RESULTADOS_T6.md) para los resultados y límites de cada verificación.
