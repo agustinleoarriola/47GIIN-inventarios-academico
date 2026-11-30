@@ -1,6 +1,6 @@
 # Matriz de trazabilidad y estrategia de validación — Iteración 1
 
-**Estado:** planificación, sin pruebas ejecutadas. El resultado real y la evidencia permanecen pendientes. Se conserva el Product Backlog original.
+**Estado:** PT-I1-01 a PT-I1-05 ejecutadas en T6 (PostgreSQL 16.2); PT-I1-06 a PT-I1-09 y validación de catálogo/conversiones siguen pendientes. Se conserva el Product Backlog original.
 
 ## Objetivos e historias seleccionadas
 
@@ -15,11 +15,11 @@ No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni 
 
 | Historia | Criterio a comprobar | Prueba | Esperado | Observado | Estado | Evidencia |
 |---|---|---|---|---|---|---|
-| HU-I1-01 | Login correcto | PT-I1-01 | Sesión autorizada | — | Planificada | Pendiente |
-| HU-I1-01 | Login incorrecto | PT-I1-02 | Rechazo | — | Planificada | Pendiente |
-| HU-I1-01 | Acceso denegado por rol | PT-I1-03 | Denegación desde servidor | — | Planificada | Pendiente |
-| HU-I1-01 | Acceso permitido por rol | PT-I1-04 | Acceso según política ficticia | — | Planificada | Pendiente |
-| HU-I1-01 | Acceso anónimo | PT-I1-05 | No se expone contenido | — | Planificada | Pendiente |
+| HU-I1-01 | Login correcto | PT-I1-01 | Sesión autorizada | Redirección HTTP 302 y pantalla protegida HTTP 200 | Superada | `apps/access/tests.py` |
+| HU-I1-01 | Login incorrecto | PT-I1-02 | Rechazo | HTTP 200 con sesión no autenticada | Superada | `apps/access/tests.py` |
+| HU-I1-01 | Acceso denegado por rol | PT-I1-03 | Denegación desde servidor | Bartender recibe HTTP 403 | Superada | `apps/access/tests.py` |
+| HU-I1-01 | Acceso permitido por rol | PT-I1-04 | Acceso según política ficticia | Responsable y Administración reciben HTTP 200 | Superada | `apps/access/tests.py` |
+| HU-I1-01 | Acceso anónimo | PT-I1-05 | No se expone contenido | Redirección HTTP 302 a login; no se muestra pantalla | Superada | `apps/access/tests.py` |
 | HU-I1-02 | Persistencia y lectura | PT-I1-06 | Producto ficticio recuperado desde PostgreSQL | — | Planificada | Pendiente |
 | HU-I1-02 | Conversión comercial a base | PT-I1-07 | 0,7 L = 700 ml | — | Planificada | Pendiente |
 | HU-I1-02 | Conversión comercial a base | PT-I1-08 | 0,05 L = 50 ml | — | Planificada | Pendiente |
