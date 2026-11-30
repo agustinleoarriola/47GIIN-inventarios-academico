@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** entorno T5 verificado independientemente en PostgreSQL 16.2; T6 implementa login/logout y autorización inicial por organización. Docker Compose/PostgreSQL 17.12 y catálogo siguen pendientes.
+**Metodología:** Single Scrum. **Estado:** T5/T6 verificados; T8 define las reglas de unidades y T10 implementa la conversión decimal en PostgreSQL 16.2. El catálogo T9 y la validación Docker Compose/PostgreSQL 17.12 siguen pendientes.
 
 ## Seguimiento
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)
@@ -10,6 +10,9 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Sprint 1 — planificación](https://github.com/users/agustinleoarriola/projects/1/views/3)
 - [Sprint 1 — alcance y desglose técnico](docs/SPRINT_1.md)
 - [Resultados y estado de T5 — PB-019](docs/RESULTADOS_T5.md)\n- [Resultados y estado de T6 — PB-020](docs/RESULTADOS_T6.md)
+- [Diseño de unidades I1 — PB-007](docs/DISEÑO_UNIDADES_I1.md)
+- [Resultados y estado de T8 — PB-007](docs/RESULTADOS_T8.md)
+- [Resultados y estado de T10 — PB-024](docs/RESULTADOS_T10.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
 - [Arquitectura inicial (T3)](docs/ARQUITECTURA_I1.md)
@@ -49,4 +52,4 @@ python manage.py check
 python manage.py runserver
 ~~~
 
-La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Login: `/accounts/login/`; pantalla autorizada: `/acceso/prueba/`; cierre de sesión mediante POST desde la pantalla. El catálogo, las conversiones y las funciones de T8–T10 no están implementados. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md) y [RESULTADOS_T6.md](docs/RESULTADOS_T6.md) para los resultados y límites de cada verificación.
+La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Login: `/accounts/login/`; pantalla autorizada: `/acceso/prueba/`; cierre de sesión mediante POST desde la pantalla. El catálogo y su pantalla T9 no están implementados; las reglas y conversión de unidades están documentadas en T8/T10. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md) y [RESULTADOS_T6.md](docs/RESULTADOS_T6.md) para los resultados y límites de cada verificación.
