@@ -22,13 +22,13 @@ class CatalogTests(TestCase):
         cls.liter = Unit.objects.get(code="L")
         cls.gram = Unit.objects.get(code="g")
         cls.responsable = get_user_model().objects.create_user(
-            username="catalog_responsable", password="test-password-01"
+            username="catalog_responsable"
         )
         cls.admin = get_user_model().objects.create_user(
-            username="catalog_admin", password="test-password-02"
+            username="catalog_admin"
         )
         cls.bartender = get_user_model().objects.create_user(
-            username="catalog_bartender", password="test-password-03"
+            username="catalog_bartender"
         )
         cls.responsable_membership = OrganizationMembership.objects.create(
             organization=cls.organization,
