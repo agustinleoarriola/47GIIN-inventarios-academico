@@ -57,3 +57,7 @@ La propuesta aprobada describe el registro manual de preparaciones, movimientos 
 - [Planificación de I1](SPRINT_1.md) y matriz de [trazabilidad y calidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
 
 El alcance de PB-003 sigue siendo parcial: esta matriz no sustituye el diseño global de permisos ni cierra la issue.
+
+## Concreción aplicada en T6 (30/11/2026)
+
+Los permisos mínimos de la matriz se mantienen. Para cumplir el aislamiento por organización, el perfil efectivo se almacena en `OrganizationMembership.profile`; el servidor no consulta grupos globales de Django para autorizar la pantalla de I1. La membresía y la organización deben estar activas. Bartender recibe denegación; Responsable de barra y Administración quedan autorizados. Esta decisión de implementación queda pendiente de validación del estudiante.
