@@ -1,6 +1,6 @@
 # Matriz de trazabilidad y estrategia de validación — Iteración 1
 
-**Estado:** PT-I1-01 a PT-I1-05 ejecutadas en T6 (PostgreSQL 16.2); PT-I1-06 a PT-I1-09 y validación de catálogo/conversiones siguen pendientes. Se conserva el Product Backlog original.
+**Estado:** PT-I1-01 a PT-I1-05 superadas en T6; PT-I1-07 a PT-I1-09 superadas en T10 sobre PostgreSQL 16.2. PT-I1-06 (consulta de catálogo T9) y el catálogo permanecen pendientes. Se conserva el Product Backlog original.
 
 ## Objetivos e historias seleccionadas
 
@@ -21,9 +21,9 @@ No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni 
 | HU-I1-01 | Acceso permitido por rol | PT-I1-04 | Acceso según política ficticia | Responsable y Administración reciben HTTP 200 | Superada | `apps/access/tests.py` |
 | HU-I1-01 | Acceso anónimo | PT-I1-05 | No se expone contenido | Redirección HTTP 302 a login; no se muestra pantalla | Superada | `apps/access/tests.py` |
 | HU-I1-02 | Persistencia y lectura | PT-I1-06 | Producto ficticio recuperado desde PostgreSQL | — | Planificada | Pendiente |
-| HU-I1-02 | Conversión comercial a base | PT-I1-07 | 0,7 L = 700 ml | — | Planificada | Pendiente |
-| HU-I1-02 | Conversión comercial a base | PT-I1-08 | 0,05 L = 50 ml | — | Planificada | Pendiente |
-| HU-I1-02 | Persistencia precisa | PT-I1-09 | NUMERIC recupera el valor exacto | — | Planificada | Pendiente |
+| HU-I1-02 | Conversión comercial a base | PT-I1-07 | 0,7 L = 700 ml | 0.700000 L → 700.000000 ml | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
+| HU-I1-02 | Conversión comercial a base | PT-I1-08 | 0,05 L = 50 ml | 0.050000 L → 50.000000 ml | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
+| HU-I1-02 | Persistencia precisa | PT-I1-09 | NUMERIC recupera el valor exacto | Cantidad y factor recuperados como Decimal; PostgreSQL informa `numeric` | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
 
 **Al ejecutar una prueba:** reemplazar «—» con el valor realmente observado; registrar fecha, commit, comando/pasos y archivo o URL de evidencia. Marcar satisfecha/fallida, y abrir una incidencia si procede. Conservar historial de cambios y no sustituir silenciosamente una evidencia fallida.
 
@@ -38,4 +38,4 @@ No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni 
 Registrar por cada tarea: `PB → HU → GitHub issue → commit (refs #N) → caso PT → resultado → evidencia → informe de cierre`.
 
 ## Incidencias y desviaciones
-**Pendientes de ejecución.** Si aparecen, registrar fecha, trabajo planificado, trabajo real, motivo, impacto, acción correctiva y referencia al issue. No inventar horas efectivas ni resultados.
+PT-I1-01 a PT-I1-05 y PT-I1-07 a PT-I1-09 están ejecutadas. PT-I1-06 queda pendiente hasta T9. Si aparecen incidencias nuevas, registrar fecha, trabajo planificado, trabajo real, motivo, impacto, acción correctiva y referencia al issue. No inventar horas efectivas ni resultados.
