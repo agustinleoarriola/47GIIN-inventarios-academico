@@ -23,3 +23,5 @@ Este registro es **evidencia de preparación** para la declaración de cada iter
 **Al cerrar una iteración:** indicar qué herramienta se usó, para qué tarea, qué generó o modificó, qué revisó y cambió realmente el estudiante, con qué pruebas o evidencias lo verificó. No atribuir revisiones inexistentes; es admisible marcar «pendiente».
 
 **En la memoria final:** agregar una síntesis de la asistencia recibida y la declaración/formulario formal de VIU conforme a las reglas oficiales aplicables. Esta tabla no reemplaza ese formulario.
+
+| 30/11/2026 | ChatGPT Work con conexión GitHub | Preparar la propuesta del Sprint 2 | `docs/SPRINT_2.md`, issues técnicas #11–#17 y vista «Sprint 2 · Planificación» | Desglose de HU-I2-01–03, dependencias, criterios de aceptación y PT-I2-01–10; planificación y estimaciones propuestas (19 h) | **Pendiente: revisión del estudiante y aprobación del tutor principal** | Issues creadas abiertas; documentación todavía no equivale a implementación ni prueba; vista de Project pendiente de completar/verificar |
