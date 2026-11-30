@@ -2,7 +2,7 @@
 
 **Estado:** propuesta operativa para revisión del tutor principal; todavía no aprobada.  
 **Proyecto:** [GitHub Projects — Product Backlog](https://github.com/users/agustinleoarriola/projects/1).  
-**Vista prevista:** «Sprint 2 · Planificación» (pendiente de completar y verificar en GitHub Projects).
+**Vista creada:** [«Sprint 2 · Planificación»](https://github.com/users/agustinleoarriola/projects/1/views/4). La pestaña existe; asignación de las 10 entradas I2, filtro y suma de estimaciones están pendientes de completar y verificar.
 
 ## Objetivo e incremento
 
