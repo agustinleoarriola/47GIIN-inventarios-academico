@@ -1,6 +1,6 @@
 # Matriz de trazabilidad y estrategia de validación — Iteración 1
 
-**Estado:** PT-I1-01 a PT-I1-09 superadas en T6, T9 y T10 sobre PostgreSQL 16.2. Consulta de catálogo acotada a lectura; CRUD integral y Docker Compose/PostgreSQL 17.12 siguen pendientes. Se conserva el Product Backlog original.
+**Estado:** PT-I1-01 a PT-I1-09 superadas; suite integrada de 29 pruebas y flujo HTTP real verificados en T7 sobre PostgreSQL 16.2. Catálogo de solo lectura; CRUD integral, Docker Compose/PostgreSQL 17.12 y aceptación del estudiante siguen pendientes. Se conserva el Product Backlog original.
 
 ## Objetivos e historias seleccionadas
 
@@ -46,3 +46,10 @@ PT-I1-01 a PT-I1-09 están ejecutadas; PT-I1-06 se superó en T9. Si aparecen in
 La revisión independiente del tutor el 30/11 detectó que una escritura ORM directa de `Decimal("0.7000009")` en `NUMERIC(24,6)` se redondeaba a `0.700001`. T10 añadió `ExactDecimalField` para validar antes de la persistencia ORM; la suite integrada comprueba el rechazo en creación, actualización y `bulk_create`, además de las cantidades de presentación de T9. La escritura SQL directa no está cubierta por ese control de aplicación.
 
 **Suite integrada posterior a T9:** 29 pruebas superadas en PostgreSQL 16.2 mediante pgserver 0.1.4: 8 de acceso, 11 de unidades/precisión y 10 de catálogo/autorización. `check` sin incidencias y `makemigrations --check --dry-run` sin cambios. La diferencia con PostgreSQL 17.12 de Docker Compose permanece como validación pendiente.
+
+
+## Integración y cierre de verificación T7 (30/11/2026)
+
+La ejecución integrada repitió las 29 pruebas de `apps.access`, `apps.units` y `apps.catalog` sobre una base temporal PostgreSQL nueva, aplicó 22 migraciones, pasó `manage.py check` y `makemigrations --check --dry-run), y comprobó por HTTP el login, la consulta del catálogo, las dos equivalencias, el aislamiento por organización, el rechazo al Bartender y el logout. Los resultados detallados están en [RESULTADOS_T7.md](RESULTADOS_T7.md). La prueba independiente del tutor T9 (29 pruebas) se conserva separada en [RESULTADOS_T9.md](RESULTADOS_T9.md).
+
+Las issues #1–#10 continúan abiertas para aceptación del estudiante. La línea base I1 aprobada fue 12–25/11/2026; las verificaciones registradas el 30/11 no se atribuyen a ese intervalo. El Product Backlog, historias y estimaciones permanecen sin cambios.
