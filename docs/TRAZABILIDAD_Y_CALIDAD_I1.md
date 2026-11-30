@@ -1,6 +1,6 @@
 # Matriz de trazabilidad y estrategia de validación — Iteración 1
 
-**Estado:** PT-I1-01 a PT-I1-05 superadas en T6; PT-I1-07 a PT-I1-09 superadas en T10 sobre PostgreSQL 16.2. PT-I1-06 (consulta de catálogo T9) y el catálogo permanecen pendientes. Se conserva el Product Backlog original.
+**Estado:** PT-I1-01 a PT-I1-09 superadas en T6, T9 y T10 sobre PostgreSQL 16.2. Consulta de catálogo acotada a lectura; CRUD integral y Docker Compose/PostgreSQL 17.12 siguen pendientes. Se conserva el Product Backlog original.
 
 ## Objetivos e historias seleccionadas
 
@@ -20,7 +20,7 @@ No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni 
 | HU-I1-01 | Acceso denegado por rol | PT-I1-03 | Denegación desde servidor | Bartender recibe HTTP 403 | Superada | `apps/access/tests.py` |
 | HU-I1-01 | Acceso permitido por rol | PT-I1-04 | Acceso según política ficticia | Responsable y Administración reciben HTTP 200 | Superada | `apps/access/tests.py` |
 | HU-I1-01 | Acceso anónimo | PT-I1-05 | No se expone contenido | Redirección HTTP 302 a login; no se muestra pantalla | Superada | `apps/access/tests.py` |
-| HU-I1-02 | Persistencia y lectura | PT-I1-06 | Producto ficticio recuperado desde PostgreSQL | — | Planificada | Pendiente |
+| HU-I1-02 | Persistencia y lectura del catálogo | PT-I1-06 | Materias primas ficticias recuperadas desde PostgreSQL, equivalencias visibles y aislamiento por organización | Dos registros persistidos y presentados: 0,7 L = 700 ml; 0,05 L = 50 ml; acceso y aislamiento comprobados | Superada en T9 | `apps/catalog/tests.py`, `docs/RESULTADOS_T9.md` |
 | HU-I1-02 | Conversión comercial a base | PT-I1-07 | 0,7 L = 700 ml | 0.700000 L → 700.000000 ml | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
 | HU-I1-02 | Conversión comercial a base | PT-I1-08 | 0,05 L = 50 ml | 0.050000 L → 50.000000 ml | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
 | HU-I1-02 | Persistencia precisa | PT-I1-09 | NUMERIC recupera el valor exacto | Cantidad y factor recuperados como Decimal; PostgreSQL informa `numeric` | Superada | `apps/units/tests.py`, `docs/RESULTADOS_T10.md` |
@@ -38,4 +38,11 @@ No se considera el diseño parcial de PB-002, PB-004, PB-005, PB-007, PB-017 ni 
 Registrar por cada tarea: `PB → HU → GitHub issue → commit (refs #N) → caso PT → resultado → evidencia → informe de cierre`.
 
 ## Incidencias y desviaciones
-PT-I1-01 a PT-I1-05 y PT-I1-07 a PT-I1-09 están ejecutadas. PT-I1-06 queda pendiente hasta T9. Si aparecen incidencias nuevas, registrar fecha, trabajo planificado, trabajo real, motivo, impacto, acción correctiva y referencia al issue. No inventar horas efectivas ni resultados.
+PT-I1-01 a PT-I1-09 están ejecutadas; PT-I1-06 se superó en T9. Si aparecen incidencias nuevas, registrar fecha, trabajo planificado, trabajo real, motivo, impacto, acción correctiva y referencia al issue. No inventar horas efectivas ni resultados.
+
+
+## Refuerzo de precisión de entrada
+
+La revisión independiente del tutor el 30/11 detectó que una escritura ORM directa de `Decimal("0.7000009")` en `NUMERIC(24,6)` se redondeaba a `0.700001`. T10 añadió `ExactDecimalField` para validar antes de la persistencia ORM; la suite integrada comprueba el rechazo en creación, actualización y `bulk_create`, además de las cantidades de presentación de T9. La escritura SQL directa no está cubierta por ese control de aplicación.
+
+**Suite integrada posterior a T9:** 29 pruebas superadas en PostgreSQL 16.2 mediante pgserver 0.1.4: 8 de acceso, 11 de unidades/precisión y 10 de catálogo/autorización. `check` sin incidencias y `makemigrations --check --dry-run` sin cambios. La diferencia con PostgreSQL 17.12 de Docker Compose permanece como validación pendiente.
