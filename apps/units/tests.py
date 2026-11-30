@@ -1,5 +1,6 @@
 """Pruebas PT-I1-07 a PT-I1-09 y restricciones de unidades."""
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 
@@ -92,3 +93,20 @@ class UnitConversionTests(TestCase):
                     factor_to_base=Decimal("1"),
                     is_base=True,
                 )
+
+    def test_measured_quantity_create_rejects_scale_that_numeric_would_round(self):
+        with self.assertRaises(ValidationError):
+            MeasuredQuantity.objects.create(amount=Decimal("0.7000009"), unit=self.liter)
+
+    def test_measured_quantity_queryset_update_rejects_excess_scale(self):
+        sample = MeasuredQuantity.objects.create(amount=Decimal("0.7"), unit=self.liter)
+        with self.assertRaises(ValidationError):
+            MeasuredQuantity.objects.filter(pk=sample.pk).update(
+                amount=Decimal("0.7000009")
+            )
+
+    def test_measured_quantity_bulk_create_rejects_excess_scale(self):
+        with self.assertRaises(ValidationError):
+            MeasuredQuantity.objects.bulk_create([
+                MeasuredQuantity(amount=Decimal("0.7000009"), unit=self.liter)
+            ])
