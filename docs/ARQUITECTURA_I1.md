@@ -57,7 +57,7 @@ flowchart TB
 - Componentes de presentación, aplicación, conversión, autenticación y persistencia identificados con responsabilidades y dependencias.
 - Se documenta la autorización en servidor y la persistencia PostgreSQL con `NUMERIC`.
 - Se separan los límites de I1 de TPV y del circuito transaccional futuro.
-- Estado: **T6 y T10 implementan componentes iniciales y cuentan con pruebas; el tutor principal verificó independientemente T6 (8/8 pruebas) el 30/11/2026. El catálogo T9 y la arquitectura integral siguen pendientes.**
+- Estado: **T6, T9 y T10 implementan componentes iniciales y cuentan con pruebas; el tutor principal verificó independientemente T6 (8/8) y el conjunto T8/T10 (16/16) el 30/11/2026. T9 incluye solo consulta de lectura; CRUD y arquitectura integral siguen pendientes.**
 
 ## Trazabilidad y fuentes
 
