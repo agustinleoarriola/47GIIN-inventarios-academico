@@ -70,3 +70,8 @@ Se creó un entorno virtual local temporal con Python 3.12.14, Django 5.2.19, Ps
 - [Plan de pruebas de I1](PRUEBAS_I1.md) y [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
 
 La issue #6 permanece abierta hasta que el estudiante revise el diseño, confirme los resultados y acepte el alcance parcial implementado.
+
+
+## Revisión independiente del tutor principal (30/11/2026)
+
+El tutor principal revisó el código y ejecutó independientemente las ocho pruebas de `apps.access` sobre PostgreSQL 16.2. Resultados comunicados: 8/8 superadas; 19 migraciones aplicadas en la base de pruebas; `python manage.py check` con 0 incidencias; `python manage.py makemigrations --check --dry-run` sin cambios pendientes. Esta verificación se registra como ejecución del tutor principal y no se atribuye a la sesión de ChatGPT Work. La issue #6 permanece abierta.
