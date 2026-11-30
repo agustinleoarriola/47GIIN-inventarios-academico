@@ -2,7 +2,7 @@
 
 **Fecha del trabajo documental y de configuración:** 29/11/2026 (Europe/Madrid).  
 **Issue:** [#5 — PB-019](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/5).  
-**Estado:** estructura y configuración inicial subidas; arranque limpio y migraciones PostgreSQL **no verificados en este entorno**. La issue permanece abierta.
+**Estado:** scaffold y configuración inicial subidos. El arranque y las migraciones se verificaron de forma independiente en PostgreSQL 16.2 por el tutor principal el 30/11/2026; la ejecución con Docker Compose y PostgreSQL 17.12 sigue pendiente. La issue permanece abierta.
 
 ## Revisión de coherencia T1–T4
 
@@ -78,9 +78,9 @@ No se reportan migraciones, inicio de aplicación, pruebas, comandos de ejecuci�
 
 | Criterio | Estado en esta sesión | Evidencia/pendiente |
 |---|---|---|
-| Aplicación inicia en entorno limpio | **Pendiente de ejecución** | Estructura creada y pasos documentados. Este entorno no tiene Django ni Docker; hay que ejecutar el procedimiento en un equipo compatible. |
-| Migraciones ejecutadas realmente sobre PostgreSQL | **Pendiente de ejecución** | Compose declara PostgreSQL 17.12; no se dispone de cliente ni servidor PostgreSQL en este Work, por lo que no se ejecutó `migrate`. |
-| Instalación documentada y sin secretos comprometidos | **Parcial: guía preparada** | README, `.env.example` y `.gitignore` documentan/restringen variables. Revisión manual de archivos añadidos; no se ejecutó escaneo automático de secretos ni una instalación limpia. |
+| Aplicación inicia en entorno limpio | **Verificada independientemente** | El tutor principal informa un arranque correcto y `/admin/login/` respondió HTTP 200 en un entorno virtual limpio con pgserver 0.1.4/PostgreSQL 16.2. Falta validar el flujo Docker Compose previsto. |
+| Migraciones ejecutadas realmente sobre PostgreSQL | **Verificadas independientemente, con alcance distinto al Compose** | El tutor principal informa 18 migraciones estándar aplicadas y 18 filas consultadas en `django_migrations` en PostgreSQL 16.2. La variante Compose con PostgreSQL 17.12 sigue pendiente. |
+| Instalación documentada y sin secretos comprometidos | **Parcial** | README, `.env.example` y `.gitignore` documentan/restringen variables; revisión manual de los archivos de configuración. El escaneo automático de secretos continúa pendiente. |
 
 ## Fuentes técnicas consultadas
 
@@ -89,3 +89,20 @@ No se reportan migraciones, inicio de aplicación, pruebas, comandos de ejecuci�
 - PostgreSQL: política de versiones soportadas y etiqueta oficial Docker `17.12-bookworm`.
 
 El estudiante debe ejecutar los pasos de instalación en un entorno con Docker, revisar los cambios y adjuntar las salidas reales de `docker compose ps`, `python manage.py migrate`, `python manage.py check` y `python manage.py runserver` antes de dar por satisfecho T5.
+
+
+## Verificación independiente comunicada por el tutor principal (30/11/2026)
+
+Esta ejecución no corresponde a la sesión de ChatGPT Work que preparó el scaffold. Se registra como verificación independiente realizada por el tutor principal, según los resultados proporcionados para documentar T5:
+
+| Comprobación | Resultado comunicado |
+|---|---|
+| Python / Django / Psycopg | Python 3.12.14, Django 5.2.19 y Psycopg 3.3.9 |
+| Servidor de base de datos | PostgreSQL 16.2 iniciado con pgserver 0.1.4 en un entorno virtual limpio |
+| Migraciones estándar | 18 aplicadas correctamente |
+| Consulta de control | 18 registros en `django_migrations` |
+| `python manage.py check` | 0 incidencias |
+| Servidor Django | Inicio correcto |
+| `GET /admin/login/` | HTTP 200 |
+
+La ejecución acredita migraciones reales sobre PostgreSQL y un arranque correcto en esa configuración. No valida la imagen/servicio PostgreSQL 17.12 de Docker Compose, que permanece pendiente. También permanece pendiente el escaneo automático de secretos. Esta sesión incorpora el informe al documento; no repite ni se atribuye dicha ejecución.
