@@ -1,7 +1,7 @@
 # Submodelo de datos inicial — acceso y catálogo de I1
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** diseño documental parcial; organización y membresía implementadas parcialmente por T6. El catálogo, la equivalencia y el modelo completo/3FN siguen pendientes de implementación y revisión del estudiante.  
+**Estado:** organización/membresía de acceso implementadas parcialmente (T6); submodelo de unidades (T10) y consulta de catálogo de solo lectura (T9) implementados parcialmente. El modelo completo y la verificación integral en 3FN siguen pendientes de revisión del estudiante.  
 **Issue:** [#4 — PB-005](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/4).
 
 ## Alcance
@@ -115,3 +115,10 @@ PB-005 y el modelo de datos integral siguen abiertos; este submodelo no cierra e
 ## Historial de decisión de perfiles
 
 La primera versión del submodelo mostraba `group_id` hacia `AUTH_GROUP`. T6, por aislamiento organizativo, implementó `OrganizationMembership.profile` como fuente de autorización. Este ER se actualiza para reflejar el diseño vigente: elimina la relación `AUTH_GROUP` y conserva un perfil por usuario y organización. Los grupos globales no conceden permisos de acceso de I1. La matriz de tres perfiles no cambia.
+
+
+## Implementación parcial de T9 y límites del modelo
+
+T9 incorpora `RawMaterial` y `CommercialPresentation` como entidades persistidas en PostgreSQL, relacionadas con `Organization` y `Unit`. Los códigos son únicos dentro de su ámbito, las cantidades comerciales deben ser positivas y `ExactDecimalField` comprueba que la escala sea representable antes de la escritura ORM. La compatibilidad de dimensiones se valida en la aplicación antes de guardar una presentación. No es una restricción `CHECK` relacional entre tablas; una escritura SQL directa podría omitirla. El catálogo no convierte este diagrama en el modelo integral del producto ni acredita por sí mismo la 3FN del sistema completo.
+
+La cantidad y el factor se almacenan con campos decimales que PostgreSQL traduce a `NUMERIC(24,6)` y `NUMERIC(24,12)`, respectivamente. La validación previa evita que la escala de PostgreSQL redondee silenciosamente entradas del ORM. Ver resultados y límites en [RESULTADOS_T9.md](RESULTADOS_T9.md) y [RESULTADOS_T10.md](RESULTADOS_T10.md).
