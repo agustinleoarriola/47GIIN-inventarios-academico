@@ -1,0 +1,133 @@
+# Sprint 2 — Planificación de la Iteración 2
+
+**Estado:** propuesta operativa para revisión del tutor principal; todavía no aprobada.  
+**Proyecto:** [GitHub Projects — Product Backlog](https://github.com/users/agustinleoarriola/projects/1).  
+**Vista prevista:** «Sprint 2 · Planificación» (pendiente de completar y verificar en GitHub Projects).
+
+## Objetivo e incremento
+
+Desarrollar el circuito básico de gestión de materias primas, composición de recetas, registro de preparaciones y consumos mediante movimientos transaccionales de inventario. El alcance de esta planificación no equivale al alcance completo del proyecto ni cierra los PB relacionados.
+
+Se trabajará con organizaciones y datos completamente ficticios. Se reutilizarán la autenticación, las membresías, el catálogo de lectura, unidades y conversiones decimales de I1.
+
+## Fechas y capacidad
+
+| Referencia | Fechas | Duración / capacidad |
+|---|---|---|
+| Línea base aprobada | 26/11/2026–09/12/2026 | Se conserva como referencia aprobada |
+| Replanificación operativa propuesta | 01/12/2026–09/12/2026 | 9 días naturales; previsión de 19 horas |
+| Estado de aprobación | Pendiente del tutor principal | No presentar la propuesta como una replanificación aprobada |
+
+I1 concluyó su verificación registrada el 30/11/2026, fuera de su línea base 12–25/11/2026. La propuesta operativa inicia el 01/12 para dar cabida a la revisión y coordinación restante; no altera retroactivamente las fechas aprobadas de I1. Las 19 horas son estimación de trabajo planificado, no horas efectivamente trabajadas. Se registrarán las horas reales solo cuando existan.
+
+## Historias de usuario
+
+### HU-I2-01 — Gestión de materias primas
+
+Como responsable de barra, quiero gestionar las materias primas y sus cantidades de referencia para disponer de información consistente antes de formular recetas y registrar consumos.
+
+Criterios de aceptación:
+
+- Alta, listado, consulta individual, edición y baja lógica.
+- Unidades y cantidades compatibles.
+- Autorización aplicada en el servidor.
+- Aislamiento de datos entre organizaciones.
+
+### HU-I2-02 — Gestión de recetas
+
+Como responsable de barra, quiero definir recetas y sus ingredientes para establecer las cantidades necesarias para preparar cada cóctel.
+
+Criterios de aceptación:
+
+- CRUD completo de recetas.
+- Incorporación y modificación de ingredientes.
+- Cantidades positivas y unidades compatibles.
+- Cálculo decimal exacto.
+- Consultar una receta no modifica existencias.
+
+### HU-I2-03 — Registro de preparaciones y consumos
+
+Como bartender, quiero registrar la preparación y cantidad de cócteles realizados para que el sistema descuente sus ingredientes y mantenga actualizado el inventario.
+
+Criterios de aceptación:
+
+- Movimientos de inventario asociados a cada preparación.
+- Descuento exacto de ingredientes.
+- Atomicidad transaccional.
+- Prevención de duplicados.
+- Rechazo de existencias insuficientes sin descuentos parciales.
+- Trazabilidad de las operaciones.
+
+## Tareas, dependencias y estimaciones
+
+Las estimaciones son previsiones académicas. Los enlaces llevan a las issues técnicas que desglosan criterios y evidencias.
+
+| Tarea | Issue | Historia | PB | Dependencias | Estimación |
+|---|---:|---|---|---|---:|
+| T11 — Completar CRUD de materias primas | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | HU-I2-01 | PB-022 | T6, T8, T9 | 3 h |
+| T12 — Modelar recetas e ingredientes | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | HU-I2-02 | PB-008 | T8, T11 | 2 h |
+| T13 — Implementar CRUD de recetas y componentes | [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13) | HU-I2-02 | PB-027, PB-028 | T6, T11, T12 | 3 h |
+| T14 — Diseñar movimientos y registrar stock inicial | [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14) | HU-I2-03 | PB-010, PB-026 | T8, T11, T12 | 2 h |
+| T15 — Implementar preparaciones y consumos transaccionales | [#16](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/16) | HU-I2-03 | PB-029, PB-030 | T6, T10, T12–T14 | 4 h |
+| T16 — Controlar duplicados y existencias insuficientes | [#17](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17) | HU-I2-03 | PB-031, PB-032 | T14, T15 | 2 h |
+| T17 — Verificación integrada y evidencias | [#11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11) | Común | PB-041, PB-042, PB-043, PB-046 | T11–T16 | 3 h |
+| **Total** |  |  |  |  | **19 h** |
+
+La matriz de dependencias expresa precedencia de trabajo; no convierte cada relación en una dependencia técnica automática. Las tareas comunes no duplican estimaciones entre historias.
+
+## Alcance y límites
+
+I2 cubre el incremento descrito en las tres historias. La gestión de organización y proveedores sigue dentro del alcance global aprobado y no se elimina; no forma parte de estas siete tareas ni se considera realizada por esta planificación. Se mantienen pendientes las partes integrales de cada PB que no queden cubiertas por los criterios de I2. No se incorporan otras funcionalidades de iteraciones posteriores.
+
+## Plan de pruebas PT-I2-01 a PT-I2-10
+
+Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificada aquí. Se ejecutarán con PostgreSQL y datos ficticios; cada resultado real se registrará con fecha, commit, entorno y comando.
+
+| ID | Escenario previsto | Comprobación |
+|---|---|---|
+| PT-I2-01 | CRUD de materias primas | Crear, listar, consultar, editar y dar de baja lógicamente; persistencia y conservación de historial. |
+| PT-I2-02 | Unidades y cantidades de materias primas | Rechazar cantidades no positivas e incompatibilidad de magnitudes; aceptar valores representables con Decimal. |
+| PT-I2-03 | CRUD de recetas e ingredientes | Crear, consultar, editar y dar de baja receta; añadir/modificar/quitar componentes válidos. |
+| PT-I2-04 | Consulta sin efecto en inventario | Comparar saldos y movimientos antes/después de consultar una receta; deben permanecer iguales. |
+| PT-I2-05 | Stock inicial | Registrar saldo inicial ficticio y verificar movimiento persistido, unidad base y saldo resultante. |
+| PT-I2-06 | Preparación válida | Registrar cóctel y cantidad; verificar movimientos de consumo y descuento exacto para cada ingrediente. |
+| PT-I2-07 | Atomicidad ante error | Forzar un fallo dentro del circuito y comprobar rollback de preparación, movimientos y saldo. |
+| PT-I2-08 | Solicitud duplicada | Repetir la misma clave/solicitud; confirmar que no se duplica preparación ni consumo. |
+| PT-I2-09 | Stock insuficiente y aislamiento | Denegar sin descuentos parciales; verificar autorización de servidor y que una organización no consulta ni altera datos de otra. |
+| PT-I2-10 | Regresión e integración | Ejecutar la suite completa sobre PostgreSQL, incluyendo I1, y revisar migraciones, configuración y evidencias reproducibles. |
+
+## Definition of Done de I2
+
+- Criterios de aceptación de las historias cubiertos por código y pruebas automatizadas; todo criterio no cubierto queda marcado explícitamente como pendiente.
+- CRUD de materias primas y recetas validado en PostgreSQL; bajas lógicas conservan referencias e historial.
+- Cantidades se validan con Decimal/NUMERIC y unidades dimensionalmente compatibles; consultas de solo lectura no mutan inventario.
+- Preparaciones y movimientos se escriben atómicamente; duplicados e insuficiencia de stock no generan descuentos parciales.
+- Autorización y aislamiento multiorganización probados en servidor.
+- Migraciones, comprobaciones del framework y suite completa ejecutadas; entorno/versiones/comandos/resultados documentados.
+- Se actualizan ER, trazabilidad, README y registro de IA según el trabajo realmente realizado.
+- Evidencias solo con datos ficticios; sin contraseñas ni secretos en el repositorio.
+- Issues permanecen abiertas hasta revisión y aceptación del estudiante; no se declaran completos los PB integrales por cubrir un subconjunto.
+- Se registran desviaciones y horas reales únicamente cuando se observen; la planificación propuesta espera validación del tutor.
+
+## Riesgos y respuestas
+
+| Riesgo | Seguimiento / respuesta |
+|---|---|
+| Desviación temporal de I1 y propuesta comprimida de 9 días | Revisar avance diariamente, registrar bloqueos y reestimar con el tutor sin alterar la línea base aprobada. |
+| Complejidad de saldos, concurrencia y rollback | Priorizar un circuito mínimo trazable; probar transacciones y escenarios concurrentes antes de aceptar. |
+| Redondeo/escala decimal y compatibilidad dimensional | Reutilizar servicio I1, validar antes de persistir y añadir casos límite. |
+| Bajas lógicas y referencias históricas | Definir restricciones y validar que recetas/movimientos conservan el contexto. |
+| Requisitos globales fuera de I2 | Mantener explícitamente organización/proveedores y demás CRUD aprobados en el alcance global y en su planificación correspondiente. |
+| Diferencia de entorno | I1 fue verificada en PostgreSQL 16.2 mediante pgserver; validar Docker Compose/PostgreSQL 17.12 si está disponible antes de cerrar evidencias integradas. |
+
+## Seguimiento diario propuesto
+
+Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final, actualizar el estado y registrar horas efectivamente realizadas, evidencia, incidencias y siguiente bloqueo. Sin actividad observada no se anotan horas ni progreso. La revisión diaria no cambia el estado de aceptación académica ni reemplaza la revisión del tutor.
+
+## Trazabilidad en GitHub
+
+- [Product Backlog aprobado — 48 elementos](https://github.com/users/agustinleoarriola/projects/1/views/1)
+- [Sprint 2 · Planificación](https://github.com/users/agustinleoarriola/projects/1)
+- Historias HU-I2-01–HU-I2-03: tarjetas del Project.
+- Tareas técnicas T11–T17: issues [#11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11), [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12), [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13), [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14), [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15), [#16](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/16), [#17](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).
+
