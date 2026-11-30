@@ -41,7 +41,7 @@ flowchart TB
 | Autenticación/autorización Django | Validar credenciales, mantener sesión y comprobar permisos en cada petición protegida. | Usuario activo y membresía activa con perfil en la organización I1; los grupos globales no son fuente de autorización. |
 | Servicios de aplicación | Coordinar consulta del catálogo y verificar las reglas antes de devolver los datos. | Autorización, ORM y servicio de equivalencias. |
 | Servicio de equivalencias | Convertir magnitudes compatibles con aritmética decimal exacta; rechazar dimensiones incompatibles. | Unidades definidas en el modelo; usa `Decimal`, sin `float`. |
-| Modelos y ORM | Representar organización, membresías de usuario/grupo y catálogo inicial; persistir y recuperar datos. | Configuración Django y PostgreSQL. |
+| Modelos y ORM | Representar organización y membresías con perfil por organización; añadir el submodelo parcial de unidades y cantidades decimales. | Configuración Django y PostgreSQL. |
 | PostgreSQL | Persistir los datos ficticios y cantidades decimales con `NUMERIC`. | Esquema y migraciones, que se prepararán durante implementación. |
 
 ## Límites y dependencias
@@ -57,7 +57,7 @@ flowchart TB
 - Componentes de presentación, aplicación, conversión, autenticación y persistencia identificados con responsabilidades y dependencias.
 - Se documenta la autorización en servidor y la persistencia PostgreSQL con `NUMERIC`.
 - Se separan los límites de I1 de TPV y del circuito transaccional futuro.
-- Estado: **esquema de arquitectura documentado; requiere revisión del estudiante; no hay aplicación ni pruebas de ejecución**.
+- Estado: **T6 y T10 implementan componentes iniciales y cuentan con pruebas; el tutor principal verificó independientemente T6 (8/8 pruebas) el 30/11/2026. El catálogo T9 y la arquitectura integral siguen pendientes.**
 
 ## Trazabilidad y fuentes
 
