@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de demostración — 47GIIN</title>
+</head>
+<body>
+<main>
+  <h1>Materias primas ficticias</h1>
+  <p>Organización: {{ request.organization_membership.organization.display_name }}</p>
+  <p><a href="{% url 'access:protected_test' %}">Volver a la pantalla protegida</a></p>
+  {% if rows %}
+  <table>
+    <thead><tr><th>Materia prima</th><th>Presentación</th><th>Unidad base</th><th>Equivalencia exacta</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        {% for entry in row.presentations %}
+        <tr>
+          <td>{{ row.material.name }}</td>
+          <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
+          <td>{{ row.material.base_unit.code }}</td>
+          <td>{{ entry.base_quantity }} {{ row.material.base_unit.code }}</td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No hay materias primas ficticias activas para esta organización.</p>{% endif %}
+</main>
+</body>
+</html>
