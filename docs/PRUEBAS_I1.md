@@ -25,3 +25,10 @@ Se emplearán exclusivamente productos y cuentas ficticios. Las pruebas deben re
 **Precisión de entrada:** se verificó el rechazo de `Decimal("0.7000009")` antes de que `NUMERIC(24,6)` lo redondee. El rechazo está probado en `MeasuredQuantity.objects.create()`, `QuerySet.update()`, `bulk_create()` y en la presentación comercial. SQL directo puede eludir la preparación ORM; ese límite se documenta, no se considera cubierto por las pruebas de aplicación.
 
 **Entorno T9:** pruebas locales sobre PostgreSQL 16.2 mediante pgserver 0.1.4; Docker Compose/PostgreSQL 17.12 sigue pendiente.
+
+
+## Integración T7 — 30/11/2026
+
+La suite `python manage.py test apps.access apps.units apps.catalog -v 2` se ejecutó sobre PostgreSQL 16.2 en base temporal nueva: 29/29 pruebas superadas (8 acceso, 11 unidades/precisión, 10 catálogo). El flujo HTTP con `runserver` confirmó login, consulta autorizada con las dos equivalencias, aislamiento de otra organización, acceso anónimo redirigido, denegación HTTP 403 al Bartender y logout. Detalles, comandos, estados y límites: [RESULTADOS_T7.md](RESULTADOS_T7.md).
+
+Docker Compose/PostgreSQL 17.12 y capturas visuales no se verificaron; se explican como pendientes en los resultados T7.
