@@ -1,7 +1,7 @@
 # Submodelo de datos inicial — acceso y catálogo de I1
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** propuesta de diseño documental, parcial respecto del modelo completo; revisión del estudiante y validación técnica pendientes. No se han creado migraciones ni ejecutado pruebas.  
+**Estado:** diseño documental parcial; organización y membresía implementadas parcialmente por T6. El catálogo, la equivalencia y el modelo completo/3FN siguen pendientes de implementación y revisión del estudiante.  
 **Issue:** [#4 — PB-005](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/4).
 
 ## Alcance
@@ -118,3 +118,9 @@ Esta revisión no equivale a una demostración formal de 3FN del producto comple
 - [Arquitectura inicial de I1](ARQUITECTURA_I1.md), [requisitos de I1](REQUISITOS_I1.md), [matriz de roles](MATRIZ_ROLES.md) y [Product Backlog aprobado](https://github.com/users/agustinleoarriola/projects/1/views/1).
 
 PB-005 y el modelo de datos integral siguen abiertos; este submodelo no cierra el alcance completo.
+
+## Decisión de implementación de T6 (30/11/2026)
+
+Para evitar que grupos globales de Django se conviertan en fuente ambigua de permisos entre organizaciones, la implementación guarda el perfil como una opción de `OrganizationMembership.profile`. La autorización consulta una membresía activa del usuario en la organización I1 y exige que la organización también esté activa. La unicidad `(organization_id, user_id)` conserva el supuesto de un perfil efectivo por organización descrito arriba.
+
+Esta es una concreción de implementación que difiere del campo `group_id` dibujado en el primer submodelo: no se usan grupos globales para determinar el acceso de I1. La decisión no cambia los tres perfiles ni la matriz de permisos; queda sujeta a revisión del estudiante.
