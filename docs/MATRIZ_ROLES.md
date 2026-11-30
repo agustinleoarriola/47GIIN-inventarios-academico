@@ -46,7 +46,7 @@ La propuesta aprobada describe el registro manual de preparaciones, movimientos 
 - Los tres roles y sus permisos mínimos de I1 están especificados.
 - El diseño contiene casos permitidos y denegados para orientar PT-I1-03, PT-I1-04 y PT-I1-05.
 - Se distingue el alcance de I1 del diseño completo y se mantienen sin asignar las reglas futuras no aprobadas.
-- Estado de verificación: **documentación generada; revisión del estudiante pendiente; autorización en servidor y casos PT aún no implementados ni ejecutados**.
+- Estado de verificación: **autorización de I1 implementada; el tutor principal revisó el código y ejecutó independientemente 8/8 pruebas de acceso sobre PostgreSQL 16.2 el 30/11/2026. La revisión y validación del estudiante siguen pendientes; los permisos del producto completo no están definidos.**
 
 ## Trazabilidad y fuentes
 
@@ -60,4 +60,4 @@ El alcance de PB-003 sigue siendo parcial: esta matriz no sustituye el diseño g
 
 ## Concreción aplicada en T6 (30/11/2026)
 
-Los permisos mínimos de la matriz se mantienen. Para cumplir el aislamiento por organización, el perfil efectivo se almacena en `OrganizationMembership.profile`; el servidor no consulta grupos globales de Django para autorizar la pantalla de I1. La membresía y la organización deben estar activas. Bartender recibe denegación; Responsable de barra y Administración quedan autorizados. Esta decisión de implementación queda pendiente de validación del estudiante.
+Los permisos mínimos de la matriz se mantienen. Para cumplir el aislamiento por organización, el perfil efectivo se almacena en `OrganizationMembership.profile`; el servidor no consulta grupos globales de Django para autorizar la pantalla de I1. La membresía y la organización deben estar activas. Bartender recibe denegación; Responsable de barra y Administración quedan autorizados. En la revisión independiente del tutor principal (30/11/2026), las ocho pruebas de `apps.access` superaron. La decisión queda pendiente de validación del estudiante.
