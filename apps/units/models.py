@@ -4,6 +4,8 @@ from decimal import Decimal
 from django.db import models
 from django.db.models import Q
 
+from .fields import ExactDecimalField
+
 
 class Unit(models.Model):
     class Dimension(models.TextChoices):
@@ -14,7 +16,7 @@ class Unit(models.Model):
     code = models.CharField(max_length=12, primary_key=True)
     name = models.CharField(max_length=40)
     dimension = models.CharField(max_length=12, choices=Dimension.choices)
-    factor_to_base = models.DecimalField(max_digits=24, decimal_places=12)
+    factor_to_base = ExactDecimalField(max_digits=24, decimal_places=12)
     is_base = models.BooleanField(default=False)
 
     class Meta:
@@ -43,13 +45,19 @@ class Unit(models.Model):
 
 class MeasuredQuantity(models.Model):
     """Medida genérica persistida; no representa aún un producto o catálogo."""
-    amount = models.DecimalField(max_digits=24, decimal_places=6)
+    amount = ExactDecimalField(max_digits=24, decimal_places=6)
     unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="quantities")
 
     class Meta:
         ordering = ("pk",)
         verbose_name = "cantidad medida"
         verbose_name_plural = "cantidades medidas"
+
+    def save(self, *args, **kwargs):
+        # QuerySet.create()/instance.save() must reject excess scale before
+        # PostgreSQL NUMERIC(24,6) can silently round the input.
+        self.full_clean()
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.amount} {self.unit.code}"
