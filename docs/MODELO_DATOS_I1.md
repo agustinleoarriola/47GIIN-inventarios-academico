@@ -16,12 +16,10 @@ No representa el modelo ER completo del producto. Permanecen fuera: proveedores,
 erDiagram
     ORGANIZATION ||--o{ ORGANIZATION_MEMBERSHIP : includes
     AUTH_USER ||--o{ ORGANIZATION_MEMBERSHIP : assigned
-    AUTH_GROUP ||--o{ ORGANIZATION_MEMBERSHIP : grants
     ORGANIZATION ||--o{ RAW_MATERIAL : catalogs
     UNIT ||--o{ RAW_MATERIAL : base_unit
     RAW_MATERIAL ||--o{ COMMERCIAL_PRESENTATION : offered_as
     UNIT ||--o{ COMMERCIAL_PRESENTATION : package_unit
-    UNIT ||--o{ UNIT : canonical_reference
 
     ORGANIZATION {
         bigint id PK
@@ -34,23 +32,19 @@ erDiagram
         string username UK
         boolean is_active
     }
-    AUTH_GROUP {
-        bigint id PK
-        string name UK
-    }
     ORGANIZATION_MEMBERSHIP {
         bigint id PK
         bigint organization_id FK
         bigint user_id FK
-        bigint group_id FK
+        string profile
         boolean active
     }
     UNIT {
         string code PK
         string name
         string dimension
-        string canonical_code FK
-        numeric factor_to_canonical
+        numeric factor_to_base
+        boolean is_base
     }
     RAW_MATERIAL {
         bigint id PK
@@ -69,7 +63,7 @@ erDiagram
     }
 ~~~
 
-<code>OrganizationMembership</code> aprovecha los grupos de Django para no duplicar la tabla de roles/permisos del framework. Para el primer incremento, cada usuario tendrá como máximo un perfil efectivo por organización; es una decisión de modelado simplificadora que el estudiante debe confirmar antes de implementarla.
+`OrganizationMembership.profile` almacena el perfil efectivo dentro de la organización. La autorización no depende de grupos globales de Django. La unicidad `(organization_id, user_id)` limita a un perfil efectivo por organización.
 
 ## Entidades, claves y restricciones propuestas
 
@@ -77,9 +71,8 @@ erDiagram
 |---|---|---|
 | **Organization** | PK <code>id</code>; UK <code>code</code>; <code>display_name</code>, <code>active</code>. | <code>code</code> no vacío y único. Representa la organización ficticia; sin datos reales. |
 | **Django User** | PK administrada por Django; nombre de usuario único; estado activo. | Reutiliza autenticación y credenciales gestionadas por Django; nunca se almacenan contraseñas en claro en entidades del proyecto. |
-| **Django Group** | PK y nombre de grupo administrados por Django. | Se inicializarán los grupos académicos Bartender, Responsable de barra y Administración con cuentas de prueba. Los permisos se aplican en el servidor. |
-| **OrganizationMembership** | PK <code>id</code>; FK a Organization, User y Group; <code>active</code>. | Unicidad propuesta <code>(organization_id, user_id)</code> para que el miembro tenga un perfil efectivo por organización. FK íntegra; cuenta y pertenencia activas requeridas al autorizar. |
-| **Unit** | PK <code>code</code>; <code>name</code>, <code>dimension</code>, FK <code>canonical_code</code>, <code>factor_to_canonical NUMERIC</code>. | Código único; factor positivo; unidad canónica con factor 1. Solo las unidades compatibles (misma dimensión/canónica) pueden convertirse. |
+| **OrganizationMembership** | PK <code>id</code>; FK a Organization y User; <code>profile</code>, <code>active</code>. | Unicidad <code>(organization_id, user_id)</code>; perfil activo por organización; la autorización exige cuenta, organización y membresía activas. |
+| **Unit** | PK <code>code</code>; <code>name</code>, <code>dimension</code>, <code>factor_to_base NUMERIC</code>, <code>is_base</code>. | Código único; factor positivo; unidad canónica con factor 1. Solo las unidades compatibles (misma dimensión/canónica) pueden convertirse. |
 | **RawMaterial** | PK <code>id</code>; FK <code>organization_id</code>; <code>code</code>, <code>name</code>, FK <code>base_unit_code</code>, <code>active</code>. | Unicidad propuesta <code>(organization_id, code)</code>; nombre no vacío; unidad base obligatoria. Solo datos ficticios en I1. |
 | **CommercialPresentation** | PK <code>id</code>; FK <code>raw_material_id</code>; <code>name</code>, <code>package_quantity NUMERIC</code>, FK <code>package_unit_code</code>. | <code>package_quantity &gt; 0</code>; nombre no vacío. La unidad base se obtiene de RawMaterial, no se copia aquí. La dimensión debe ser compatible con la unidad base. |
 
@@ -88,12 +81,12 @@ La política de precisión final (precisión y escala de cada columna <code>NUME
 ## Relaciones y equivalencia exacta
 
 - Una organización contiene cero o más materias primas y membresías.
-- Un usuario puede tener una membresía en cada organización académica y recibe un perfil mediante grupo; en I1 habrá una organización ficticia de prueba.
+- Un usuario puede tener una membresía en cada organización académica y recibe un perfil mediante `OrganizationMembership.profile`; en I1 habrá una organización ficticia de prueba.
 - Cada materia prima referencia exactamente una unidad base y puede tener varias presentaciones.
 - Cada presentación almacena la cantidad de la unidad comercial (por ejemplo, <code>0.7</code> L). La equivalencia a base se calcula, no se duplica en la fila:  
   <code>cantidad_base = package_quantity × factor_presentación / factor_unidad_base</code>.
 - La conversión solo se acepta si ambas unidades pertenecen a la misma dimensión. La multiplicación y división usan <code>Decimal</code>; los factores se cargan como cadenas decimales exactas, nunca desde <code>float</code>.
-- Con factor de L = 1 y factor de ml = 0.001 respecto del litro canónico, los ejemplos resultan <code>0.7 L = 700 ml</code> y <code>0.05 L = 50 ml</code>. Son ejemplos académicos, no referencias comerciales reales.
+- Con ml como base (factor 1) y L con factor 1000 respecto de ml, los ejemplos resultan <code>0.7 L = 700 ml</code> y <code>0.05 L = 50 ml</code>. Son ejemplos académicos, no referencias comerciales reales.
 
 Las comprobaciones entre filas (misma dimensión, pertenencia activa y acceso a organización) corresponden a validación del servicio/ORM y deberán cubrirse al implementar. Las claves foráneas, unicidad y valores positivos deben expresarse también en la base de datos cuando proceda.
 
@@ -106,10 +99,10 @@ Esta revisión no equivale a una demostración formal de 3FN del producto comple
 ## Trazabilidad y aceptación de T4
 
 - PB-005, PB-002, PB-003 y PB-007; [issue #4](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/4).
-- HU-I1-01: Organization, User, Group y OrganizationMembership soportan identidad y autorización inicial.
+- HU-I1-01: Organization, User y OrganizationMembership.profile soportan identidad y autorización inicial.
 - HU-I1-02: RawMaterial, Unit y CommercialPresentation soportan lectura y equivalencias del catálogo.
 - Criterios documentales de la issue cubiertos: entidades y restricciones mínimas identificadas; se declara expresamente pendiente el modelo ER completo y su 3FN.
-- Pendiente de revisión del estudiante; no hay SQL, migraciones, consultas, datos sembrados ni verificación ejecutada.
+- En la fecha de T4 el submodelo era documental. La implementación posterior de T6 y T10 se registra en sus documentos de resultados; el modelo ER integral y 3FN siguen pendientes.
 
 ## Fuentes consultadas
 
@@ -119,8 +112,6 @@ Esta revisión no equivale a una demostración formal de 3FN del producto comple
 
 PB-005 y el modelo de datos integral siguen abiertos; este submodelo no cierra el alcance completo.
 
-## Decisión de implementación de T6 (30/11/2026)
+## Historial de decisión de perfiles
 
-Para evitar que grupos globales de Django se conviertan en fuente ambigua de permisos entre organizaciones, la implementación guarda el perfil como una opción de `OrganizationMembership.profile`. La autorización consulta una membresía activa del usuario en la organización I1 y exige que la organización también esté activa. La unicidad `(organization_id, user_id)` conserva el supuesto de un perfil efectivo por organización descrito arriba.
-
-Esta es una concreción de implementación que difiere del campo `group_id` dibujado en el primer submodelo: no se usan grupos globales para determinar el acceso de I1. La decisión no cambia los tres perfiles ni la matriz de permisos; queda sujeta a revisión del estudiante.
+La primera versión del submodelo mostraba `group_id` hacia `AUTH_GROUP`. T6, por aislamiento organizativo, implementó `OrganizationMembership.profile` como fuente de autorización. Este ER se actualiza para reflejar el diseño vigente: elimina la relación `AUTH_GROUP` y conserva un perfil por usuario y organización. Los grupos globales no conceden permisos de acceso de I1. La matriz de tres perfiles no cambia.
