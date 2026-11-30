@@ -1,7 +1,7 @@
 # Arquitectura inicial — Django y PostgreSQL
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** diseño documental para revisión; no hay código implementado ni pruebas ejecutadas.  
+**Estado:** arquitectura base implementada parcialmente para autenticación y prueba protegida (T6); catálogo y conversiones siguen pendientes.  
 **Issue:** [#3 — PB-004](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/3).
 
 ## Decisión de arquitectura
@@ -16,7 +16,7 @@ Es una arquitectura inicial suficiente para HU-I1-01 y HU-I1-02. No pretende ser
 flowchart TB
     U["Usuario de prueba"]
     P["Presentación web<br/>vistas y plantillas Django"]
-    A["Autenticación y autorización<br/>sesión + OrganizationMembership + grupo Django"]
+    A["Autenticación y autorización<br/>sesión + OrganizationMembership.profile activa"]
     S["Servicios de aplicación<br/>consulta de catálogo"]
     C["Servicio de equivalencias<br/>Decimal"]
     M["Modelos y ORM Django"]
@@ -38,7 +38,7 @@ flowchart TB
 | Componente | Responsabilidad en I1 | Dependencias |
 |---|---|---|
 | Presentación web | Recibir solicitudes, mostrar inicio de sesión y listado de productos ficticios con sus unidades. | Servicios de aplicación; no aplica políticas de acceso solo en la interfaz. |
-| Autenticación/autorización Django | Validar credenciales, mantener sesión y comprobar permisos en cada petición protegida. | Usuario, membresía activa en la organización ficticia y grupo/perfil; middleware y permisos del servidor. |
+| Autenticación/autorización Django | Validar credenciales, mantener sesión y comprobar permisos en cada petición protegida. | Usuario activo y membresía activa con perfil en la organización I1; los grupos globales no son fuente de autorización. |
 | Servicios de aplicación | Coordinar consulta del catálogo y verificar las reglas antes de devolver los datos. | Autorización, ORM y servicio de equivalencias. |
 | Servicio de equivalencias | Convertir magnitudes compatibles con aritmética decimal exacta; rechazar dimensiones incompatibles. | Unidades definidas en el modelo; usa `Decimal`, sin `float`. |
 | Modelos y ORM | Representar organización, membresías de usuario/grupo y catálogo inicial; persistir y recuperar datos. | Configuración Django y PostgreSQL. |
