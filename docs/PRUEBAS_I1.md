@@ -1,4 +1,4 @@
-# Plan de pruebas de I1 — todos los resultados pendientes de ejecución
+# Plan de pruebas de I1 — autenticación verificada, catálogo pendiente
 
 **Trazabilidad:** cada caso PT-I1-01 a PT-I1-09 se asocia a historia, criterio, issue, resultado y evidencia en [TRAZABILIDAD_Y_CALIDAD_I1.md](TRAZABILIDAD_Y_CALIDAD_I1.md). PT-I1-01 a PT-I1-05 se ejecutaron como pruebas automatizadas de T6 el 30/11/2026 sobre PostgreSQL 16.2; PT-I1-06 a PT-I1-09 siguen pendientes.
 
