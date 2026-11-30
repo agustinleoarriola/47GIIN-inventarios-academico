@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "apps.access.apps.AccessConfig",
     "apps.units.apps.UnitsConfig",
+    "apps.catalog.apps.CatalogConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
