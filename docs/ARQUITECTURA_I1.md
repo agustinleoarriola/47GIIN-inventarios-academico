@@ -1,7 +1,7 @@
 # Arquitectura inicial — Django y PostgreSQL
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** arquitectura base implementada parcialmente para autenticación y prueba protegida (T6); catálogo y conversiones siguen pendientes.  
+**Estado:** acceso y membresía parcial (T6), unidades/conversión decimal (T10) y consulta de catálogo de solo lectura (T9) implementados parcialmente; modelo integral pendiente.  
 **Issue:** [#3 — PB-004](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/3).
 
 ## Decisión de arquitectura
@@ -68,3 +68,7 @@ flowchart TB
 - [Aclaraciones docentes contrastadas](CRITERIOS_DOCENTES_2026-11-28.md).
 
 PB-004 se aborda parcialmente: el diseño modular y los límites se concretan para estas historias; la arquitectura completa del producto sigue pendiente.
+
+## Integración parcial T9
+
+La vista de catálogo consulta `RawMaterial` y `CommercialPresentation` mediante el ORM y PostgreSQL. La capa de presentación renderiza las equivalencias calculadas por el servicio de unidades; la autorización del servidor recupera la membresía activa y limita el conjunto a su organización. La escritura de muestras se separa en el comando idempotente `seed_i1_catalog`. No se incorporan operaciones CRUD ni flujos de inventario de I2. La validación completa con Docker Compose y PostgreSQL 17.12 sigue pendiente.
