@@ -104,3 +104,18 @@ La [versión ampliada v7](PLANIFICACION_I1_REFERENCIA_DOCENTE_v7.md) documenta l
 - Correcciones del Product Backlog, p. 1: trazabilidad issue↔commit
 - «47GIIN - Sobre la planificación y cierre de las iteraciones», p. 1
 - Single Scrum y Requisitos para el desarrollo práctico
+
+
+## Seguimiento de la revisión técnica — 01/12/2026
+
+Tras contrastar los criterios de aceptación de las diez issues de I1 con los artefactos de diseño y la verificación integrada documentada el 30/11, se actualizó su estado en el repositorio. La comprobación complementaria sobre el código del commit `618c31d` reprodujo 29/29 pruebas y 22 migraciones en PostgreSQL 16.2; el flujo HTTP corroboró los permisos y el cierre de sesión. Esta comprobación se realizó con asistencia de ChatGPT Work.
+
+| Grupo | Issues técnicas | Estado | Estimación original |
+|---|---|---|---:|
+| HU-I1-01 | #2, #6 | Cierre técnico | 7 h |
+| HU-I1-02 | #8, #9, #10 | Cierre técnico | 10 h |
+| Común | #1, #3, #4, #7 | Cierre técnico | 8 h |
+| Común | #5 | Abierta: entorno objetivo y escaneo de secretos pendientes | 5 h |
+| Total | 9 cerradas y 1 abierta | 27 de 28 criterios de tarea verificados | 30 h |
+
+Las 25 horas asociadas a tareas cerradas son estimaciones, no esfuerzo real. La revisión no implica aceptación académica, validación operativa por Paradiso Valencia ni cierre de los PB globales. Las fechas base, estimaciones e issues de I2 se mantienen. El estado de las tarjetas de GitHub Projects debe contrastarse por separado con los estados de las issues.
