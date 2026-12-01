@@ -1,6 +1,6 @@
 # Matriz de trazabilidad y estrategia de validación — Iteración 1
 
-**Estado:** PT-I1-01 a PT-I1-09 superadas; suite integrada de 29 pruebas y flujo HTTP real verificados en T7 sobre PostgreSQL 16.2. Catálogo de solo lectura; CRUD integral, Docker Compose/PostgreSQL 17.12 y aceptación del estudiante siguen pendientes. Se conserva el Product Backlog original.
+**Estado:** PT-I1-01 a PT-I1-09 superadas; suite integrada de 29 pruebas y flujo HTTP real verificados en T7 sobre PostgreSQL 16.2. Catálogo de solo lectura; CRUD integral y aceptación final siguen pendientes. Docker Compose/PostgreSQL 17.12 se verificó el 01/12/2026. Se conserva el Product Backlog original.
 
 ## Objetivos e historias seleccionadas
 
@@ -53,3 +53,7 @@ La revisión independiente del tutor el 30/11 detectó que una escritura ORM dir
 La ejecución integrada repitió las 29 pruebas de `apps.access`, `apps.units` y `apps.catalog` sobre una base temporal PostgreSQL nueva, aplicó 22 migraciones, pasó `manage.py check` y `makemigrations --check --dry-run), y comprobó por HTTP el login, la consulta del catálogo, las dos equivalencias, el aislamiento por organización, el rechazo al Bartender y el logout. Los resultados detallados están en [RESULTADOS_T7.md](RESULTADOS_T7.md). La prueba independiente del tutor T9 (29 pruebas) se conserva separada en [RESULTADOS_T9.md](RESULTADOS_T9.md).
 
 Las issues #1–#10 continúan abiertas para aceptación del estudiante. La línea base I1 aprobada fue 12–25/11/2026; las verificaciones registradas el 30/11 no se atribuyen a ese intervalo. El Product Backlog, historias y estimaciones permanecen sin cambios.
+
+## Actualización del seguimiento — 01/12/2026
+
+Las revisiones documentales de #1, #2, #3, #4 y #8 se completaron dentro del alcance I1. La [ejecución CI #1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) reprodujo PT-I1-01 a PT-I1-09 y la suite de 29 pruebas en PostgreSQL 17.12 mediante Docker Compose. Con el cierre técnico de T5 (véase [RESULTADOS_T5.md](RESULTADOS_T5.md)), las diez issues figuran en Done y sus 28 criterios de tarea están verificados. La aceptación final del incremento sigue pendiente; no se cierran los ítems integrales PB.
