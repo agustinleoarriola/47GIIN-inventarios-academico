@@ -2,6 +2,14 @@
 
 ---
 
+## Evaluación docente de Planificación #1 — 30/11/2026
+
+**Resultado:** APROBADO CON OBS. El profesor Horacio Daniel Kuna considera correctos el contenido, la definición y la configuración de I1. La observación indica que Planificación #1 se presentó el 29/11/2026, aunque el cierre previsto de I1 era el 25/11/2026. Recomienda ajustar las iteraciones siguientes cuando corresponda y reflejar su avance en la herramienta de seguimiento.
+
+La línea base aprobada de I1 (12–25/11/2026) y la de I2 (26/11–09/12/2026) se conservan. La propuesta operativa de I2 (01–09/12/2026; 19 h estimadas) se mantiene como propuesta para revisión y **no se atribuye al profesor una aprobación expresa de esas fechas**. Véase la [retrospectiva y registro de evaluación](RETROSPECTIVA_I1.md).
+
+La evaluación de Planificación #1 no equivale a la aceptación personal de la implementación I1. Las diez issues permanecen abiertas; sus estados en Projects deben reflejar la revisión pendiente y no una finalización aceptada.
+
 # Iteración 1 — Planificación revisada v4
 
 > **Estado de la línea base a 29/11/2026:** Sprint Backlog propuesto y aún no iniciado en esa fecha. El desarrollo y las pruebas posteriores se documentan en `RESULTADOS_T7.md` y los resultados T5–T10. Esta anotación no modifica la planificación, el alcance ni las fechas aprobadas.
