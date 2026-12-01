@@ -1,5 +1,7 @@
 # Plan de pruebas de I1 — acceso, catálogo de lectura y conversiones verificados; CRUD integral pendiente
 
+**Actualización del 01/12/2026:** las limitaciones de entorno, capturas y aceptación descritas para las ejecuciones anteriores corresponden al momento de esas comprobaciones. Posteriormente se verificó [Docker Compose/PostgreSQL 17.12 y la suite de I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378), se cerró I1 con sus dos historias y diez tareas en Done y se obtuvieron [ocho capturas funcionales](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46711280497). Los resultados históricos se conservan; este cierre no equivale a aprobación docente ni cierre del PB integral.
+
 **Trazabilidad:** cada caso PT-I1-01 a PT-I1-09 se asocia a historia, criterio, issue, resultado y evidencia en [TRAZABILIDAD_Y_CALIDAD_I1.md](TRAZABILIDAD_Y_CALIDAD_I1.md). PT-I1-01 a PT-I1-05 se ejecutaron como pruebas automatizadas de T6; PT-I1-07 a PT-I1-09 se ejecutaron en T10 el 30/11/2026 sobre PostgreSQL 16.2. PT-I1-06 se ejecutó en T9: consulta de dos materias primas ficticias persistidas y muestra de equivalencias exactas; ver `apps/catalog/tests.py` y `docs/RESULTADOS_T9.md`.
 
 
