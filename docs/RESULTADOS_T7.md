@@ -75,7 +75,7 @@ La suite completa fue de 29 pruebas: 8 de acceso, 11 de unidades y precisión, y
 
 ## Verificación independiente de T9 comunicada por el tutor
 
-El tutor principal comunicó que el 30/11/2026 revisó T9 y ejecutó independientemente **29/29 pruebas** en una base de pruebas nueva PostgreSQL 16.2: 8 de acceso, 11 de unidades/precisión y 10 de catálogo; 22 migraciones aplicadas; `manage.py check` con 0 incidencias; `makemigrations --check --dry-run` sin cambios; y confirmación del rechazo de valores con escala excesiva en las tres vías ORM probadas. Esta evidencia pertenece al tutor principal y no a esta sesión de ChatGPT Work.
+El tutor principal comunicó que el 30/11/2026 revisó T9 y ejecutó independientemente **29/29 pruebas** en una base de pruebas nueva PostgreSQL 16.2: 8 de acceso, 11 de unidades/precisión y 10 de catálogo; 22 migraciones aplicadas; `manage.py check` con 0 incidencias; `makemigrations --check --dry-run` sin cambios; y confirmación del rechazo de valores con escala excesiva en las tres vías ORM probadas. 
 
 En `RESULTADOS_T9.md` se conserva por separado la ejecución histórica anterior de 28 pruebas; este resultado independiente posterior de 29 no la reemplaza ni se atribuye a la misma ejecución.
 
