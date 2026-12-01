@@ -10,11 +10,11 @@ La línea base aprobada de I1 (12–25/11/2026) y la de I2 (26/11–09/12/2026) 
 
 La evaluación de Planificación #1 no equivale a la aceptación personal de la implementación I1. Las diez issues permanecen abiertas; sus estados en Projects deben reflejar la revisión pendiente y no una finalización aceptada.
 
-# Iteración 1 — Planificación revisada v4
+# [HISTÓRICO — alternativa de calendario descartada] Iteración 1 — Planificación revisada v4
 
 > **Estado de la línea base a 29/11/2026:** Sprint Backlog propuesto y aún no iniciado en esa fecha. El desarrollo y las pruebas posteriores se documentan en `RESULTADOS_T7.md` y los resultados T5–T10. Esta anotación no modifica la planificación, el alcance ni las fechas aprobadas.
 
-**Periodo propuesto:** 1–14/12/2026 (14 días naturales; sujeto a validación por las fechas de Blackboard).  
+**Periodo de la alternativa histórica:** 1–14/12/2026 (14 días naturales). **Esta alternativa fue descartada y no es el calendario vigente.**
 **Capacidad:** 30 horas netas estimadas (15 h/semana, hipótesis de planificación).  
 **Metodología:** Single Scrum, desarrollo individual.  
 **Product Backlog aprobado:** https://github.com/users/agustinleoarriola/projects/1/views/1
@@ -77,8 +77,8 @@ Entregar una primera versión reproducible con Django y PostgreSQL, autenticaci�
 ## Exclusiones I1
 No se completa el CRUD de productos, organización, proveedores o recetas. Tampoco se implementa descuento transaccional de inventario, preparación de cócteles, solicitud automática ni reportes. Estos elementos permanecen previstos en el Product Backlog.
 
-## Replanificación pendiente de validación
-La propuesta definitiva aprobada fechaba I1 del 12 al 25 de noviembre de 2026, I2 del 26/11 al 09/12 e I3 del 10 al 23/12. La nueva planificación I1 1–14/12 es una **revisión propuesta**, motivada por el estado de las entregas actuales; no consta aprobación de cambio de fechas. El portafolio vence el **03/02/2027**. Ver [registro de replanificación](CAMBIO_CRONOGRAMA_I1.md).
+## [HISTÓRICO — replanificación de fechas descartada]
+Este apartado conserva una propuesta anterior solo por trazabilidad histórica; **no está vigente ni aprobada**. La propuesta definitiva aprobada fechaba I1 del 12 al 25 de noviembre de 2026, I2 del 26/11 al 09/12 e I3 del 10 al 23/12. La alternativa I1 1–14/12 fue descartada y no sustituye esas líneas base. El portafolio vence el **03/02/2027**. Ver [registro de replanificación](CAMBIO_CRONOGRAMA_I1.md).
 
 Blackboard mostraba el 30/11/2026 tanto para Planificación #1 como para Informe #1 + Planificación #2, mientras que el profesor indicó que el segundo se realiza **al finalizar** I1. Confirmar el vencimiento efectivo antes de cerrar el cronograma.
 
