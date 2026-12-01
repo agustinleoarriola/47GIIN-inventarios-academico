@@ -41,3 +41,7 @@ Los flujos manuales se comprobaron mediante el cliente HTTP de Django contra la 
 No se adjunta captura visual de navegador: el navegador disponible no pudo conectarse al servidor local `127.0.0.1:41719` por el aislamiento de red entre el navegador y el entorno de ejecución. Por tanto, esta evidencia acredita respuestas HTTP y resultados de pruebas, no una captura de pantalla visual.
 
 Las historias HU-I1-01 y HU-I1-02 permanecen pendientes de aceptación personal del estudiante. La comprobación no cierra issues ni implica aceptación académica.
+
+## Aceptación y cierre de I1 — 01/12/2026
+
+Tras revisar los diez criterios de las dos historias y la validación funcional registrada en este documento, se confirmó la aceptación del incremento y se actualizaron las dos tarjetas a Done. La vista Sprint 1 se recargó y verificó: 2 historias y 10 tareas técnicas en Done, 28/28 criterios de tarea y 10/10 criterios de historia verificados, 29/29 pruebas superadas y 30 h de estimación original. La ejecución CI en PostgreSQL 17.12 complementa la comprobación funcional en PostgreSQL 16.2. No se dispone de capturas visuales de la aplicación; no se atribuye aprobación docente ni validación operativa por Paradiso Valencia. Se conserva la desviación de seis días naturales respecto del fin previsto (25/11), sin modificar Product Backlog, estimaciones ni I2.
