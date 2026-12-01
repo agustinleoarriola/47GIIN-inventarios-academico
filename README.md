@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; la aceptación final del incremento sigue pendiente.
+**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; las dos historias fueron aceptadas y cerradas el 01/12/2026.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
@@ -26,6 +26,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Registro de propuesta de replanificación](docs/CAMBIO_CRONOGRAMA_I1.md)
 - [Aclaraciones docentes contrastadas (28/11)](docs/CRITERIOS_DOCENTES_2026-11-28.md)
 - [Planificación I1 v7: referencia docente y desglose](docs/PLANIFICACION_I1_REFERENCIA_DOCENTE_v7.md)
+- [Validación funcional final de I1](docs/VALIDACION_FUNCIONAL_FINAL_I1_2026-12-01.md)
 - [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
 - [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
 
