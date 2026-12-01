@@ -57,3 +57,8 @@ Las issues #1–#10 continúan abiertas para aceptación del estudiante. La lín
 ## Actualización del seguimiento — 01/12/2026
 
 Las revisiones documentales de #1, #2, #3, #4 y #8 se completaron dentro del alcance I1. La [ejecución CI #1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) reprodujo PT-I1-01 a PT-I1-09 y la suite de 29 pruebas en PostgreSQL 17.12 mediante Docker Compose. Con el cierre técnico de T5 (véase [RESULTADOS_T5.md](RESULTADOS_T5.md)), las diez issues figuran en Done y sus 28 criterios de tarea están verificados. La aceptación final del incremento sigue pendiente; no se cierran los ítems integrales PB.
+
+
+## Aceptación y cierre de I1 — 01/12/2026
+
+Tras revisar los diez criterios de las dos historias y la [validación funcional final](VALIDACION_FUNCIONAL_FINAL_I1_2026-12-01.md), se confirmó la aceptación del incremento y se actualizaron las dos tarjetas a Done. La vista Sprint 1 se recargó y verificó: 2 historias y 10 tareas técnicas en Done, 28/28 criterios de tarea y 10/10 criterios de historia verificados, 29/29 pruebas superadas y 30 h de estimación original. La ejecución CI en PostgreSQL 17.12 complementa la comprobación funcional en PostgreSQL 16.2. No se dispone de capturas visuales de la aplicación; no se atribuye aprobación docente ni validación operativa por Paradiso Valencia. Se conserva la desviación de seis días naturales respecto del fin previsto (25/11), sin modificar Product Backlog, estimaciones ni I2.
