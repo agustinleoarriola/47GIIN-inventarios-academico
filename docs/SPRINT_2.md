@@ -18,7 +18,7 @@ Se trabajará con organizaciones y datos completamente ficticios. Se reutilizar�
 | Replanificación operativa propuesta | 01/12/2026–09/12/2026 | 9 días naturales; previsión de 19 horas |
 | Estado de aprobación | Pendiente del tutor principal | No presentar la propuesta como una replanificación aprobada |
 
-I1 concluyó su verificación registrada el 30/11/2026, fuera de su línea base 12–25/11/2026. La propuesta operativa inicia el 01/12 para dar cabida a la revisión y coordinación restante; no altera retroactivamente las fechas aprobadas de I1. Las 19 horas son estimación de trabajo planificado, no horas efectivamente trabajadas. Se registrarán las horas reales solo cuando existan.
+I1 concluyó la verificación integrada el 30/11/2026 y se cerró el 01/12/2026, fuera de su línea base 12–25/11/2026. La propuesta operativa inicia el 01/12 para dar cabida a la revisión y coordinación restante; no altera retroactivamente las fechas aprobadas de I1. Las 19 horas son estimación de trabajo planificado, no horas efectivamente trabajadas. Se registrarán las horas reales solo cuando existan.
 
 ## Retroalimentación docente y ajuste operativo
 
@@ -61,7 +61,7 @@ Criterios de aceptación:
 - Descuento exacto de ingredientes.
 - Atomicidad transaccional.
 - Prevención de duplicados.
-- Rechazo de existencias insuficientes sin descuentos parciales.
+- Rechazo de existencias insuficientes sin descuentos parciales, incluso ante dos preparaciones simultáneas que compiten por el mismo stock.
 - Trazabilidad de las operaciones.
 
 ## Tareas, dependencias y estimaciones
@@ -85,7 +85,7 @@ La matriz de dependencias expresa precedencia de trabajo; no convierte cada rela
 
 I2 cubre el incremento descrito en las tres historias. La gestión de organización y proveedores sigue dentro del alcance global aprobado y no se elimina; no forma parte de estas siete tareas ni se considera realizada por esta planificación. Se mantienen pendientes las partes integrales de cada PB que no queden cubiertas por los criterios de I2. No se incorporan otras funcionalidades de iteraciones posteriores.
 
-## Plan de pruebas PT-I2-01 a PT-I2-10
+## Plan de pruebas PT-I2-01 a PT-I2-11
 
 Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificada aquí. Se ejecutarán con PostgreSQL y datos ficticios; cada resultado real se registrará con fecha, commit, entorno y comando.
 
@@ -101,13 +101,14 @@ Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificad
 | PT-I2-08 | Solicitud duplicada | Repetir la misma clave/solicitud; confirmar que no se duplica preparación ni consumo. |
 | PT-I2-09 | Stock insuficiente y aislamiento | Denegar sin descuentos parciales; verificar autorización de servidor y que una organización no consulta ni altera datos de otra. |
 | PT-I2-10 | Regresión e integración | Ejecutar la suite completa sobre PostgreSQL, incluyendo I1, y revisar migraciones, configuración y evidencias reproducibles; incluir la regresión del caso de consumos sucesivos de PT-I2-06 para preservar la precisión Decimal/NUMERIC tras cada persistencia. |
+| PT-I2-11 | Concurrencia por las últimas existencias | Con PostgreSQL y dos conexiones independientes, lanzar simultáneamente dos solicitudes distintas de 50 ml sobre un saldo de 50 ml. Solo una preparación debe confirmarse; la otra debe rechazarse por stock insuficiente. Saldo final 0 ml, una preparación y sus movimientos persistidos, sin saldo negativo ni descuentos parciales. Trazabilidad: HU-I2-03, T15–T17, PB-029–032. |
 
 ## Definition of Done de I2
 
 - Criterios de aceptación de las historias cubiertos por código y pruebas automatizadas; todo criterio no cubierto queda marcado explícitamente como pendiente.
 - CRUD de materias primas y recetas validado en PostgreSQL; bajas lógicas conservan referencias e historial.
 - Cantidades se validan con Decimal/NUMERIC y unidades dimensionalmente compatibles; consultas de solo lectura no mutan inventario.
-- Preparaciones y movimientos se escriben atómicamente; duplicados e insuficiencia de stock no generan descuentos parciales.
+- Preparaciones y movimientos se escriben atómicamente; duplicados e insuficiencia de stock no generan descuentos parciales, incluso bajo concurrencia (PT-I2-11).
 - Autorización y aislamiento multiorganización probados en servidor.
 - Migraciones, comprobaciones del framework y suite completa ejecutadas; entorno/versiones/comandos/resultados documentados.
 - Se actualizan ER, trazabilidad y README.
@@ -124,16 +125,16 @@ Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificad
 | Redondeo/escala decimal y compatibilidad dimensional | Reutilizar servicio I1, validar antes de persistir y añadir casos límite. |
 | Bajas lógicas y referencias históricas | Definir restricciones y validar que recetas/movimientos conservan el contexto. |
 | Requisitos globales fuera de I2 | Mantener explícitamente organización/proveedores y demás CRUD aprobados en el alcance global y en su planificación correspondiente. |
-| Diferencia de entorno | I1 fue verificada en PostgreSQL 16.2 mediante pgserver; validar Docker Compose/PostgreSQL 17.12 si está disponible antes de cerrar evidencias integradas. |
+| Diferencia de entorno | I1 fue verificada en PostgreSQL 16.2 mediante pgserver y en Docker Compose/PostgreSQL 17.12 mediante GitHub Actions el 01/12/2026. Repetir la verificación en el entorno objetivo para I2. |
 
 ## Seguimiento diario propuesto
 
-Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final, reflejar en GitHub Projects el estado respaldado por evidencia, registrar incidencias y bloqueos y anotar horas únicamente si se trabajaron efectivamente. Mantener visible la línea base y registrar cualquier desviación/propuesta con fecha e impacto, sin atribuir aprobación. Cuando una tarea I1 tenga resultados y evidencias pero aún requiera aceptación, usar In Review (o estado equivalente); conservar abierta la issue hasta la revisión personal del estudiante. Sin actividad observada no se anotan horas ni progreso.
+Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final, reflejar en GitHub Projects el estado respaldado por evidencia, registrar incidencias y bloqueos y anotar horas únicamente si se trabajaron efectivamente. Mantener visible la línea base y registrar cualquier desviación/propuesta con fecha e impacto, sin atribuir aprobación. I1 se cerró el 01/12/2026. En I2, cuando una tarea tenga resultados y evidencias pero aún requiera aceptación, usar In Review (o estado equivalente) y conservar abierta la issue hasta su revisión. Sin actividad observada no se anotan horas ni progreso.
 
 ## Trazabilidad en GitHub
 
 - [Product Backlog aprobado — 48 elementos](https://github.com/users/agustinleoarriola/projects/1/views/1)
-- [Sprint 2 · Planificación](https://github.com/users/agustinleoarriola/projects/1)
+- [Sprint 2 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/4)
 - Historias HU-I2-01–HU-I2-03: tarjetas del Project.
 - Tareas técnicas T11–T17: issues [#11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11), [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12), [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13), [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14), [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15), [#16](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/16), [#17](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).
 
