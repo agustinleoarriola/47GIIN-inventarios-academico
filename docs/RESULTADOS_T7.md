@@ -1,5 +1,7 @@
 # T7 (PB-017) — verificación e integración final de I1
 
+**Actualización del 01/12/2026:** las limitaciones de entorno, capturas y aceptación descritas para las ejecuciones anteriores corresponden al momento de esas comprobaciones. Posteriormente se verificó [Docker Compose/PostgreSQL 17.12 y la suite de I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378), se cerró I1 con sus dos historias y diez tareas en Done y se obtuvieron [ocho capturas funcionales](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46711280497). Los resultados históricos se conservan; este cierre no equivale a aprobación docente ni cierre del PB integral.
+
 **Fecha real de verificación:** 30/11/2026.  
 **Issue:** [#7 — pruebas y evidencias I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/7).  
 **Commit de código verificado:** [`db207658cc26b853cc082fe65b83b2867db168e5`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/db207658cc26b853cc082fe65b83b2867db168e5). Es una corrección de fixtures para quitar contraseñas fijas de prueba; la implementación integrada de T5/T6/T8/T9/T10 está en los commits anteriores enlazados en este documento y sus resultados.  
