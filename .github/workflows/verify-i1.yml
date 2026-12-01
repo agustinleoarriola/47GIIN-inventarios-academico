@@ -1,0 +1,68 @@
+name: Verificación I1 PostgreSQL
+
+on:
+  push:
+    paths:
+      - '.github/workflows/verify-i1.yml'
+      - 'apps/**'
+      - 'config/**'
+      - 'compose.yaml'
+      - 'requirements.txt'
+      - 'manage.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Instalación limpia y configuración temporal
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -m pip check
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          key = secrets.token_hex(32)
+          password = secrets.token_hex(24)
+          print("::add-mask::" + key)
+          print("::add-mask::" + password)
+          Path(".env").write_text(
+              "DJANGO_SECRET_KEY=" + key + "\n"
+              "DJANGO_DEBUG=false\n"
+              "DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost\n"
+              "DB_NAME=i1_verify\nDB_USER=i1_verify\n"
+              "DB_PASSWORD=" + password + "\n"
+              "DB_HOST=127.0.0.1\nDB_PORT=5432\n"
+          )
+          PY
+      - name: PostgreSQL 17.12 y pruebas I1
+        shell: bash
+        run: |
+          docker compose version
+          docker compose config --quiet
+          docker compose up -d --wait db
+          set -a
+          source .env
+          set +a
+          docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c 'SELECT version();'
+          .venv/bin/python manage.py migrate --noinput
+          .venv/bin/python manage.py check
+          .venv/bin/python manage.py makemigrations --check --dry-run
+          .venv/bin/python manage.py test --verbosity 2
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/i1-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null --write-out 'HTTP %{http_code}\n' http://127.0.0.1:8000/accounts/login/
+      - name: Limpieza de entorno temporal
+        if: always()
+        run: docker compose down -v
