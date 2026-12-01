@@ -39,3 +39,7 @@ La marca **In Review** significa que existe material para revisar; no significa 
 - [Resultados integrados de I1](RESULTADOS_T7.md)
 - [Tablero Sprint 1 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/3)
 - [Tablero Sprint 2 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/4)
+
+## Resultado de las acciones de seguimiento — 01/12/2026
+
+Se revisaron y marcaron los criterios de aceptación de las diez issues con sus evidencias. Tras completar T5 mediante [CI en Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) y el escaneo de secretos, se cerraron técnicamente las diez tareas, con 28/28 criterios verificados y 30 h de estimación original asociada. Las dos historias siguen en In Progress hasta la aceptación final. La desviación se conserva: cierre técnico el 01/12, seis días naturales después del fin previsto de I1. Las fechas base, estimaciones y alcance propuesto de I2 no cambian.
