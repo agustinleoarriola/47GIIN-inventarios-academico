@@ -110,7 +110,7 @@ Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificad
 - Preparaciones y movimientos se escriben atómicamente; duplicados e insuficiencia de stock no generan descuentos parciales.
 - Autorización y aislamiento multiorganización probados en servidor.
 - Migraciones, comprobaciones del framework y suite completa ejecutadas; entorno/versiones/comandos/resultados documentados.
-- Se actualizan ER, trazabilidad, README y registro de IA según el trabajo realmente realizado.
+- Se actualizan ER, trazabilidad y README.
 - Evidencias solo con datos ficticios; sin contraseñas ni secretos en el repositorio.
 - Issues permanecen abiertas hasta revisión y aceptación del estudiante; no se declaran completos los PB integrales por cubrir un subconjunto.
 - Se registran desviaciones y horas reales únicamente cuando se observen; la planificación propuesta espera validación del tutor.
