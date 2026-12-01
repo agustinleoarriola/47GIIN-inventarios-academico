@@ -24,12 +24,12 @@
 - No añadir nuevas historias de usuario dentro de un sprint ya iniciado; documentar las emergentes para uno futuro. Sí pueden añadirse tareas técnicas necesarias, con causa y efecto registrados.
 - Se admiten estimaciones refinadas antes del sprint; no aplicar una regla automática de conversión SP→horas.
 - Las entregas aprobadas con observaciones se aprovechan para mejorar las siguientes; no se reentregan sin indicación del profesor.
-- En el cierre explicar por historia qué se comprobó, los resultados, las desviaciones, las evidencias y cómo se empleó IA.
+- En el cierre explicar por historia qué se comprobó, los resultados, las desviaciones y las evidencias.
 - Para vídeo mixto: presentar valor comprensible para el usuario operativo y evidencia técnica (sin fingir funciones no implementadas).
-- Una guía de IA de VIU específica existe: comprobar el formulario y condiciones finales antes de cerrar la memoria.
+
 
 ## Buenas prácticas del equipo de trabajo (propuestas, NO exigencias textuales nuevas)
-- Mantener [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md) y [registro IA](REGISTRO_IA.md) por iteración.
+- Mantener [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
 - Usar un único documento de cierre con dos secciones, siguiendo [estructura de informes](GUIA_CIERRES_Y_ENTREGA_FINAL.md).
 - Registrar cualquier desviación: ID, fecha, baseline, cambio, motivo, impacto, acción correctiva y evidencia.
 - No establecer fechas de cierre como confirmadas a partir de una captura del campus contradictoria. La guía docente fija el portafolio para **03/02/2027** (1.ª convocatoria).
@@ -38,4 +38,3 @@
 ## Puntos abiertos
 - Blackboard mostraba **Planificación #1** e **Informe #1 + Planificación #2** con vencimiento **30/11/2026**. Las instrucciones del profesor exigen cerrar I1 después de ejecutarla: debe verificarse el plazo real del informe.
 - Antes de entregar, comprobar públicamente los enlaces del repositorio, de las issues y del Product Backlog.
-- Al final de cada iteración registrar el uso de IA realmente efectuado y las revisiones reales del estudiante.
