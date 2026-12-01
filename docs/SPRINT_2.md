@@ -20,6 +20,12 @@ Se trabajará con organizaciones y datos completamente ficticios. Se reutilizar�
 
 I1 concluyó su verificación registrada el 30/11/2026, fuera de su línea base 12–25/11/2026. La propuesta operativa inicia el 01/12 para dar cabida a la revisión y coordinación restante; no altera retroactivamente las fechas aprobadas de I1. Las 19 horas son estimación de trabajo planificado, no horas efectivamente trabajadas. Se registrarán las horas reales solo cuando existan.
 
+## Retroalimentación docente y ajuste operativo
+
+El 30/11/2026 el profesor Horacio Daniel Kuna calificó Planificación #1 como **APROBADO CON OBS.** Consideró correctos el contenido, la definición y la configuración de I1; observó que se presentó el 29/11 aunque I1 tenía cierre previsto el 25/11, y recomendó ajustar las planificaciones siguientes cuando corresponda y reflejar los avances en la herramienta de seguimiento.
+
+Se conservan ambas líneas base aprobadas: I1 12–25/11/2026 e I2 26/11–09/12/2026. La replanificación operativa I2 01–09/12/2026, con estimación de 19 h, sigue siendo una **propuesta para revisión**. No se afirma que el profesor aprobara esas fechas. El detalle queda en [RETROSPECTIVA_I1.md](RETROSPECTIVA_I1.md).
+
 ## Historias de usuario
 
 ### HU-I2-01 — Gestión de materias primas
@@ -122,7 +128,7 @@ Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificad
 
 ## Seguimiento diario propuesto
 
-Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final, actualizar el estado y registrar horas efectivamente realizadas, evidencia, incidencias y siguiente bloqueo. Sin actividad observada no se anotan horas ni progreso. La revisión diaria no cambia el estado de aceptación académica ni reemplaza la revisión del tutor.
+Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final, reflejar en GitHub Projects el estado respaldado por evidencia, registrar incidencias y bloqueos y anotar horas únicamente si se trabajaron efectivamente. Mantener visible la línea base y registrar cualquier desviación/propuesta con fecha e impacto, sin atribuir aprobación. Cuando una tarea I1 tenga resultados y evidencias pero aún requiera aceptación, usar In Review (o estado equivalente); conservar abierta la issue hasta la revisión personal del estudiante. Sin actividad observada no se anotan horas ni progreso.
 
 ## Trazabilidad en GitHub
 
