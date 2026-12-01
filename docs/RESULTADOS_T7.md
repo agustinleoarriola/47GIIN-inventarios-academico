@@ -113,13 +113,9 @@ En `RESULTADOS_T9.md` se conserva por separado la ejecución histórica anterior
 - Se intentó capturar pantallas, pero `/usr/bin/chromium` es un wrapper sin el binario `/usr/lib/chromium/chromium`. No se generaron ni se adjuntan capturas. El flujo se verificó por HTTP real sin navegador gráfico.
 - Este incremento no satisface el alcance íntegro del proyecto: no incorpora el CRUD de PB-022, el modelo global 3FN ni funcionalidades de I2. El documento docente «Requisitos del proyecto a desarrollar» mantiene requisitos de arquitectura, modelo completo, aproximadamente 15 operaciones CRUD para el producto, y un mínimo de tres operaciones CRUD dentro del 20% programable; esta I1 es un incremento parcial y no se declara cumplimiento de esos requisitos globales.
 
-## Uso de IA y revisión académica
-
-ChatGPT Work asistió en documentación, código, pruebas, ejecución de comandos y consolidación de evidencias. El tutor principal ejecutó por separado las comprobaciones independientes identificadas arriba. La revisión del estudiante, la aceptación de criterios y la declaración formal de IA para el informe permanecen pendientes. No se registran resultados de pruebas de Docker ni capturas de interfaz.
-
 ## Fuentes del proyecto
 
 - [Sprint 1 y Definition of Done](SPRINT_1.md).
 - [Resultados T5](RESULTADOS_T5.md), [T6](RESULTADOS_T6.md), [T8](RESULTADOS_T8.md), [T9](RESULTADOS_T9.md) y [T10](RESULTADOS_T10.md).
-- [Plan de pruebas I1](PRUEBAS_I1.md), [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md) y [registro de IA](REGISTRO_IA.md).
+- [Plan de pruebas I1](PRUEBAS_I1.md) y [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
 - Google Drive, «Requisitos del proyecto a desarrollar», apartados «Cuestiones generales», «Con respecto a la programación del 20% del proyecto» y «Entregables a presentar» (consultado el 30/11/2026).
