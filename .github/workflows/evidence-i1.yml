@@ -1,0 +1,127 @@
+name: Evidencias visuales I1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/evidence-i1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Preparar entorno y navegador
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt playwright==1.56.0
+          .venv/bin/python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          key = secrets.token_hex(32)
+          password = secrets.token_hex(24)
+          print("::add-mask::" + key)
+          print("::add-mask::" + password)
+          Path(".env").write_text(
+              "DJANGO_SECRET_KEY=" + key + "\n"
+              "DJANGO_DEBUG=false\n"
+              "DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost\n"
+              "DB_NAME=i1_visual\nDB_USER=i1_visual\n"
+              "DB_PASSWORD=" + password + "\n"
+              "DB_HOST=127.0.0.1\nDB_PORT=5432\n"
+          )
+          PY
+      - name: Ejecutar aplicación y capturar resultados
+        shell: bash
+        run: |
+          docker compose up -d --wait db
+          set -a
+          source .env
+          set +a
+          docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c 'SELECT version();'
+          .venv/bin/python manage.py migrate --noinput
+          .venv/bin/python manage.py check
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/i1-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          .venv/bin/python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          output = Path("evidencias-i1")
+          output.mkdir()
+          seed = subprocess.run([sys.executable, "manage.py", "seed_i1_demo"], capture_output=True, text=True, check=True)
+          credentials = dict(line.split(": ",1) for line in seed.stdout.splitlines() if line.startswith("i1_"))
+          assert len(credentials) == 3
+          for password in credentials.values():
+              print("::add-mask::" + password)
+          subprocess.run([sys.executable, "manage.py", "seed_i1_catalog"], check=True)
+          base = "http://127.0.0.1:8000"
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              def new_page():
+                  return browser.new_page(viewport={"width": 1200, "height": 650}, device_scale_factor=1)
+              def shot(page, filename):
+                  page.screenshot(path=str(output / filename), full_page=True)
+                  print(filename + " — captura realizada")
+              def login(page, username):
+                  page.goto(base + "/accounts/login/")
+                  page.locator("#id_username").fill(username)
+                  page.locator("#id_password").fill(credentials[username])
+                  page.get_by_role("button", name="Acceder").click()
+              page = new_page()
+              page.goto(base + "/catalogo/")
+              assert "/accounts/login/" in page.url
+              shot(page, "01_login_anonimo.png")
+              page.locator("#id_username").fill("usuario_inexistente")
+              page.locator("#id_password").fill("invalid-test-input")
+              page.get_by_role("button", name="Acceder").click()
+              assert page.get_by_role("alert").is_visible()
+              shot(page, "02_login_invalido.png")
+              page.close()
+              for username, prefix in [("i1_responsable","03"),("i1_administracion","05")]:
+                  page = new_page()
+                  login(page,username)
+                  assert page.get_by_text("Pantalla de prueba protegida").is_visible()
+                  shot(page, prefix + "_acceso_" + username + ".png")
+                  page.get_by_role("link", name="Consultar catálogo ficticio").click()
+                  assert page.locator("tbody tr").count() == 2
+                  assert "700,000000" in page.locator("tbody").inner_text() or "700.000000" in page.locator("tbody").inner_text()
+                  assert "50,000000" in page.locator("tbody").inner_text() or "50.000000" in page.locator("tbody").inner_text()
+                  shot(page, ("04" if prefix=="03" else "06") + "_catalogo_" + username + ".png")
+                  if username=="i1_responsable":
+                      page.get_by_role("link", name="Volver a la pantalla protegida").click()
+                      page.get_by_role("button", name="Cerrar sesión").click()
+                      assert "/accounts/login/" in page.url
+                      page.goto(base + "/catalogo/")
+                      assert "/accounts/login/" in page.url
+                      shot(page, "08_logout_y_redireccion.png")
+                  page.close()
+              page = new_page()
+              login(page,"i1_bartender")
+              response = page.goto(base + "/catalogo/")
+              assert response.status == 403
+              shot(page, "07_bartender_denegado.png")
+              page.close()
+              browser.close()
+          print("Validaciones en navegador superadas.")
+          PY
+      - name: Publicar capturas
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-visuales-i1
+          path: evidencias-i1/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Limpieza de entorno temporal
+        if: always()
+        run: docker compose down -v
