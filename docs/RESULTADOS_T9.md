@@ -53,12 +53,6 @@ La consulta directa a PostgreSQL devolvió:
 
 La validación de PostgreSQL Compose 17.12 sigue pendiente. Esta ejecución local utilizó PostgreSQL 16.2 con pgserver 0.1.4; no debe confundirse con el entorno Docker previsto.
 
-## Verificación independiente posterior del tutor (30/11/2026)
-
-El tutor principal revisó el código de T9 y ejecutó independientemente **29/29 pruebas automatizadas** sobre una base de pruebas PostgreSQL 16.2 nueva: 8 pruebas de acceso, 11 de unidades/precisión y 10 de catálogo; 22 migraciones aplicadas; `manage.py check` sin incidencias; `makemigrations --check --dry-run` sin cambios. También confirmó el rechazo de cantidades con escala excesiva en las tres rutas ORM cubiertas (creación, actualización y `bulk_create`). Estos resultados fueron comunicados por el tutor principal y no corresponden a la ejecución de ChatGPT Work.
-
-La secuencia cronológica queda diferenciada así: primera ejecución local T9, 28 pruebas; verificación independiente posterior del tutor, 29 pruebas; verificación integrada T7, 29 pruebas y flujo real HTTP. El caso observado `Decimal("0.7000009") → Decimal("0.700001")` motivó la validación previa en `ExactDecimalField`; una precisión de columna `NUMERIC` por sí sola no valida la escala original.
-
 ## Criterios de aceptación de issue #9
 
 | Criterio | Resultado |
