@@ -2,7 +2,7 @@
 
 **Fecha del trabajo documental y de configuración:** 29/11/2026 (Europe/Madrid).  
 **Issue:** [#5 — PB-019](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/5).  
-**Estado:** scaffold y configuración inicial subidos. El arranque y las migraciones se verificaron de forma independiente en PostgreSQL 16.2 por el tutor principal el 30/11/2026; la ejecución con Docker Compose y PostgreSQL 17.12 sigue pendiente. La issue permanece abierta.
+**Estado actual (01/12/2026):** verificación técnica completada; véase el cierre al final de este documento. Los apartados anteriores conservan los resultados históricos.
 
 ## Revisión de coherencia T1–T4
 
@@ -106,3 +106,23 @@ Se registra como verificación independiente realizada por el tutor principal, s
 | `GET /admin/login/` | HTTP 200 |
 
 La ejecución acredita migraciones reales sobre PostgreSQL y un arranque correcto en esa configuración. No valida la imagen/servicio PostgreSQL 17.12 de Docker Compose, que permanece pendiente. También permanece pendiente el escaneo automático de secretos. Esta sesión incorpora el informe al documento; no repite ni se atribuye dicha ejecución.
+
+
+
+## Cierre técnico — 01/12/2026
+
+Se completaron las verificaciones pendientes mediante dos ejecuciones separadas, con asistencia de ChatGPT Work, sin modificar la implementación funcional.
+
+| Comprobación | Resultado |
+|---|---|
+| Entorno virtual nuevo, Python 3.12.14 | Instalación real de las dependencias fijadas; `pip check` sin incidencias. |
+| PostgreSQL local 16.2 (pgserver 0.1.4) | Base nueva; 22 migraciones, 29/29 pruebas y flujo HTTP de acceso, catálogo y logout superado. |
+| GitHub Actions, commit `4895477fc261aaf6dd515c879088aeac1b905abe` | [Ejecución #1, resultado correcto](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378); Docker Compose v5.1.3, imagen `postgres:17.12-bookworm`, contenedor Healthy. `SELECT version()` confirma PostgreSQL 17.12. |
+| Instalación limpia y migraciones en Compose | Dependencias instaladas; `pip check` correcto; 22 migraciones aplicadas; `check` sin incidencias; `makemigrations --check --dry-run` sin cambios. |
+| Suite sobre PostgreSQL 17.12 | 29/29 pruebas superadas (8 acceso, 11 unidades, 10 catálogo); `GET /accounts/login/` HTTP 200. |
+| Escaneo de secretos (detect-secrets 1.5.0) | 71 archivos versionados y 156 commits alcanzables hasta `08d5979`; un aviso actual (marcador de ejemplo rechazado expresamente en settings), tres avisos históricos (contraseñas ficticias de fixtures de catálogo retiradas del código actual). No se identificaron credenciales reales entre los cuatro hallazgos distintos. |
+| Limpieza CI | Contenedor, red y volumen temporales eliminados correctamente. |
+
+El escaneo se realizó sin validaciones externas (`--no-verify`), revisando cada aviso en su contexto. No equivale a garantía absoluta de ausencia de secretos; no se reescribió el historial. No se publicaron valores de credenciales. La automatización se conserva en [.github/workflows/verify-i1.yml](../.github/workflows/verify-i1.yml), con activación por cambios relevantes y ejecución manual. No se declara una auditoría de seguridad integral ni se valida un entorno de producción.
+
+**Resultado de aceptación técnica T5: 3/3 criterios satisfechos dentro del alcance de I1.** Fecha real posterior al cierre previsto (25/11/2026); no se altera la línea base ni se acredita aprobación docente del incremento.
