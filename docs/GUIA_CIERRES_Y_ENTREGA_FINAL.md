@@ -14,7 +14,7 @@ Entregar **un PDF** que permita comprender: objetivo, incremento, fechas, histor
 3. Trabajo comprometido vs realizado (por HU, issue y artefacto), con resultado verificable y commit cuando exista.
 4. Calidad: criterios, pruebas/revisiones previstas y ejecutadas, resultados esperados/observados, número de casos, evidencias, defectos y pendientes. Separar ejecución de código de revisión de diseños.
 5. Problemas, desviaciones y su impacto, tareas técnicas emergentes, tiempo previsto frente a real si se registró.
-6. Revisión del sprint (qué funcionó, qué mejorar); documentación de uso de IA real y revisión del estudiante.
+6. Revisión del sprint (qué funcionó, qué mejorar).
 7. **Enlace al vídeo de máximo 5 minutos**, accesible. Explicar valor de usuario y demostración técnica en un sprint mixto; mostrar únicamente resultados reales.
 
 ### Parte B. Planificación de la siguiente iteración
@@ -34,6 +34,5 @@ Entregar **un PDF** que permita comprender: objetivo, incremento, fechas, histor
 - Instalación reproducible, dependencias, configuración sin secretos y código fuente accesible.
 - Historial de sprints, issues, commits, desviaciones y evidencias.
 - Vídeo final **máximo 10 minutos**.
-- Uso de IA por iteración y declaración final según guía vigente.
 
 **Fuentes:** «47GIIN - Sobre la planificación y cierre de las iteraciones», «Modelo de informe de avance», «Requisitos para el desarrollo práctico», Guía Docente 2026–2027 y aclaración reconstruida 28/11/2026.
