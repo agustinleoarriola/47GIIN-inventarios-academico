@@ -2,7 +2,7 @@
 
 **Estado:** propuesta operativa para revisión del tutor principal; todavía no aprobada.  
 **Proyecto:** [GitHub Projects — Product Backlog](https://github.com/users/agustinleoarriola/projects/1).  
-**Vista creada:** [«Sprint 2 · Planificación»](https://github.com/users/agustinleoarriola/projects/1/views/4). La pestaña existe; asignación de las 10 entradas I2, filtro y suma de estimaciones están pendientes de completar y verificar.
+**Vista creada:** [«Sprint 2 · Planificación»](https://github.com/users/agustinleoarriola/projects/1/views/4). Configuración verificada el 01/12/2026 tras recargar: 10 entradas, filtro `sprint-académico:I2`, agrupación por Historia I2 y subtotales 3 + 5 + 8 + 3 = 19 h; los cambios persisten.
 
 ## Objetivo e incremento
 
