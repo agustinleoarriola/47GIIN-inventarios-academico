@@ -3,7 +3,7 @@
 **Fecha real de verificación:** 30/11/2026.  
 **Issue:** [#7 — pruebas y evidencias I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/7).  
 **Commit de código verificado:** [`db207658cc26b853cc082fe65b83b2867db168e5`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/db207658cc26b853cc082fe65b83b2867db168e5). Es una corrección de fixtures para quitar contraseñas fijas de prueba; la implementación integrada de T5/T6/T8/T9/T10 está en los commits anteriores enlazados en este documento y sus resultados.  
-**Estado:** verificación integrada ejecutada; revisión y aceptación del estudiante pendientes. La issue #7 permanece abierta.
+**Estado actual (01/12/2026):** T7 cerrada técnicamente; la aceptación final del incremento sigue pendiente. Los resultados del 30/11 se conservan como registro histórico.
 
 ## Entorno y método
 
@@ -119,3 +119,7 @@ En `RESULTADOS_T9.md` se conserva por separado la ejecución histórica anterior
 - [Resultados T5](RESULTADOS_T5.md), [T6](RESULTADOS_T6.md), [T8](RESULTADOS_T8.md), [T9](RESULTADOS_T9.md) y [T10](RESULTADOS_T10.md).
 - [Plan de pruebas I1](PRUEBAS_I1.md) y [matriz de trazabilidad](TRAZABILIDAD_Y_CALIDAD_I1.md).
 - Google Drive, «Requisitos del proyecto a desarrollar», apartados «Cuestiones generales», «Con respecto a la programación del 20% del proyecto» y «Entregables a presentar» (consultado el 30/11/2026).
+
+## Consolidación técnica — 01/12/2026
+
+La [ejecución CI #1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) confirmó PostgreSQL 17.12 en Docker Compose, instalación limpia, 22 migraciones, 29/29 pruebas, `check` correcto, ausencia de cambios de migración y HTTP 200 en login. El escaneo especializado y la ejecución local adicional quedan detallados en [RESULTADOS_T5.md](RESULTADOS_T5.md). Se completó la DoD técnica de I1 dentro de su alcance (catálogo de solo lectura y dos equivalencias); las diez issues están cerradas, 28/28 criterios verificados. Las historias siguen pendientes de aceptación final. No cambia la fecha real del trabajo ni se amplía I1 al alcance integral del PB.
