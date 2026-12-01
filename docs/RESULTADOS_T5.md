@@ -93,7 +93,7 @@ El estudiante debe ejecutar los pasos de instalación en un entorno con Docker, 
 
 ## Verificación independiente comunicada por el tutor principal (30/11/2026)
 
-Esta ejecución no corresponde a la sesión de ChatGPT Work que preparó el scaffold. Se registra como verificación independiente realizada por el tutor principal, según los resultados proporcionados para documentar T5:
+Se registra como verificación independiente realizada por el tutor principal, según los resultados proporcionados para documentar T5:
 
 | Comprobación | Resultado comunicado |
 |---|---|
