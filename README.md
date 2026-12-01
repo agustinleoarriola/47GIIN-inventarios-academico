@@ -2,10 +2,11 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. La validación Docker Compose/PostgreSQL 17.12 y el escaneo especializado de secretos siguen pendientes.
+**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; la aceptación final del incremento sigue pendiente.
 
 ## Seguimiento
-- [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)\n- [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
+- [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
+- [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)
 - [Vista I1 — núcleo candidato](https://github.com/users/agustinleoarriola/projects/1/views/2)
 - [Sprint 1 — planificación](https://github.com/users/agustinleoarriola/projects/1/views/3)
