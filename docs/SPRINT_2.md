@@ -96,11 +96,11 @@ Todas son pruebas previstas. Ninguna se considera ejecutada por estar planificad
 | PT-I2-03 | CRUD de recetas e ingredientes | Crear, consultar, editar y dar de baja receta; añadir/modificar/quitar componentes válidos. |
 | PT-I2-04 | Consulta sin efecto en inventario | Comparar saldos y movimientos antes/después de consultar una receta; deben permanecer iguales. |
 | PT-I2-05 | Stock inicial | Registrar saldo inicial ficticio y verificar movimiento persistido, unidad base y saldo resultante. |
-| PT-I2-06 | Preparación válida | Registrar cóctel y cantidad; verificar movimientos de consumo y descuento exacto para cada ingrediente. |
+| PT-I2-06 | Preparación válida y consumos sucesivos | Registrar cóctel y cantidad; verificar movimientos y descuento exacto para cada ingrediente. Repetir consumos sucesivos y comprobar con valores Decimal persistidos que no aparece pérdida acumulativa de precisión ni redondeo entre operaciones. Trazabilidad: HU-I2-03 (descuento exacto y trazabilidad de operaciones), PB-029/PB-030. |
 | PT-I2-07 | Atomicidad ante error | Forzar un fallo dentro del circuito y comprobar rollback de preparación, movimientos y saldo. |
 | PT-I2-08 | Solicitud duplicada | Repetir la misma clave/solicitud; confirmar que no se duplica preparación ni consumo. |
 | PT-I2-09 | Stock insuficiente y aislamiento | Denegar sin descuentos parciales; verificar autorización de servidor y que una organización no consulta ni altera datos de otra. |
-| PT-I2-10 | Regresión e integración | Ejecutar la suite completa sobre PostgreSQL, incluyendo I1, y revisar migraciones, configuración y evidencias reproducibles. |
+| PT-I2-10 | Regresión e integración | Ejecutar la suite completa sobre PostgreSQL, incluyendo I1, y revisar migraciones, configuración y evidencias reproducibles; incluir la regresión del caso de consumos sucesivos de PT-I2-06 para preservar la precisión Decimal/NUMERIC tras cada persistencia. |
 
 ## Definition of Done de I2
 
