@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. I1 fue aceptada y cerrada el 01/12/2026; T11 fue aceptada e integrada el 02/12/2026. T12 se integró en `main` mediante PR #19; la revisión técnica independiente confirmó 60/60 pruebas en PostgreSQL 16.2 y el [Actions run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) fue satisfactorio. La issue #15 permanece abierta hasta la aceptación funcional expresa; HU-I2-02 sigue en In Progress porque incluye T13. T13 comenzó en `feat/t13-recipe-crud`; T14–T16 no se han iniciado.
+**Metodología:** Single Scrum. I1 fue aceptada y cerrada el 01/12/2026; T11 fue aceptada e integrada el 02/12/2026. T12 se integró en `main` mediante PR #19; la revisión técnica independiente confirmó 60/60 pruebas en PostgreSQL 16.2 y el [Actions run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) fue satisfactorio. La issue #15 permanece abierta hasta la aceptación funcional expresa; HU-I2-02 sigue en In Progress porque incluye T13. T13 comenzó en `feat/t13-recipe-crud`; su suite local (PostgreSQL 16.2) y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46970931121) superaron 69/69 pruebas. T14–T16 no se han iniciado.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)

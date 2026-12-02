@@ -29,7 +29,7 @@ Entorno local temporal, no SQLite: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
 | `python manage.py test --verbosity 1` | **69/69 pruebas superadas** sobre PostgreSQL 16.2: 8 acceso, 24 catálogo/T11, 11 unidades y precisión, 17 modelo de recetas/T12 y 9 pruebas de CRUD T13. |
-| GitHub Actions / PostgreSQL 17.12 | Pendiente de ejecutarse sobre el commit de esta rama. |
+| GitHub Actions / Docker Compose/PostgreSQL 17.12 | [Run 46970931121](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46970931121), commit `fcd9dc46bcb0ef124c60d09dabc4cd3825c14ac9`: **69/69 pruebas superadas**, migraciones/checks limpios y endpoint de login HTTP 200. |
 
 ### Casos T13 cubiertos por pruebas
 
@@ -62,7 +62,7 @@ Acceso: `/recetas/`. El formulario de receta crea primero la ficha; desde su det
 
 ## Estado de aceptación y límites
 
-La implementación satisface localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`. La ejecución local no sustituye la validación del tutor ni la aceptación del estudiante. Quedan pendientes el workflow de GitHub Actions/PostgreSQL 17.12, la revisión técnica y la aceptación funcional; no se cierra la issue #13 ni se marca Done.
+La implementación satisface localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`. La ejecución local no sustituye la validación del tutor ni la aceptación del estudiante. La verificación local y la de GitHub Actions/PostgreSQL 17.12 han superado la suite. Quedan pendientes la revisión técnica y la aceptación funcional; no se cierra la issue #13 ni se marca Done.
 
 El modelo de roles para el sistema completo sigue pendiente; T13 aplica una política limitada al incremento. Las reglas entre tablas se validan por formularios/modelos y pueden omitirse mediante SQL directo o escrituras ORM masivas. La inspección defensiva evita mostrar o modificar por estas vistas un componente vinculado a una materia prima de otra organización. No se implementa inventario, saldo, preparación, consumo ni movimientos; esos asuntos continúan en T14–T16.
 
