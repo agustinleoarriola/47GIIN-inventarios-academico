@@ -107,16 +107,19 @@ class RecipeIngredient(models.Model):
 
         # Keep a historical association when its material is later soft-deleted,
         # but do not create or reassign a component to an inactive material.
-        previous_material_id = (
+        previous_association = (
             type(self).objects.filter(pk=self.pk)
-            .values_list("raw_material_id", flat=True)
+            .values_list("recipe_id", "raw_material_id")
             .first()
             if self.pk
             else None
         )
-        if not material.is_active and previous_material_id != self.raw_material_id:
+        current_association = (self.recipe_id, self.raw_material_id)
+        if not material.is_active and previous_association != current_association:
             raise ValidationError({
-                "raw_material": "No se puede asociar un ingrediente nuevo a una materia prima inactiva."
+                "raw_material": (
+                    "No se puede crear ni trasladar una asociación a una materia prima inactiva."
+                )
             })
 
         if unit.dimension != material.base_unit.dimension:

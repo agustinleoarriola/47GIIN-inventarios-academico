@@ -161,6 +161,29 @@ class RecipeModelTests(TestCase):
         self.assertEqual(original.raw_material_id, self.material.pk)
         self.assertEqual(RecipeIngredient.objects.count(), 1)
 
+    def test_inactive_historical_association_cannot_be_moved_to_another_recipe(self):
+        ingredient = RecipeIngredient.objects.create(
+            recipe=self.recipe,
+            raw_material=self.material,
+            quantity=Decimal("5"),
+            unit=self.ml,
+        )
+        other_recipe = Recipe.objects.create(
+            organization=self.org, code="otra-receta", name="Otra receta ficticia"
+        )
+        RawMaterial.objects.filter(pk=self.material.pk).update(is_active=False)
+
+        ingredient.recipe = other_recipe
+        # Reproducía el defecto: comprobar solo raw_material_id permitía mover
+        # el ingrediente inactivo y crear otra asociación receta–materia prima.
+        with self.assertRaises(ValidationError):
+            ingredient.save()
+
+        ingredient.refresh_from_db()
+        self.assertEqual(ingredient.recipe_id, self.recipe.pk)
+        self.assertEqual(ingredient.raw_material_id, self.material.pk)
+        self.assertEqual(RecipeIngredient.objects.count(), 1)
+
     def test_recipe_organization_is_immutable_after_creation(self):
         self.recipe.organization = self.other_org
         with self.assertRaises(ValidationError):

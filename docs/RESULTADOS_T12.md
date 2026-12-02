@@ -30,6 +30,8 @@ Se corrigen en esta rama, sin integrar en `main`:
 - `RawMaterial.save()` también impide mover una materia prima existente a otra organización, evitando romper referencias y límites de tenant desde las rutas ORM ordinarias.
 - Se incorporan regresiones para reasignación inactiva, conservación de relación histórica, cambios de organización y objetos RawMaterial, Recipe y Unit obsoletos. Las pruebas alteran filas por `QuerySet.update()` para acreditar que RecipeIngredient consulta PostgreSQL y detecta el estado persistido.
 
+En la comprobación adicional solicitada, la nueva prueba primero falló con la lógica anterior: un ingrediente con materia prima inactiva podía trasladarse a otra receta. La validación ahora compara el par persistido `(recipe_id, raw_material_id)` con el par propuesto. Una edición de los demás campos mantiene permitida la misma pareja histórica; cambiar cualquiera de los dos identificadores se rechaza para materiales inactivos.
+
 Los métodos `QuerySet.update()`, `bulk_create()` y SQL directo pueden omitir `save()`/`clean()` y, por ello, evadir la inmutabilidad organizativa. Las aplicaciones futuras deben escribir mediante los modelos/servicios validados; T12 no añade triggers SQL.
 
 ## Criterios de aceptación de T12
@@ -57,7 +59,7 @@ Entorno local temporal: Python 3.12.14, Django 5.2.19, Psycopg 3.3.9 y PostgreSQ
 | `python manage.py migrate --noinput` en base nueva | Aplicó las migraciones de Django y la nueva `recipes.0001_initial` correctamente. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| `python manage.py test --verbosity 1` | Ejecución original: 52/52; primera corrección: 57/57; suite ampliada final: **59/59 superadas** en PostgreSQL 16.2 (8 acceso, 24 catálogo/T11, 11 unidades y 16 recetas/T12). |
+| `python manage.py test --verbosity 1` | Ejecución original: 52/52; correcciones iniciales: 59/59; tras el caso de traslado: **60/60 superadas** en PostgreSQL 16.2 (8 acceso, 24 catálogo/T11, 11 unidades y 17 recetas/T12). |
 | GitHub Actions con Docker Compose/PostgreSQL 17.12 | [Run 46908929173](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46908929173), commit `a92b765`: 52/52 pruebas; migración, `check`, `makemigrations --check` y respuesta HTTP 200 del login satisfactorios. |
 
 La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un error en la prueba de código duplicado: PostgreSQL rechazaba el duplicado, pero el modelo no lo traducía antes a `ValidationError`. Se corrigió el guardado y se añadió una prueba separada de la restricción SQL. En la repetición local final y en GitHub Actions, las 52 pruebas pasaron.
@@ -66,11 +68,13 @@ La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un 
 
 | Comprobación | Resultado |
 |---|---|
-| Suite completa en PostgreSQL 16.2 | **59/59 superadas** tras una nueva inicialización de la base; incluye las comprobaciones de relaciones obsoletas de material, receta y unidad. |
+| Reproducción del traslado con lógica anterior | La prueba `test_inactive_historical_association_cannot_be_moved_to_another_recipe` falló como se esperaba porque no se elevó `ValidationError`; el defecto quedó reproducido. |
+| Prueba dirigida tras la corrección | Superada en PostgreSQL 16.2; el traslado se rechaza y se conserva la pareja original. |
+| Suite completa en PostgreSQL 16.2 | **60/60 superadas** tras nueva inicialización de la base, incluidas todas las pruebas de relaciones obsoletas y el traslado de asociación inactiva. |
 | Migraciones en base nueva PostgreSQL 16.2 | **23 migraciones aplicadas**, incluida `recipes.0001_initial`. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| GitHub Actions en PostgreSQL 17.12 | [Run 46922273004](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46922273004), commit `e23528a`: **59/59 pruebas superadas**; migraciones, `check`, `makemigrations --check` y HTTP 200 satisfactorios. |
+| GitHub Actions en PostgreSQL 17.12 | Pendiente de la ejecución del commit que incluye la nueva regresión. |
 
 Entorno local: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 (pgserver 0.1.4), conectado por TCP local. La suite y comprobaciones de la tabla se ejecutaron en esta sesión; no son la revisión independiente del tutor.
 
@@ -81,7 +85,7 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 ## Pendiente
 
 - Revisión técnica independiente y aceptación del estudiante.
-- La CI original validó `a92b765`; el run final `46922273004` validó las correcciones y 59 pruebas en `e23528a` con PostgreSQL 17.12.
+- La CI original validó `a92b765`; run `46922273004` validó una versión anterior con 59 pruebas. La nueva versión requiere un run CI final.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
