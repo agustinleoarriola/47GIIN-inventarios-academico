@@ -1,6 +1,8 @@
 """CRUD de recetas limitado por membresía y organización en cada petición."""
 from django.db import transaction
+from django.db import IntegrityError
 from django.db.models import Prefetch
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -32,6 +34,30 @@ def _can_manage(request):
     return request.organization_membership.profile == OrganizationMembership.Profile.RESPONSABLE
 
 
+def _persist_form(form, *, unique_field=None, unique_message=None):
+    """Persiste atómicamente y convierte conflictos de modelo/BD en errores visibles."""
+    try:
+        with transaction.atomic():
+            return form.save()
+    except ValidationError as exc:
+        errors = getattr(exc, "message_dict", None)
+        if errors:
+            for field, messages in errors.items():
+                form.add_error(field if field in form.fields else None, messages)
+        else:
+            form.add_error(None, exc.messages)
+    except IntegrityError as exc:
+        cause = exc.__cause__
+        constraint = getattr(getattr(cause, "diag", None), "constraint_name", None)
+        if unique_field and unique_message and constraint in {
+            "uniq_material_recipe", "uniq_recipe_code_org",
+        }:
+            form.add_error(unique_field, unique_message)
+        else:
+            form.add_error(None, "No se pudo guardar por un conflicto de integridad; no se modificaron los datos.")
+    return None
+
+
 @require_organization_profiles(*_READ_PROFILES)
 def recipe_list(request):
     return render(request, "recipes/recipe_list.html", {
@@ -54,8 +80,13 @@ def recipe_create(request):
     organization = request.organization_membership.organization
     form = RecipeForm(request.POST or None, organization=organization)
     if request.method == "POST" and form.is_valid():
-        recipe = form.save()
-        return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
+        recipe = _persist_form(
+            form,
+            unique_field="code",
+            unique_message="Ya existe una receta con ese código en esta organización.",
+        )
+        if recipe:
+            return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
     return render(request, "recipes/recipe_form.html", {"form": form, "title": "Alta de receta"})
 
 
@@ -64,8 +95,13 @@ def recipe_update(request, recipe_id):
     recipe = get_object_or_404(_recipes(request).filter(is_active=True), pk=recipe_id)
     form = RecipeForm(request.POST or None, instance=recipe, organization=recipe.organization)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
+        updated = _persist_form(
+            form,
+            unique_field="code",
+            unique_message="Ya existe una receta con ese código en esta organización.",
+        )
+        if updated:
+            return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
     return render(request, "recipes/recipe_form.html", {
         "form": form, "title": "Editar receta", "recipe": recipe,
     })
@@ -89,9 +125,13 @@ def ingredient_create(request, recipe_id):
         recipe=recipe,
     )
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            form.save()
-        return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
+        ingredient = _persist_form(
+            form,
+            unique_field="raw_material",
+            unique_message="Esta materia prima ya está incluida en la receta.",
+        )
+        if ingredient:
+            return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
     return render(request, "recipes/ingredient_form.html", {
         "form": form, "title": "Añadir ingrediente", "recipe": recipe,
     })
@@ -113,9 +153,13 @@ def ingredient_update(request, recipe_id, ingredient_id):
         recipe=recipe,
     )
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            form.save()
-        return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
+        ingredient = _persist_form(
+            form,
+            unique_field="raw_material",
+            unique_message="Esta materia prima ya está incluida en la receta.",
+        )
+        if ingredient:
+            return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
     return render(request, "recipes/ingredient_form.html", {
         "form": form, "title": "Editar ingrediente", "recipe": recipe,
     })

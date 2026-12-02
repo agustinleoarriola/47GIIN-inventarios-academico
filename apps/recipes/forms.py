@@ -78,6 +78,17 @@ class RecipeIngredientForm(forms.ModelForm):
         quantity = cleaned.get("quantity")
         if material and material.organization_id != self.organization.pk:
             self.add_error("raw_material", "La materia prima debe pertenecer a esta organización.")
+        if material:
+            duplicates = RecipeIngredient.objects.filter(
+                recipe=self.recipe, raw_material=material
+            )
+            if self.instance.pk:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+            if duplicates.exists():
+                self.add_error(
+                    "raw_material",
+                    "Esta materia prima ya está incluida en la receta.",
+                )
         if material and unit and unit.dimension != material.base_unit.dimension:
             self.add_error("unit", "La unidad debe tener una magnitud compatible con la materia prima.")
         if material and unit and quantity is not None:

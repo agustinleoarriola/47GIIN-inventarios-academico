@@ -384,6 +384,64 @@ class RecipeCrudTests(TestCase):
                          (self.material.pk, Decimal("20.000000"), self.ml.pk))
         self.assertEqual(RecipeIngredient.objects.filter(recipe=recipe).count(), 1)
 
+    def test_adding_duplicate_component_returns_validation_error_without_changes(self):
+        recipe = self.create_recipe()
+        existing = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("12"), unit=self.ml,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("recipes:ingredient_create", args=[recipe.pk]),
+            {"raw_material": self.material.pk, "quantity": "99", "unit": self.ml.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Esta materia prima ya está incluida en la receta.")
+        self.assertEqual(RecipeIngredient.objects.filter(recipe=recipe).count(), 1)
+        existing.refresh_from_db()
+        self.assertEqual((existing.raw_material_id, existing.quantity, existing.unit_id),
+                         (self.material.pk, Decimal("12.000000"), self.ml.pk))
+
+    def test_editing_component_to_duplicate_material_returns_error_and_preserves_rows(self):
+        recipe = self.create_recipe()
+        other_material = RawMaterial.objects.create(
+            organization=self.org, code="otro-zumo-ui", name="Otro zumo ficticio", base_unit=self.ml,
+        )
+        first = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("12"), unit=self.ml,
+        )
+        second = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=other_material, quantity=Decimal("24"), unit=self.ml,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("recipes:ingredient_update", args=[recipe.pk, first.pk]),
+            {"raw_material": other_material.pk, "quantity": "36", "unit": self.ml.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Esta materia prima ya está incluida en la receta.")
+        self.assertEqual(RecipeIngredient.objects.filter(recipe=recipe).count(), 2)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(
+            [(first.raw_material_id, first.quantity), (second.raw_material_id, second.quantity)],
+            [(self.material.pk, Decimal("12.000000")), (other_material.pk, Decimal("24.000000"))],
+        )
+
+    def test_editing_only_ingredient_quantity_remains_valid(self):
+        recipe = self.create_recipe()
+        ingredient = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("12"), unit=self.ml,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("recipes:ingredient_update", args=[recipe.pk, ingredient.pk]),
+            {"raw_material": self.material.pk, "quantity": "18", "unit": self.ml.pk},
+        )
+        self.assertRedirects(response, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        ingredient.refresh_from_db()
+        self.assertEqual((ingredient.raw_material_id, ingredient.quantity, ingredient.unit_id),
+                         (self.material.pk, Decimal("18.000000"), self.ml.pk))
+
     def test_duplicate_recipe_code_is_rejected_without_changing_existing_recipe(self):
         recipe = self.create_recipe("ocupado")
         self.client.force_login(self.responsable)

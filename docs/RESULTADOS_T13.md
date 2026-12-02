@@ -3,7 +3,7 @@
 **Fecha de ejecución:** 02/12/2026.  
 **Issue:** [#13 — Implementar CRUD de recetas y componentes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13).  
 **Historia:** HU-I2-02. **Rama:** `feat/t13-recipe-crud`, creada desde `main` después de integrar T12.  
-**Estado:** implementación en curso, pendiente de CI remota y revisión técnica; issue abierta.  
+**Estado:** corrección de revisión técnica en curso; issue #13 y PR #20 permanecen abiertas.  
 **Previsión académica:** 3 h; no es un registro de horas trabajadas.  
 **Datos:** pruebas y ejemplos exclusivamente ficticios.
 
@@ -28,8 +28,8 @@ Entorno local temporal, no SQLite: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 
 | `python manage.py migrate --noinput` en base nueva | 23 migraciones aplicadas correctamente, incluida la migración existente `recipes.0001_initial`; T13 no añade migraciones. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| `python manage.py test --verbosity 1` | **69/69 pruebas superadas** sobre PostgreSQL 16.2: 8 acceso, 24 catálogo/T11, 11 unidades y precisión, 17 modelo de recetas/T12 y 9 pruebas de CRUD T13. |
-| GitHub Actions / Docker Compose/PostgreSQL 17.12 | [Run 46970931121](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46970931121), commit `fcd9dc46bcb0ef124c60d09dabc4cd3825c14ac9`: **69/69 pruebas superadas**, migraciones/checks limpios y endpoint de login HTTP 200. |
+| `python manage.py test --verbosity 1` | **72/72 pruebas superadas** sobre PostgreSQL 16.2: 8 acceso, 24 catálogo/T11, 11 unidades y precisión, 17 modelo de recetas/T12 y 12 pruebas de CRUD T13. |
+| GitHub Actions / PostgreSQL 17.12 | Pendiente de ejecutarse sobre el commit con la corrección del duplicado. El resultado previo de 69/69 pertenece al commit `fcd9dc4` y no valida esta corrección. |
 
 ### Casos T13 cubiertos por pruebas
 
@@ -39,12 +39,19 @@ Entorno local temporal, no SQLite: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 
 | Añadir, modificar y retirar un ingrediente; equivalencia exacta 0,7 L = 700 ml | `test_responsable_can_add_edit_and_remove_ingredient_exactly` |
 | GET de formulario utilizable, valores positivos, escala exacta y magnitud compatible | `test_invalid_component_amount_precision_and_dimension_do_not_persist` |
 | Edición inválida sin cambios parciales | `test_invalid_ingredient_edit_preserves_the_persisted_component` |
+| Alta duplicada muestra error y conserva el componente original | `test_adding_duplicate_component_returns_validation_error_without_changes` |
+| Reasignación a una materia ya presente muestra error y conserva ambos componentes | `test_editing_component_to_duplicate_material_returns_error_and_preserves_rows` |
+| Edición únicamente de cantidad continúa funcionando | `test_editing_only_ingredient_quantity_remains_valid` |
 | Código duplicado sin sobrescribir la receta existente | `test_duplicate_recipe_code_is_rejected_without_changing_existing_recipe` |
 | Aislamiento por organización en URL/POST y protección ante una relación foránea inconsistente | `test_foreign_recipe_ids_are_hidden_and_foreign_material_is_rejected` |
 | Perfil Responsable/Admin/Bartender, usuario anónimo y autorización en servidor | `test_authorization_is_enforced_server_side_for_each_profile`; `test_inactive_membership_is_denied` |
 | Baja lógica conserva componentes; consultas no mutan datos de inventario | `test_soft_delete_preserves_ingredients_and_consultation_does_not_mutate_stock` |
 
-Los formularios muestran los errores en la respuesta y no guardan ante entradas inválidas. Los escenarios inválidos comprueban que no se insertan componentes y que una edición fallida conserva sus valores originales.
+Los formularios comprueban duplicados antes del guardado y excluyen el ingrediente editado al buscar conflictos. Las operaciones se ejecutan dentro de una transacción; `ValidationError` e `IntegrityError` del guardado se convierten en errores de formulario visibles. Esto también cubre una colisión de unicidad que ocurra entre la validación y la escritura. Las pruebas verifican HTTP 200 y conservación de los registros originales ante altas y ediciones duplicadas.
+
+## Corrección tras la revisión independiente
+
+El tutor reprodujo en `4411840` que el índice único `(recipe_id, raw_material_id)` era la única defensa al añadir una materia prima repetida o al reasignar un ingrediente a otra que ya pertenecía a la receta. PostgreSQL rechazaba la escritura y preservaba los datos, pero la excepción no se mostraba en el formulario. La validación explícita de `RecipeIngredientForm` detecta el conflicto y excluye `self.instance.pk` durante una edición. El guardado atómico captura las validaciones del modelo y conflictos de integridad para mostrar el error correspondiente sin dejar cambios parciales.
 
 ## Comandos reproducibles
 
@@ -62,8 +69,8 @@ Acceso: `/recetas/`. El formulario de receta crea primero la ficha; desde su det
 
 ## Estado de aceptación y límites
 
-La implementación satisface localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`. La ejecución local no sustituye la validación del tutor ni la aceptación del estudiante. La verificación local y la de GitHub Actions/PostgreSQL 17.12 han superado la suite. Quedan pendientes la revisión técnica y la aceptación funcional; no se cierra la issue #13 ni se marca Done.
+La implementación satisface localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`. La ejecución local no sustituye la validación del tutor ni la aceptación del estudiante. Quedan pendientes el workflow de GitHub Actions/PostgreSQL 17.12 sobre esta corrección, la nueva revisión técnica y la aceptación funcional; no se cierra la issue #13 ni se marca Done.
 
 El modelo de roles para el sistema completo sigue pendiente; T13 aplica una política limitada al incremento. Las reglas entre tablas se validan por formularios/modelos y pueden omitirse mediante SQL directo o escrituras ORM masivas. La inspección defensiva evita mostrar o modificar por estas vistas un componente vinculado a una materia prima de otra organización. No se implementa inventario, saldo, preparación, consumo ni movimientos; esos asuntos continúan en T14–T16.
 
-No se registran horas reales, pruebas de PostgreSQL 17.12 ni resultados de CI hasta disponer de sus ejecuciones observables.
+No se registran horas reales ni se atribuye al arreglo el resultado CI anterior de 69 pruebas. Se añadirá el nuevo resultado de PostgreSQL 17.12 cuando el workflow de esta rama termine.
