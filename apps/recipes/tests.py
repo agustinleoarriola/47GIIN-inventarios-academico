@@ -200,6 +200,30 @@ class RecipeModelTests(TestCase):
             )
         self.assertEqual(RecipeIngredient.objects.count(), 0)
 
+    def test_stale_recipe_instance_cannot_bypass_persisted_organization_validation(self):
+        stale_recipe = Recipe.objects.get(pk=self.recipe.pk)
+        Recipe.objects.filter(pk=self.recipe.pk).update(organization=self.other_org)
+        with self.assertRaises(ValidationError):
+            RecipeIngredient.objects.create(
+                recipe=stale_recipe,
+                raw_material=self.material,
+                quantity=Decimal("5"),
+                unit=self.ml,
+            )
+        self.assertEqual(RecipeIngredient.objects.count(), 0)
+
+    def test_stale_unit_instance_cannot_bypass_persisted_dimension_validation(self):
+        stale_liter = Unit.objects.get(pk=self.liter.pk)
+        Unit.objects.filter(pk=self.liter.pk).update(dimension=Unit.Dimension.MASS)
+        with self.assertRaises(ValidationError):
+            RecipeIngredient.objects.create(
+                recipe=self.recipe,
+                raw_material=self.material,
+                quantity=Decimal("1"),
+                unit=stale_liter,
+            )
+        self.assertEqual(RecipeIngredient.objects.count(), 0)
+
     def test_database_constraints_reject_nonpositive_amount_and_duplicate(self):
         ingredient = RecipeIngredient.objects.create(
             recipe=self.recipe,
