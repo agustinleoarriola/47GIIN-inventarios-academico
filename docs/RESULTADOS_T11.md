@@ -2,7 +2,7 @@
 
 **Fecha de esta ejecución:** 02/12/2026.
 **Estado:** implementación y verificaciones locales realizadas; revisión del tutor y aceptación personal pendientes. Issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta. HU-I2-01 se mantiene en In Progress hasta revisión.
-**Commit de implementación:** [`b0e0202`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/b0e02029e2a530cef23ba2d1a60f4be55a146237). La ejecución local de 39 pruebas, migraciones y comprobaciones se realizó sobre este árbol de trabajo antes de crear el commit; CI remota de este commit, pendiente.
+**Commit de implementación:** [`b0e0202`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/b0e02029e2a530cef23ba2d1a60f4be55a146237). La ejecución local y GitHub Actions completaron las verificaciones sobre este commit.
 **Datos:** únicamente organizaciones, nombres y códigos ficticios.
 
 ## Alcance implementado
@@ -38,7 +38,11 @@ La cobertura no representa cierre de PB-022 completo ni aceptación del estudian
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes |
 | `python manage.py test --verbosity 1` | 39/39 pruebas superadas: 8 acceso, 11 unidades/precisión y 20 catálogo (10 de regresión I1 + 10 de T11) |
 
-Las 29 pruebas de la línea base de I1 están incluidas y pasaron en esta ejecución. PT-I2-01 y PT-I2-02 se cubren con pruebas automatizadas en `apps/catalog/tests.py` sobre PostgreSQL 16.2. No se afirma una comprobación manual por navegador en esta sesión.
+Las 29 pruebas de la línea base de I1 están incluidas y pasaron en ambas ejecuciones. PT-I2-01 y PT-I2-02 se cubren con pruebas automatizadas en `apps/catalog/tests.py` sobre PostgreSQL 16.2 y 17.12. No se afirma una comprobación manual por navegador en esta sesión.
+
+### Validación CI en PostgreSQL 17.12
+
+GitHub Actions ejecutó el workflow [Verificación I1 PostgreSQL, run 46900160289](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46900160289) sobre el commit `b0e02029e2a530cef23ba2d1a60f4be55a146237`. El job finalizó con éxito: instaló dependencias en entorno nuevo, levantó `postgres:17.12-bookworm`, aplicó migraciones, pasó `manage.py check` y `makemigrations --check --dry-run`, y ejecutó 39/39 pruebas. Esta validación complementa la ejecución local en PostgreSQL 16.2.
 
 ### Incidencias detectadas y corregidas antes del resultado final
 
@@ -63,7 +67,7 @@ Las cuentas de demostración se generan con contraseñas aleatorias que el coman
 
 ## Pendiente
 
-- Ejecutar la validación del flujo en PostgreSQL 17.12 mediante Docker Compose o GitHub Actions. En esta sesión no se pudo ejecutar Docker localmente.
+- Docker Compose local no está instalado en este entorno; la validación equivalente solicitada se completó en GitHub Actions con Docker Compose y PostgreSQL 17.12.
 - Revisión del tutor principal y aceptación personal; mantener #12 abierta.
 - Capturas visuales de las pantallas de CRUD, si se dispone de un navegador que alcance el servidor local.
 - El alcance integral de PB-022 continúa pendiente fuera de este incremento.

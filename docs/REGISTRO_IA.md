@@ -17,7 +17,7 @@ Se utilizó ChatGPT Work para revisar el diseño existente, preparar cambios de 
 
 ## Verificación y límites
 
-La ejecución final observada en esta sesión fue 39/39 pruebas sobre PostgreSQL 16.2; configuración Django correcta y sin migraciones pendientes. La primera ejecución encontró fallos de validación de códigos duplicados y de visibilidad de materias sin presentaciones activas; ambos se corrigieron y la suite final pasó. Docker local no está disponible. PostgreSQL 17.12 en GitHub Actions queda pendiente de ejecución/confirmación en esta fecha.
+La ejecución final observada en esta sesión fue 39/39 pruebas sobre PostgreSQL 16.2; configuración Django correcta y sin migraciones pendientes. La primera ejecución encontró fallos de validación de códigos duplicados y de visibilidad de materias sin presentaciones activas; ambos se corrigieron y la suite final pasó. Docker local no está disponible. GitHub Actions confirmó posteriormente el 02/12/2026 que PostgreSQL 17.12 mediante Docker Compose superó el workflow, con 39/39 pruebas, `check` correcto y sin cambios de migración (run 46900160289).
 
 El tutor principal comunicó una verificación independiente anterior, realizada sobre el commit `4895477` con PostgreSQL 16.2: 29/29 pruebas, 22 migraciones, `check` correcto y sin migraciones pendientes. Ese resultado no fue ejecutado por ChatGPT Work y precede a los cambios de T11.
 
