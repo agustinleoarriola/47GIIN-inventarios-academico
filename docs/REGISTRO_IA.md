@@ -21,4 +21,4 @@ La ejecución final observada en esta sesión fue 39/39 pruebas sobre PostgreSQL
 
 El tutor principal comunicó una verificación independiente anterior, realizada sobre el commit `4895477` con PostgreSQL 16.2: 29/29 pruebas, 22 migraciones, `check` correcto y sin migraciones pendientes. Ese resultado no fue ejecutado por ChatGPT Work y precede a los cambios de T11.
 
-No se inventan horas efectivas ni se marcan pruebas manuales por navegador como ejecutadas. T11 permanece abierta para revisión y aceptación.
+Se intentó obtener capturas mediante Chromium; el lanzador disponible falla porque falta `/usr/lib/chromium/chromium`, por lo que no se generaron imágenes ni se declaró prueba manual visual. No se inventan horas efectivas ni resultados. T11 permanece abierta para revisión y aceptación.

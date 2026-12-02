@@ -38,7 +38,7 @@ La cobertura no representa cierre de PB-022 completo ni aceptación del estudian
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes |
 | `python manage.py test --verbosity 1` | 39/39 pruebas superadas: 8 acceso, 11 unidades/precisión y 20 catálogo (10 de regresión I1 + 10 de T11) |
 
-Las 29 pruebas de la línea base de I1 están incluidas y pasaron en ambas ejecuciones. PT-I2-01 y PT-I2-02 se cubren con pruebas automatizadas en `apps/catalog/tests.py` sobre PostgreSQL 16.2 y 17.12. No se afirma una comprobación manual por navegador en esta sesión.
+Las 29 pruebas de la línea base de I1 están incluidas y pasaron en ambas ejecuciones. PT-I2-01 y PT-I2-02 se cubren con pruebas automatizadas en `apps/catalog/tests.py` sobre PostgreSQL 16.2 y 17.12. Se intentó comprobar el flujo con Chromium local, pero no arrancó: el lanzador `/usr/bin/chromium` apunta a un binario ausente (`/usr/lib/chromium/chromium`). No se generaron capturas PNG ni se declara una comprobación manual de navegador.
 
 ### Validación CI en PostgreSQL 17.12
 
@@ -69,7 +69,7 @@ Las cuentas de demostración se generan con contraseñas aleatorias que el coman
 
 - Docker Compose local no está instalado en este entorno; la validación equivalente solicitada se completó en GitHub Actions con Docker Compose y PostgreSQL 17.12.
 - Revisión del tutor principal y aceptación personal; mantener #12 abierta.
-- Capturas visuales de las pantallas de CRUD, si se dispone de un navegador que alcance el servidor local.
+- Capturas visuales de las pantallas CRUD: pendientes. Chromium local no pudo arrancar porque falta `/usr/lib/chromium/chromium`; no se generaron imágenes.
 - El alcance integral de PB-022 continúa pendiente fuera de este incremento.
 
 No se registran horas reales de trabajo. Las 3 h de la issue son una estimación aprobada, no una medición de esta ejecución.
