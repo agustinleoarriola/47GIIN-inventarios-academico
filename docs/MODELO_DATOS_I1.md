@@ -112,6 +112,41 @@ Esta revisión no equivale a una demostración formal de 3FN del producto comple
 
 PB-005 y el modelo de datos integral siguen abiertos; este submodelo no cierra el alcance completo.
 
+## Extensión del submodelo — T12, recetas e ingredientes (02/12/2026)
+
+Esta extensión implementa el alcance de diseño de T12 (PB-008, issue #15) sobre el esquema ya existente. Mantiene el catálogo y su unidad base como origen de las materias primas. No representa todavía el modelo integral del producto ni implementa el CRUD de T13, movimientos, existencias o consumos de T14–T16.
+
+~~~mermaid
+erDiagram
+    ORGANIZATION ||--o{ RECIPE : owns
+    RECIPE ||--o{ RECIPE_INGREDIENT : contains
+    RAW_MATERIAL ||--o{ RECIPE_INGREDIENT : referenced_by
+    UNIT ||--o{ RECIPE_INGREDIENT : measures
+
+    RECIPE {
+        bigint id PK
+        bigint organization_id FK
+        string code
+        string name
+        boolean is_active
+    }
+    RECIPE_INGREDIENT {
+        bigint id PK
+        bigint recipe_id FK
+        bigint raw_material_id FK
+        numeric quantity
+        string unit_code FK
+    }
+~~~
+
+`Recipe` usa la clave funcional `(organization_id, code)`, única en PostgreSQL. `RecipeIngredient` vincula receta, materia prima, cantidad y unidad; su clave candidata de negocio `(recipe_id, raw_material_id)` evita repetir la misma materia prima en una receta. La cantidad se almacena como `NUMERIC(24,6)` mediante `ExactDecimalField`: Decimal finito, positivo, con escala representable. `unit` debe compartir dimensión con `RawMaterial.base_unit` y la conversión al valor base debe ser exacta según `convert_quantity`.
+
+Antes de guardar un ingrediente, el modelo vuelve a leer de PostgreSQL la receta, la materia prima y la unidad, y valida que receta y material pertenezcan a la misma organización y que la materia esté activa al crear o cambiar la asociación. Para una materia prima inactiva, compara el par persistido `(recipe_id, raw_material_id)` con el par propuesto: permite actualizar otros campos sin alterar la referencia histórica, pero rechaza crearla, reasignarla o trasladarla a otra receta. `Recipe.save()` y `RawMaterial.save()` impiden cambiar la organización después de crear el registro. Estas reglas entre filas se validan en la capa ORM: `QuerySet.update()`, `bulk_create` o SQL directo pueden omitirlas; la aplicación debe usar las rutas validadas. La unicidad y la cantidad positiva sí tienen restricciones relacionales; no se afirma que la base de datos imponga por sí sola todas las reglas de pertenencia o dimensión.
+
+La clave foránea de ingrediente a materia prima usa `PROTECT`: una baja lógica (`RawMaterial.is_active=False`) conserva la fila y la referencia histórica; no se permite su borrado físico mientras una receta la use. T12 no define versiones de recetas, instrucciones de preparación, saldos ni movimientos.
+
+La implementación está en `apps/recipes/models.py` y `apps/recipes/migrations/`; resultados y límites en [RESULTADOS_T12.md](RESULTADOS_T12.md). PB-008 integral, CRUD de recetas y normalización del modelo completo siguen pendientes.
+
 ## Historial de decisión de perfiles
 
 La primera versión del submodelo mostraba `group_id` hacia `AUTH_GROUP`. T6, por aislamiento organizativo, implementó `OrganizationMembership.profile` como fuente de autorización. Este ER se actualiza para reflejar el diseño vigente: elimina la relación `AUTH_GROUP` y conserva un perfil por usuario y organización. Los grupos globales no conceden permisos de acceso de I1. La matriz de tres perfiles no cambia.

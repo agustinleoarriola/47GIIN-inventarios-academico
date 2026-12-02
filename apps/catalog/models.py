@@ -49,6 +49,18 @@ class RawMaterial(models.Model):
 
     def save(self, *args, **kwargs):
         # A model-level check prevents ORM writes from bypassing the form's unit filter.
+        # Organization is the tenant boundary: moving a persisted material would
+        # invalidate references from recipes and other organization-scoped data.
+        if self.pk:
+            persisted_org_id = (
+                type(self).objects.filter(pk=self.pk)
+                .values_list("organization_id", flat=True)
+                .first()
+            )
+            if persisted_org_id is not None and persisted_org_id != self.organization_id:
+                raise ValidationError({
+                    "organization": "No se puede cambiar la organización de una materia prima existente."
+                })
         self.full_clean()
         return super().save(*args, **kwargs)
 
