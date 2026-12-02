@@ -4,7 +4,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 
 **Metodología:** Single Scrum. I1 fue aceptada y cerrada el 01/12/2026; su suite de 29 pruebas pasó en PostgreSQL 16.2 y en [GitHub Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378). T11 fue aceptada funcionalmente el 02/12/2026, integrada en `main` y cerrada tras 43/43 pruebas posteriores al merge en PostgreSQL 16.2. T12 está en desarrollo en una rama independiente; sus pruebas y limitaciones están en [RESULTADOS_T12.md](docs/RESULTADOS_T12.md).
 
-**Actualización de I2 (02/12/2026):** PR #18 de T11 está integrada; la validación del cambio anterior a merge en PostgreSQL 17.12 consta en [GitHub Actions](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46903506528). No se registró un nuevo run CI sobre el merge commit. T12 modela recetas e ingredientes sin implementar el CRUD de T13 ni inventario de T14–T16.
+**Actualización de I2 (02/12/2026):** T11 fue aceptada e integrada mediante la PR #18. GitHub Actions verificó el merge commit sobre PostgreSQL 17.12 con 43/43 pruebas ([run 46906860820](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46906860820)); el detalle local está en [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). T12 modela recetas e ingredientes en una rama independiente, sin implementar el CRUD de T13 ni inventario de T14–T16.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
