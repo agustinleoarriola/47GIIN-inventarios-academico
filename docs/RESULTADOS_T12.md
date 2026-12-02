@@ -74,7 +74,7 @@ La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un 
 | Migraciones en base nueva PostgreSQL 16.2 | **23 migraciones aplicadas**, incluida `recipes.0001_initial`. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| GitHub Actions en PostgreSQL 17.12 | Pendiente de la ejecución del commit que incluye la nueva regresión. |
+| GitHub Actions en PostgreSQL 17.12 | [Run 46924882039](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46924882039), commit `643ce62`: **60/60 pruebas superadas**; migraciones, `check`, `makemigrations --check` y HTTP 200 satisfactorios. |
 
 Entorno local: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 (pgserver 0.1.4), conectado por TCP local. La suite y comprobaciones de la tabla se ejecutaron en esta sesión; no son la revisión independiente del tutor.
 
@@ -85,7 +85,7 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 ## Pendiente
 
 - Revisión técnica independiente y aceptación del estudiante.
-- La CI original validó `a92b765`; run `46922273004` validó una versión anterior con 59 pruebas. La nueva versión requiere un run CI final.
+- La CI original validó `a92b765`; el run final `46924882039` validó 60 pruebas y las correcciones en PostgreSQL 17.12. La rama incorpora después un commit de fusión documental para sincronizar la base de la PR; no modifica el código ni las pruebas validadas.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
