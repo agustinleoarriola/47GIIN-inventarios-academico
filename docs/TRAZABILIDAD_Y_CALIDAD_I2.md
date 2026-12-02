@@ -5,7 +5,7 @@
 | Tarea / HU | PB | Issue | Código o artefacto | Verificación registrada | Estado |
 |---|---|---|---|---|---|
 | T11 / HU-I2-01 — mantenimiento de materias primas | PB-022 | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | `apps/catalog` | Tutor: 43/43 en PostgreSQL 16.2 sobre `028aefa`; post-merge: 43/43 en PostgreSQL 16.2, 22 migraciones, `check` sin incidencias y sin cambios de migración. | Done; PR #18 integrada en `main`. |
-| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor revisó `6ef90e6` en PostgreSQL 16.2: 52/52, 23 migraciones, `check` limpio y sin cambios pendientes. Reportó tres defectos; regresiones y correcciones añadidas en esta rama. Revalidación de correcciones local y Actions pendiente de ejecución/publicación. | Implementación propuesta; segunda revisión pendiente; issue abierta. |
+| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor revisó `6ef90e6` en PostgreSQL 16.2: 52/52, 23 migraciones, `check` limpio y sin cambios pendientes. Después de corregir los defectos: PostgreSQL 16.2 local, 57/57 pruebas, 23 migraciones, `check` limpio y sin migraciones pendientes. Validación Actions/PG17.12 pendiente. | Implementación propuesta; segunda revisión pendiente; issue abierta. |
 
 ## Cobertura técnica de T12
 
@@ -30,5 +30,5 @@ Estas pruebas verifican el submodelo y no satisfacen por sí solas PT-I2-03, que
 - HU-I2-02 y T12 están en In Progress; issue #15 permanece abierta.
 - Rama T12: `feat/t12-recipe-model`, basada en el merge commit de T11; no integrada en `main`.
 - PostgreSQL 16.2 fue probado localmente y GitHub Actions/PostgreSQL 17.12 pasó sobre el commit publicado `a92b765`.
-- Las pruebas y cambios posteriores a los defectos informados por el tutor aún requieren ejecución completa en PostgreSQL y un nuevo resultado de Actions/PostgreSQL 17.12.
+- Las correcciones se verificaron localmente en PostgreSQL 16.2; falta repetir la validación en GitHub Actions/PostgreSQL 17.12.
 - No se anotan horas efectivas. T12 conserva la estimación académica de 2 h.
