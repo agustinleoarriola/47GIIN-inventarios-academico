@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. T12 y T13 fueron aceptadas funcionalmente el 02/12/2026, integradas en `main` y cerradas dentro del alcance de I2; la verificación posintegración fue 72/72 en PostgreSQL 16.2 y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46974386917) pasó 72/72. T14 se desarrolla en `feat/t14-inventory-movements`; la verificación local inicial alcanzó 83/83 sobre PostgreSQL 16.2. La ejecución de GitHub Actions/PostgreSQL 17.12 y la revisión técnica independiente de T14 siguen pendientes. T15–T17 no se han iniciado.
+**Metodología:** Single Scrum. T12 y T13 fueron aceptadas funcionalmente el 02/12/2026, integradas en `main` y cerradas dentro del alcance de I2; la verificación posintegración fue 72/72 en PostgreSQL 16.2 y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46974386917) pasó 72/72. T14 se desarrolla en `feat/t14-inventory-movements`; la suite pasa 83/83 tanto en PostgreSQL 16.2 como en [GitHub Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46977520784). La revisión técnica independiente de T14 sigue pendiente. T15–T17 no se han iniciado.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)

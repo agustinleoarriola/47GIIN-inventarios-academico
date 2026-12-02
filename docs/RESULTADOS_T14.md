@@ -51,7 +51,7 @@ Entorno real de esta sesión: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y Pos
 | `python manage.py seed_i1_demo` y `seed_i1_catalog` | Prepararon organización, unidades, usuarios y catálogo ficticios requeridos. Las contraseñas temporales aparecieron en salida del comando y no se guardaron en el repositorio. |
 | `python manage.py seed_i2_initial_stock` (dos invocaciones) | Primera ejecución creó dos movimientos iniciales ficticios (2000 ml y 500 ml); segunda reconoció ambas referencias existentes y no duplicó ni sobrescribió. |
 | `python manage.py test --verbosity 1` | **83/83 pruebas superadas** en PostgreSQL 16.2, incluyendo 72 pruebas previas de I1/T11/T12/T13 y 11 pruebas nuevas de T14. |
-| GitHub Actions / PostgreSQL 17.12 | **Pendiente** de ejecutar después de publicar la rama. |
+| GitHub Actions / PostgreSQL 17.12 | **Correcto** en [run 46977520784](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46977520784), sobre el commit `5c91f8c`: PostgreSQL 17.12, migración limpia, `check` sin incidencias, sin cambios de migración y **83/83 pruebas superadas**. |
 
 La primera ejecución de pruebas de esta tarea produjo un error únicamente en la prueba de referencia duplicada: el `full_clean()` del modelo detectó la colisión antes de llegar al `IntegrityError` esperado por el test. Se ajustó la prueba para comprobar el error de validación visible del modelo. Una repetición completa pasó 82/82; después se añadió una regresión para materia prima obsoleta en la consulta del saldo y la suite final superó 83/83. No se reportan otras incidencias.
 
@@ -109,7 +109,6 @@ python manage.py test --verbosity 1
 
 ## Pendiente antes de aceptar T14
 
-- Ejecutar la GitHub Action con Docker Compose/PostgreSQL 17.12 y revisar su estado real.
 - Revisión técnica independiente y aceptación funcional del estudiante.
 - Acordar con el tutor la matriz de permisos futura para movimientos/preparaciones; el Responsable es el único perfil de escritura admitido por el servicio T14 actual y el comando inicial solo se ejecuta en el entorno de gestión.
 - T15, T16 y T17 no se implementan aquí. No se afirma que PB-010/PB-026 integral ni HU-I2-03 estén completos.
