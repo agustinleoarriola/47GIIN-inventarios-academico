@@ -23,7 +23,7 @@ Las reglas de dimensión, organización y estado activo consultan otras filas y 
 
 La revisión del tutor sobre una base nueva PostgreSQL 16.2 confirmó 52/52 pruebas, 23 migraciones, `check` limpio y sin cambios de migración. También reportó tres defectos reproducibles: reasignación de ingredientes a materiales inactivos, cambio de organización en recetas y validación dependiente de instancias relacionadas almacenadas en caché.
 
-Se corrigen en esta rama, sin integrar en `main`:
+Se corrigieron en la rama antes de integrar la PR #19 en `main`:
 
 - `RecipeIngredient.clean()` vuelve a consultar Recipe, RawMaterial y Unit en la base de datos. Para material inactivo solo permite guardar si esa misma relación ya existía; una alta o reasignación se rechaza. Esto preserva referencias históricas tras la baja lógica.
 - `Recipe.save()` rechaza cambiar `organization_id` tras la creación.
@@ -82,14 +82,14 @@ Entorno local: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 (p
 
 El diagrama ER actualizado y la justificación de claves, precisión y límites están en [MODELO_DATOS_I1.md](MODELO_DATOS_I1.md), sección «Extensión del submodelo — T12». El modelo completo del producto y su verificación formal hasta 3FN siguen pendientes; T12 solo amplía el submodelo inicial.
 
-## Pendiente
+## Estado al cierre de la revisión inicial de T12 (histórico)
 
 - Aceptación funcional del estudiante; la revisión técnica independiente ya concluyó.
 - La CI original validó `a92b765`; el run final `46924882039` validó 60 pruebas y las correcciones en PostgreSQL 17.12. La rama incorpora después un commit de fusión documental para sincronizar la base de la PR; no modifica el código ni las pruebas validadas.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
-La PR #19 está integrada en `main`; la issue #15 permanece abierta hasta la aceptación funcional expresa del estudiante. No se registran horas reales.
+En ese momento la PR #19 estaba integrada y la aceptación funcional del estudiante seguía pendiente. El registro final de aceptación del 02/12 que aparece más abajo actualiza ese estado; no se registran horas reales.
 
 
 ## Integración y verificación del tutor (02/12/2026)

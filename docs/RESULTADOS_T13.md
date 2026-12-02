@@ -75,10 +75,10 @@ python manage.py runserver
 
 Acceso: `/recetas/`. El formulario de receta crea primero la ficha; desde su detalle se gestionan los ingredientes. Todas las rutas de mutación requieren POST con CSRF.
 
-## Estado de aceptación y límites
+## Estado previo a la aceptación funcional (histórico)
 
-La implementación satisface localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`. La ejecución local no sustituye la validación del tutor ni la aceptación del estudiante. La ejecución local y GitHub Actions/PostgreSQL 17.12 superaron la suite tras la corrección. Quedan pendientes la nueva revisión técnica y la aceptación funcional; no se cierra la issue #13 ni se marca Done.
+En esta etapa, la implementación satisfacía localmente los criterios de T13 descritos en el alcance y en `docs/SPRINT_2.md`; aún quedaban pendientes la nueva revisión técnica y la aceptación funcional, por lo que la issue #13 seguía abierta. El resultado final posterior del 02/12 queda registrado más abajo.
 
-El modelo de roles para el sistema completo sigue pendiente; T13 aplica una política limitada al incremento. Las reglas entre tablas se validan por formularios/modelos y pueden omitirse mediante SQL directo o escrituras ORM masivas. La inspección defensiva evita mostrar o modificar por estas vistas un componente vinculado a una materia prima de otra organización. No se implementa inventario, saldo, preparación, consumo ni movimientos; esos asuntos continúan en T14–T16.
+El modelo de roles para el sistema completo sigue pendiente; T13 aplica una política limitada al incremento. Las reglas entre tablas se validan por formularios/modelos y pueden omitirse mediante SQL directo o escrituras ORM masivas. La inspección defensiva evita mostrar o modificar por estas vistas un componente vinculado a una materia prima de otra organización. T13 no implementaba inventario, saldo, preparación, consumo ni movimientos; T14 comienza ese modelado, mientras que T15–T16 siguen pendientes.
 
 No se registran horas reales. El resultado de Actions se refiere al commit `467be4b`; el commit de documentación que lo registra no cambia código ni pruebas.

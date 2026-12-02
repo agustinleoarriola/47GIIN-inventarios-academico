@@ -168,4 +168,38 @@ El detalle de inactivos queda consultable dentro de la organización para preser
 
 ## T13 — capa de gestión de recetas (02/12/2026)
 
-T13 reutiliza sin cambios de esquema las tablas `Recipe` y `RecipeIngredient` introducidas en T12. No se crea una migración nueva: formularios y vistas aplican las restricciones del modelo, resuelven objetos dentro de la organización autorizada y realizan únicamente operaciones de catálogo de recetas/componentes. La baja de receta es lógica y conserva sus ingredientes. La consulta y edición no escriben saldos ni movimientos; esos conceptos continúan fuera del modelo hasta T14–T16. El CRUD y sus límites se documentan en [RESULTADOS_T13.md](RESULTADOS_T13.md).
+T13 reutiliza sin cambios de esquema las tablas `Recipe` y `RecipeIngredient` introducidas en T12. No se crea una migración nueva: formularios y vistas aplican las restricciones del modelo, resuelven objetos dentro de la organización autorizada y realizan únicamente operaciones de catálogo de recetas/componentes. La baja de receta es lógica y conserva sus ingredientes. La consulta y edición no escriben saldos ni movimientos. T14 añade ahora el libro de movimientos descrito abajo, sin alterar la receta ni sus ingredientes.
+
+
+## T14 — libro de movimientos y stock inicial (02/12/2026)
+
+Este submodelo cubre T14 (PB-010/PB-026, issue #14), no el circuito de preparación/consumo de T15–T16 ni el modelo integral del producto. Cada evento vincula una organización, una materia prima de esa organización, una cantidad firmada exacta en su unidad base canónica, tipo, fecha, actor (o etiqueta de carga automatizada controlada) y referencia de origen.
+
+~~~mermaid
+erDiagram
+    ORGANIZATION ||--o{ INVENTORY_MOVEMENT : records
+    RAW_MATERIAL ||--o{ INVENTORY_MOVEMENT : affects
+    UNIT ||--o{ INVENTORY_MOVEMENT : measures
+    AUTH_USER o|--o{ INVENTORY_MOVEMENT : performs
+
+    INVENTORY_MOVEMENT {
+        bigint id PK
+        bigint organization_id FK
+        bigint raw_material_id FK
+        numeric quantity_signed
+        string unit_code FK
+        string movement_type
+        datetime occurred_at
+        bigint actor_id FK nullable
+        string actor_label
+        string source_reference
+    }
+~~~
+
+`INITIAL` y `IN` requieren cantidad positiva; `OUT` usa cantidad negativa; `ADJUSTMENT` permite ambos signos. Todos los movimientos prohíben cero. `source_reference` es único por organización para idempotencia. La unidad persistida debe ser exactamente `RawMaterial.base_unit` y ser canónica (`is_base=True`); la conversión/precisión se comprueba antes de persistir con Decimal y `convert_quantity`. Las claves foráneas `PROTECT` conservan la historia frente a bajas lógicas o borrados físicos de sus referencias.
+
+El saldo no se copia en una tabla: se deriva como `SUM(quantity)` de los movimientos firmados por materia prima y organización. Esto mantiene una sola fuente de verdad; T14 no implementa descuentos de preparación, reglas de stock insuficiente ni concurrencia. El comando `seed_i2_initial_stock` carga únicamente dos cantidades ficticias en `i1-demo`, con referencias estables únicas; repetirlo verifica los valores existentes y no duplica ni sobrescribe una referencia con contenido distinto.
+
+La inmutabilidad queda protegida en las rutas ordinarias por `save`, `delete` y un `QuerySet` que rechaza actualización/eliminación masiva; PostgreSQL añade triggers que rechazan `UPDATE`, `DELETE` y `TRUNCATE`. Un administrador con privilegios para desactivar/eliminar triggers, alterar el esquema o restaurar datos puede evadir esas barreras. Las reglas entre tablas (organización, unidad base y membresía/rol del actor) se validan en aplicación, no por una restricción relacional PostgreSQL: escrituras SQL directas de inserción pueden omitirlas. Las rutas válidas son el servicio `record_movement` (Responsable de barra con membresía activa) y el comando de gestión restringido para el stock inicial de demostración; no hay endpoint HTTP de movimientos en T14.
+
+La consulta y edición de recetas no generan movimientos ni alteran este saldo. T15 deberá introducir operaciones transaccionales sin editar eventos existentes; las correcciones deberán registrarse como movimientos compensatorios. La implementación, pruebas y límites se detallan en [RESULTADOS_T14.md](RESULTADOS_T14.md).

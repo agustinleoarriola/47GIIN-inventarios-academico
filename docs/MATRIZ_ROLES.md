@@ -73,3 +73,8 @@ La cobertura automatizada local de estos permisos se registra en [RESULTADOS_T11
 ## Concreción acotada de T13 — gestión de recetas (02/12/2026)
 
 Para el incremento T13, la consulta de recetas se permite a Responsable de barra y Administración, en coherencia con la lectura del catálogo de I1. El alta, la edición, la gestión de ingredientes y la baja lógica se limitan a Responsable de barra: la historia HU-I2-02 identifica ese perfil como actor y no existe una decisión aprobada para ampliar la escritura a Administración. Bartender no accede al módulo. La autorización se aplica en el servidor mediante la membresía activa; los objetos se resuelven dentro de la organización de dicha membresía. Esta regla cubre únicamente T13 y no define los permisos del sistema completo.
+
+
+## Concreción acotada de T14 — movimientos (02/12/2026)
+
+T14 no añade una pantalla ni endpoints para movimientos. El servicio de registro para operaciones de usuario exige una membresía activa del perfil **Responsable de barra** en la organización del movimiento; el modelo vuelve a verificar esa asociación. Las altas de Bartender y Administración por dicho servicio se deniegan. La carga inicial ficticia queda disponible solo como comando de gestión local, limitado al código de organización de demostración y con etiqueta explícita de actor automatizado; no supone un permiso operativo nuevo para Administración. HU-I2-03 y T15 aún definirán el permiso de Bartender para registrar preparaciones/consumos. Esta decisión provisional se limita a T14 y queda pendiente de revisión del estudiante/tutor; no cierra el diseño global de PB-003.
