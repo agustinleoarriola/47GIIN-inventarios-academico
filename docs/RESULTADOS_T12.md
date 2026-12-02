@@ -44,8 +44,9 @@ Entorno local temporal: Python 3.12.14, Django 5.2.19, Psycopg 3.3.9 y PostgreSQ
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
 | `python manage.py test --verbosity 1` | 52/52 pruebas superadas: 8 de acceso, 24 de catálogo/T11, 11 de unidades y precisión, y 9 de recetas T12. |
+| GitHub Actions con Docker Compose/PostgreSQL 17.12 | [Run 46908929173](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46908929173), commit `a92b765`: 52/52 pruebas; migración, `check`, `makemigrations --check` y respuesta HTTP 200 del login satisfactorios. |
 
-La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un error en la prueba de código duplicado: PostgreSQL rechazaba el duplicado, pero el modelo no lo traducía antes a `ValidationError`. Se corrigió el guardado y se añadió una prueba separada de la restricción SQL. En la repetición final, las 52 pruebas pasaron.
+La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un error en la prueba de código duplicado: PostgreSQL rechazaba el duplicado, pero el modelo no lo traducía antes a `ValidationError`. Se corrigió el guardado y se añadió una prueba separada de la restricción SQL. En la repetición local final y en GitHub Actions, las 52 pruebas pasaron.
 
 ## Esquema y diseño
 
@@ -54,7 +55,7 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 ## Pendiente
 
 - Revisión técnica independiente y aceptación del estudiante.
-- Ejecución GitHub Actions con Docker Compose/PostgreSQL 17.12 sobre el commit de esta rama; los resultados locales corresponden a PostgreSQL 16.2.
+- La ejecución CI confirma PostgreSQL 17.12 para el commit `a92b765`; cualquier cambio posterior en la rama requiere volver a validarse.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 

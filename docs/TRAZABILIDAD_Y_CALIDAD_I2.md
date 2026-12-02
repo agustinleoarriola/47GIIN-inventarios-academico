@@ -5,7 +5,7 @@
 | Tarea / HU | PB | Issue | Código o artefacto | Verificación registrada | Estado |
 |---|---|---|---|---|---|
 | T11 / HU-I2-01 — mantenimiento de materias primas | PB-022 | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | `apps/catalog` | Tutor: 43/43 en PostgreSQL 16.2 sobre `028aefa`; post-merge: 43/43 en PostgreSQL 16.2, 22 migraciones, `check` sin incidencias y sin cambios de migración. | Done; PR #18 integrada en `main`. |
-| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | PostgreSQL 16.2: migración aplicada; suite integrada 52/52; `check` limpio y sin cambios de migración. La matriz de T12 está en [RESULTADOS_T12.md](RESULTADOS_T12.md). | Implementación propuesta; revisión técnica pendiente; issue abierta. |
+| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | PostgreSQL 16.2 local y PostgreSQL 17.12 en [Actions run 46908929173](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46908929173): migración aplicada; 52/52; `check` limpio y sin cambios de migración. La matriz de T12 está en [RESULTADOS_T12.md](RESULTADOS_T12.md). | Implementación propuesta; revisión técnica pendiente; issue abierta. |
 
 ## Cobertura técnica de T12
 
@@ -26,5 +26,5 @@ Estas pruebas verifican el submodelo y no satisfacen por sí solas PT-I2-03, que
 - PR #18 está integrada; issue #12 cerrada y HU-I2-01/T11 en Done.
 - HU-I2-02 y T12 están en In Progress; issue #15 permanece abierta.
 - Rama T12: `feat/t12-recipe-model`, basada en el merge commit de T11; no integrada en `main`.
-- PostgreSQL 16.2 fue probado localmente; CI con Docker Compose/PostgreSQL 17.12 de T12 queda pendiente del resultado de GitHub Actions sobre el commit publicado.
+- PostgreSQL 16.2 fue probado localmente y GitHub Actions/PostgreSQL 17.12 pasó sobre el commit publicado `a92b765`.
 - No se anotan horas efectivas. T12 conserva la estimación académica de 2 h.
