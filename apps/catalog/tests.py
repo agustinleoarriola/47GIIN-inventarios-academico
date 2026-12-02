@@ -292,3 +292,80 @@ class CatalogTests(TestCase):
         response = self.client.get(reverse("catalog:material_create"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response["Location"])
+
+    def test_noncanonical_unit_cannot_be_a_material_base(self):
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:material_create"),
+            {"code": "unidad-no-canonica", "name": "Unidad no canónica", "base_unit": "L"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(RawMaterial.objects.filter(code="unidad-no-canonica").exists())
+        self.assertContains(response, "unidad canónica")
+        with self.assertRaises(ValidationError) as error:
+            RawMaterial.objects.create(
+                organization=self.organization,
+                code="modelo-no-canonico",
+                name="Validación de modelo",
+                base_unit=self.liter,
+            )
+        self.assertIn("base_unit", error.exception.message_dict)
+        self.assertFalse(RawMaterial.objects.filter(code="modelo-no-canonico").exists())
+
+    def test_unrepresentable_conversion_rejected_on_presentation_create(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="limite-alta", name="Materia límite alta", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_create", args=[material.pk]),
+            {
+                "code": "envase-excesivo",
+                "name": "Cantidad ficticia fuera de rango",
+                "package_quantity": "999999999999999999",
+                "package_unit": "L",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+        self.assertContains(response, "no puede representarse exactamente")
+        with self.assertRaises(ValidationError) as error:
+            CommercialPresentation.objects.create(
+                material=material,
+                code="modelo-excesivo",
+                name="Validación de conversión en modelo",
+                package_quantity=Decimal("999999999999999999"),
+                package_unit=self.liter,
+            )
+        self.assertIn("package_quantity", error.exception.message_dict)
+        self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+
+    def test_unrepresentable_conversion_rejected_on_presentation_edit_without_breaking_reads(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="limite-edicion", name="Materia límite edición", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=material,
+            code="envase-valido",
+            name="Presentación válida",
+            package_quantity=Decimal("0.7"),
+            package_unit=self.liter,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_update", args=[material.pk, presentation.pk]),
+            {
+                "code": "envase-valido",
+                "name": "Intento no representable",
+                "package_quantity": "999999999999999999",
+                "package_unit": "L",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "no puede representarse exactamente")
+        presentation.refresh_from_db()
+        self.assertEqual(presentation.name, "Presentación válida")
+        self.assertEqual(presentation.package_quantity, Decimal("0.7"))
+        self.assertEqual(presentation.package_unit, self.liter)
+        self.assertEqual(self.client.get(reverse("catalog:material_detail", args=[material.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("catalog:material_list")).status_code, 200)
