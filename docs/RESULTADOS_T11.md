@@ -1,8 +1,8 @@
 # Resultados de T11 — CRUD de materias primas (PB-022)
 
-**Fecha de esta ejecución:** 02/12/2026.  
-**Estado:** implementación y verificaciones locales realizadas; revisión del tutor y aceptación personal pendientes. Issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta. HU-I2-01 se mantiene en In Progress hasta revisión.  
-**Commit de implementación:** [`d5aafb2`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/d5aafb28b5d281e8f5b8569b073d3514abefbbfb). La ejecución local de 39 pruebas, migraciones y comprobaciones se realizó sobre este árbol de trabajo antes de crear el commit; CI remota de este commit, pendiente.  
+**Fecha de esta ejecución:** 02/12/2026.
+**Estado:** implementación y verificaciones locales realizadas; revisión del tutor y aceptación personal pendientes. Issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta. HU-I2-01 se mantiene en In Progress hasta revisión.
+**Commit de implementación:** [`b0e0202`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/b0e02029e2a530cef23ba2d1a60f4be55a146237). La ejecución local de 39 pruebas, migraciones y comprobaciones se realizó sobre este árbol de trabajo antes de crear el commit; CI remota de este commit, pendiente.
 **Datos:** únicamente organizaciones, nombres y códigos ficticios.
 
 ## Alcance implementado

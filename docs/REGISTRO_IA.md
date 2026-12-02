@@ -6,7 +6,7 @@
 
 Se utilizó ChatGPT Work para revisar el diseño existente, preparar cambios de código y pruebas automatizadas, y redactar documentación de implementación y verificación. El estudiante debe revisar el código, los criterios de aceptación y los resultados antes de aceptar la tarea. La asistencia no sustituye la autoría, comprensión ni validación académica del estudiante.
 
-**Commit de implementación:** [`d5aafb2`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/d5aafb28b5d281e8f5b8569b073d3514abefbbfb).
+**Commit de implementación:** [`b0e0202`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/b0e02029e2a530cef23ba2d1a60f4be55a146237).
 
 ## Artefactos generados o modificados
 
