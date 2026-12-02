@@ -84,12 +84,12 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 
 ## Pendiente
 
-- Revisión técnica independiente y aceptación del estudiante.
+- Aceptación funcional del estudiante; la revisión técnica independiente ya concluyó.
 - La CI original validó `a92b765`; el run final `46924882039` validó 60 pruebas y las correcciones en PostgreSQL 17.12. La rama incorpora después un commit de fusión documental para sincronizar la base de la PR; no modifica el código ni las pruebas validadas.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
-La rama permanece separada de `main`; la issue #15 se mantiene abierta. No se registran horas reales.
+La PR #19 está integrada en `main`; la issue #15 permanece abierta hasta la aceptación funcional expresa del estudiante. No se registran horas reales.
 
 
 ## Integración y verificación del tutor (02/12/2026)
