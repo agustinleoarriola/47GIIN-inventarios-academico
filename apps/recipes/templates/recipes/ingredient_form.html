@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} — 47GIIN</title></head>
+<body><main>
+  <p><a href="{% url 'recipes:recipe_detail' recipe.pk %}">Volver a {{ recipe.name }}</a></p>
+  <h1>{{ title }}: {{ recipe.name }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button type="submit">Guardar ingrediente</button>
+  </form>
+</main></body>
+</html>

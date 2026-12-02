@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recetas — 47GIIN</title></head>
+<body><main>
+  <p><a href="{% url 'access:protected_test' %}">Volver a la pantalla protegida</a> · <a href="{% url 'catalog:material_list' %}">Materias primas</a></p>
+  <h1>Recetas ficticias</h1>
+  <p>Organización: {{ request.organization_membership.organization.display_name }}</p>
+  {% if can_manage %}<p><a href="{% url 'recipes:recipe_create' %}">Dar de alta una receta</a></p>{% endif %}
+  {% if recipes %}<ul>
+    {% for recipe in recipes %}<li><a href="{% url 'recipes:recipe_detail' recipe.pk %}">{{ recipe.name }}</a> ({{ recipe.code }})</li>{% endfor %}
+  </ul>{% else %}<p>No hay recetas activas para esta organización.</p>{% endif %}
+</main></body>
+</html>
