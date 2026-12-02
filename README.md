@@ -4,7 +4,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 
 **Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; las dos historias fueron aceptadas y cerradas el 01/12/2026.
 
-**Actualización de I2 (02/12/2026):** T11 implementa CRUD acotado de materias primas y presentaciones. Validación local en PostgreSQL 16.2: 39/39 pruebas (incluidas las 29 de I1), `check` limpio y sin migraciones pendientes. Revisión y aceptación pendientes; consulta [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). La validación de este cambio en PostgreSQL 17.12 mediante GitHub Actions también finalizó correctamente (run 46900160289).
+**Actualización de I2 (02/12/2026):** T11 fue aceptada e integrada mediante la PR #18. GitHub Actions verificó el merge commit sobre PostgreSQL 17.12 con 43/43 pruebas ([run 46906860820](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46906860820)); el detalle local está en [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). T12 continúa en una rama independiente; no se ha integrado ni iniciado T13–T16.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
