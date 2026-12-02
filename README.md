@@ -2,9 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; las dos historias fueron aceptadas y cerradas el 01/12/2026.
-
-**Actualización de I2 (02/12/2026):** T11 fue aceptada e integrada mediante la PR #18. GitHub Actions verificó el merge commit sobre PostgreSQL 17.12 con 43/43 pruebas ([run 46906860820](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46906860820)); el detalle está en [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). T12, de modelado de recetas e ingredientes, está en revisión en la [PR #19](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/19), desde una rama separada. Su suite pasó 60/60 pruebas en PostgreSQL 16.2 y 60/60 en [GitHub Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46924882039). El CRUD de T13 y T14–T16 no ha comenzado.
+**Metodología:** Single Scrum. I1 fue aceptada y cerrada el 01/12/2026; T11 fue aceptada e integrada el 02/12/2026. T12 se integró en `main` mediante PR #19; la revisión técnica independiente confirmó 60/60 pruebas en PostgreSQL 16.2 y el [Actions run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) fue satisfactorio. La issue #15 permanece abierta hasta la aceptación funcional expresa; HU-I2-02 sigue en In Progress porque incluye T13. T13 comenzó en `feat/t13-recipe-crud`; T14–T16 no se han iniciado.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
@@ -32,6 +30,8 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Validación funcional final de I1](docs/VALIDACION_FUNCIONAL_FINAL_I1_2026-12-01.md)
 - [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
 - [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
+
+El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. Las rutas restringen los registros a la organización de la membresía activa. La consulta no actualiza existencias; T14–T16 siguen sin implementarse.
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.

@@ -1,12 +1,15 @@
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
+from django.urls import reverse
 
-from apps.access.models import Organization
+from apps.access.models import Organization, OrganizationMembership
 from apps.catalog.models import RawMaterial
 from apps.units.models import Unit
+from apps.units.services import convert_quantity
 
 from .models import Recipe, RecipeIngredient
 
@@ -58,6 +61,7 @@ class RecipeModelTests(TestCase):
         )
         ingredient.refresh_from_db()
         self.assertEqual(ingredient.quantity, Decimal("0.700000"))
+        self.assertEqual(convert_quantity(ingredient.quantity, ingredient.unit, self.ml), Decimal("700.000000"))
         with connection.cursor() as cursor:
             cursor.execute(
                 "SELECT data_type, numeric_precision, numeric_scale "
@@ -275,3 +279,198 @@ class RecipeModelTests(TestCase):
                 quantity=Decimal("2"),
                 unit=self.ml,
                 )])
+
+
+class RecipeCrudTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.other_org = Organization.objects.create(code="recipe-other-ui", display_name="Otra organización ficticia")
+        cls.ml = Unit.objects.get(code="ml")
+        cls.liter = Unit.objects.get(code="L")
+        cls.gram = Unit.objects.get(code="g")
+        cls.material = RawMaterial.objects.create(
+            organization=cls.org, code="zumo-ui", name="Zumo ficticio", base_unit=cls.ml,
+        )
+        cls.foreign_material = RawMaterial.objects.create(
+            organization=cls.other_org, code="foreign-ui", name="Materia de otro tenant", base_unit=cls.ml,
+        )
+        cls.responsable = get_user_model().objects.create_user(username="recipe-responsable")
+        cls.admin = get_user_model().objects.create_user(username="recipe-admin")
+        cls.bartender = get_user_model().objects.create_user(username="recipe-bartender")
+        cls.responsable_membership = OrganizationMembership.objects.create(
+            organization=cls.org, user=cls.responsable,
+            profile=OrganizationMembership.Profile.RESPONSABLE,
+        )
+        OrganizationMembership.objects.create(
+            organization=cls.org, user=cls.admin,
+            profile=OrganizationMembership.Profile.ADMINISTRACION,
+        )
+        OrganizationMembership.objects.create(
+            organization=cls.org, user=cls.bartender,
+            profile=OrganizationMembership.Profile.BARTENDER,
+        )
+
+    def create_recipe(self, code="receta-ui"):
+        return Recipe.objects.create(organization=self.org, code=code, name="Receta ficticia")
+
+    def test_responsable_can_create_read_edit_and_soft_delete_recipe(self):
+        self.client.force_login(self.responsable)
+        create = self.client.post(reverse("recipes:recipe_create"), {"code": "gimlet-ficticio", "name": "Gimlet ficticio"})
+        recipe = Recipe.objects.get(code="gimlet-ficticio")
+        self.assertRedirects(create, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        self.assertContains(self.client.get(reverse("recipes:recipe_list")), "Gimlet ficticio")
+        self.assertContains(self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk])), "Gimlet ficticio")
+        edit = self.client.post(reverse("recipes:recipe_update", args=[recipe.pk]), {"code": "gimlet-ficticio", "name": "Gimlet actualizado"})
+        self.assertRedirects(edit, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        recipe.refresh_from_db()
+        self.assertEqual(recipe.name, "Gimlet actualizado")
+        deactivate = self.client.post(reverse("recipes:recipe_deactivate", args=[recipe.pk]))
+        self.assertRedirects(deactivate, reverse("recipes:recipe_list"))
+        recipe.refresh_from_db()
+        self.assertFalse(recipe.is_active)
+        self.assertFalse(Recipe.objects.filter(pk=recipe.pk, is_active=True).exists())
+
+    def test_responsable_can_add_edit_and_remove_ingredient_exactly(self):
+        recipe = self.create_recipe()
+        self.client.force_login(self.responsable)
+        url = reverse("recipes:ingredient_create", args=[recipe.pk])
+        get_response = self.client.get(url)
+        self.assertEqual(get_response.status_code, 200)
+        self.assertIn(self.ml, get_response.context["form"].fields["unit"].queryset)
+        response = self.client.post(url, {
+            "raw_material": self.material.pk, "quantity": "0.700000", "unit": self.liter.pk,
+        })
+        ingredient = RecipeIngredient.objects.get(recipe=recipe)
+        self.assertRedirects(response, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        self.assertEqual(ingredient.quantity, Decimal("0.700000"))
+        edit_url = reverse("recipes:ingredient_update", args=[recipe.pk, ingredient.pk])
+        response = self.client.post(edit_url, {
+            "raw_material": self.material.pk, "quantity": "50.000000", "unit": self.ml.pk,
+        })
+        self.assertRedirects(response, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        ingredient.refresh_from_db()
+        self.assertEqual(ingredient.quantity, Decimal("50.000000"))
+        response = self.client.post(reverse("recipes:ingredient_delete", args=[recipe.pk, ingredient.pk]))
+        self.assertRedirects(response, reverse("recipes:recipe_detail", args=[recipe.pk]))
+        self.assertFalse(RecipeIngredient.objects.filter(pk=ingredient.pk).exists())
+
+    def test_invalid_component_amount_precision_and_dimension_do_not_persist(self):
+        recipe = self.create_recipe()
+        self.client.force_login(self.responsable)
+        url = reverse("recipes:ingredient_create", args=[recipe.pk])
+        for quantity, unit in (("0", self.ml.pk), ("-1", self.ml.pk), ("0.7000009", self.liter.pk), ("1", self.gram.pk)):
+            with self.subTest(quantity=quantity, unit=unit):
+                response = self.client.post(url, {
+                    "raw_material": self.material.pk, "quantity": quantity, "unit": unit,
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["form"].errors)
+                self.assertEqual(RecipeIngredient.objects.filter(recipe=recipe).count(), 0)
+
+    def test_invalid_ingredient_edit_preserves_the_persisted_component(self):
+        recipe = self.create_recipe()
+        ingredient = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("20"), unit=self.ml,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("recipes:ingredient_update", args=[recipe.pk, ingredient.pk]),
+            {"raw_material": self.material.pk, "quantity": "0.7000009", "unit": self.liter.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        ingredient.refresh_from_db()
+        self.assertEqual((ingredient.raw_material_id, ingredient.quantity, ingredient.unit_id),
+                         (self.material.pk, Decimal("20.000000"), self.ml.pk))
+        self.assertEqual(RecipeIngredient.objects.filter(recipe=recipe).count(), 1)
+
+    def test_duplicate_recipe_code_is_rejected_without_changing_existing_recipe(self):
+        recipe = self.create_recipe("ocupado")
+        self.client.force_login(self.responsable)
+        response = self.client.post(reverse("recipes:recipe_create"), {"code": "ocupado", "name": "Duplicada"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Recipe.objects.filter(organization=self.org, code="ocupado").count(), 1)
+        recipe.refresh_from_db()
+        self.assertEqual(recipe.name, "Receta ficticia")
+
+    def test_foreign_recipe_ids_are_hidden_and_foreign_material_is_rejected(self):
+        foreign_recipe = Recipe.objects.create(organization=self.other_org, code="foreign-recipe", name="Receta privada")
+        recipe = self.create_recipe()
+        self.client.force_login(self.responsable)
+        for name, args in (("recipes:recipe_detail", [foreign_recipe.pk]), ("recipes:recipe_update", [foreign_recipe.pk]), ("recipes:recipe_deactivate", [foreign_recipe.pk])):
+            url = reverse(name, args=args)
+            response = self.client.get(url) if name != "recipes:recipe_deactivate" else self.client.post(url)
+            self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.client.post(
+            reverse("recipes:recipe_update", args=[foreign_recipe.pk]),
+            {"code": "foreign-recipe", "name": "Cambio ajeno"},
+        ).status_code, 404)
+        response = self.client.get(reverse("recipes:recipe_list"))
+        self.assertNotContains(response, "Receta privada")
+        post = self.client.post(reverse("recipes:ingredient_create", args=[recipe.pk]), {
+            "raw_material": self.foreign_material.pk, "quantity": "1", "unit": self.ml.pk,
+        })
+        self.assertEqual(post.status_code, 200)
+        self.assertEqual(RecipeIngredient.objects.count(), 0)
+        self.assertNotContains(post, "Materia de otro tenant")
+        # Simula una fila inconsistente escrita fuera del ORM validado. La
+        # lectura y las rutas por ID también deben respetar el tenant.
+        inconsistent = RecipeIngredient.objects.bulk_create([RecipeIngredient(
+            recipe=recipe, raw_material=self.foreign_material,
+            quantity=Decimal("1"), unit=self.ml,
+        )])[0]
+        detail = self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk]))
+        self.assertNotContains(detail, "Materia de otro tenant")
+        self.assertEqual(self.client.post(
+            reverse("recipes:ingredient_delete", args=[recipe.pk, inconsistent.pk])
+        ).status_code, 404)
+        self.assertTrue(RecipeIngredient.objects.filter(pk=inconsistent.pk).exists())
+        RecipeIngredient.objects.filter(pk=inconsistent.pk).delete()
+        local_ingredient = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("5"), unit=self.ml,
+        )
+        response = self.client.post(
+            reverse("recipes:ingredient_update", args=[recipe.pk, local_ingredient.pk]),
+            {"raw_material": self.foreign_material.pk, "quantity": "6", "unit": self.ml.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        local_ingredient.refresh_from_db()
+        self.assertEqual(local_ingredient.raw_material_id, self.material.pk)
+        self.assertEqual(local_ingredient.quantity, Decimal("5.000000"))
+
+    def test_authorization_is_enforced_server_side_for_each_profile(self):
+        recipe = self.create_recipe()
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("recipes:recipe_list")).status_code, 200)
+        self.assertEqual(self.client.post(reverse("recipes:recipe_create"), {"code": "admin-no", "name": "No"}).status_code, 403)
+        self.client.force_login(self.bartender)
+        self.assertEqual(self.client.get(reverse("recipes:recipe_list")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("recipes:recipe_deactivate", args=[recipe.pk])).status_code, 403)
+        self.client.logout()
+        response = self.client.get(reverse("recipes:recipe_list"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+    def test_inactive_membership_is_denied(self):
+        self.responsable_membership.is_active = False
+        self.responsable_membership.save(update_fields=["is_active"])
+        self.client.force_login(self.responsable)
+        self.assertEqual(self.client.get(reverse("recipes:recipe_list")).status_code, 403)
+
+    def test_soft_delete_preserves_ingredients_and_consultation_does_not_mutate_stock(self):
+        recipe = self.create_recipe()
+        ingredient = RecipeIngredient.objects.create(
+            recipe=recipe, raw_material=self.material, quantity=Decimal("700"), unit=self.ml,
+        )
+        self.client.force_login(self.responsable)
+        from apps.units.models import MeasuredQuantity
+        before_quantities = list(MeasuredQuantity.objects.values_list("pk", "amount", "unit_id"))
+        before_materials = list(RawMaterial.objects.values_list("pk", "is_active"))
+        response = self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "no modifica existencias")
+        self.assertEqual(list(MeasuredQuantity.objects.values_list("pk", "amount", "unit_id")), before_quantities)
+        self.assertEqual(list(RawMaterial.objects.values_list("pk", "is_active")), before_materials)
+        self.client.post(reverse("recipes:recipe_deactivate", args=[recipe.pk]))
+        self.assertTrue(RecipeIngredient.objects.filter(pk=ingredient.pk).exists())
+        self.assertEqual(RecipeIngredient.objects.get(pk=ingredient.pk).raw_material_id, self.material.pk)

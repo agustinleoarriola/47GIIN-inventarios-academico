@@ -25,7 +25,7 @@ La propuesta aprobada contempla módulos adicionales y mantiene el CRUD completo
 | Operación futura | Bartender | Responsable | Administración | Estado |
 |---|---|---|---|---|
 | Alta, edición y baja lógica de productos/proveedores | Pendiente | Pendiente | Pendiente | Definir en diseño global antes de implementarla |
-| Alta, edición y composición de recetas | Pendiente | Pendiente | Pendiente | Definir en diseño global |
+| Alta, edición y composición de recetas | Denegado | Permitido | Solo lectura | Decisión acotada para T13/HU-I2-02; Administración no recibe permiso de escritura |
 | Registrar consumos y movimientos | Pendiente | Pendiente | Pendiente | Definir junto con reglas del circuito y sus controles |
 | Revisar solicitudes internas de reposición | Pendiente | Pendiente | Pendiente | Confirmar en los requisitos de esa historia |
 | Consultar auditoría, informes y datos de organización | Pendiente | Pendiente | Pendiente | Definir en el modelo de permisos completo |
@@ -68,3 +68,8 @@ Los permisos mínimos de la matriz se mantienen. Para cumplir el aislamiento por
 La política de lectura del catálogo en I1 se conserva. Para T11, la membresía activa con perfil **Responsable de barra** puede crear, editar y dar de baja lógicamente materias primas y presentaciones comerciales. **Administración** conserva la consulta de I1 y no recibe permisos de escritura en T11, porque la planificación no requiere ampliar ese rol. **Bartender** continúa sin acceso al catálogo. Los permisos se verifican en el servidor; ocultar acciones en la plantilla es solo una ayuda de interfaz. La resolución de objetos también filtra por organización. Esta decisión cubre únicamente T11; no asigna permisos para los CRUD globales de organización, proveedores, recetas o movimientos.
 
 La cobertura automatizada local de estos permisos se registra en [RESULTADOS_T11.md](RESULTADOS_T11.md). La revisión del tutor y la aceptación personal están pendientes.
+
+
+## Concreción acotada de T13 — gestión de recetas (02/12/2026)
+
+Para el incremento T13, la consulta de recetas se permite a Responsable de barra y Administración, en coherencia con la lectura del catálogo de I1. El alta, la edición, la gestión de ingredientes y la baja lógica se limitan a Responsable de barra: la historia HU-I2-02 identifica ese perfil como actor y no existe una decisión aprobada para ampliar la escritura a Administración. Bartender no accede al módulo. La autorización se aplica en el servidor mediante la membresía activa; los objetos se resuelven dentro de la organización de dicha membresía. Esta regla cubre únicamente T13 y no define los permisos del sistema completo.

@@ -3,7 +3,7 @@
 **Fecha de ejecución:** 02/12/2026.
 **Issue:** [#15 — T12, modelar recetas e ingredientes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15).
 **Historia:** HU-I2-02. **Rama:** `feat/t12-recipe-model`, creada desde `main` después de integrar T11.
-**Estado:** implementación preparada para revisión técnica; issue #15 abierta, HU-I2-02 y T12 en In Progress.
+**Estado:** integrada en `main` mediante PR #19; revisión técnica independiente aprobada. La issue #15 permanece abierta hasta la aceptación funcional expresa del estudiante; HU-I2-02 continúa en In Progress porque depende de T13.
 **Estimación de planificación:** 2 h; es una previsión aprobada, no un registro de horas reales.
 **Datos:** solo registros ficticios.
 
@@ -90,3 +90,12 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
 La rama permanece separada de `main`; la issue #15 se mantiene abierta. No se registran horas reales.
+
+
+## Integración y verificación del tutor (02/12/2026)
+
+La revisión técnica definitiva del tutor principal validó el commit `a019cfc` en PostgreSQL 16.2 nuevo: 60/60 pruebas, 23 migraciones, `check` sin incidencias y sin cambios de migración pendientes. También confirmó la corrección del caso de asociación histórica a materia prima inactiva. GitHub Actions sobre `643ce62` fue satisfactorio.
+
+La PR [#19](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/19) se integró en `main` con merge commit `b0633305dd2e286f87dd462c717003f21e1db9e3`. La suite local posterior al merge volvió a superar **60/60** sobre PostgreSQL 16.2. El [Actions run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) finalizó satisfactoriamente sobre PostgreSQL 17.12. Los cambios documentales posteriores al commit que revisó el tutor no alteraron la implementación.
+
+La validación técnica no se registra como aceptación funcional personal. La issue #15 sigue abierta y T12 no se marca Done hasta esa aceptación. HU-I2-02 permanece en In Progress por el trabajo T13 pendiente. No se anotan horas reales.

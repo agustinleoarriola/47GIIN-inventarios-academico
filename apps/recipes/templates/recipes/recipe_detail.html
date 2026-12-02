@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ recipe.name }} — 47GIIN</title></head>
+<body><main>
+  <p><a href="{% url 'recipes:recipe_list' %}">Volver a recetas</a></p>
+  <h1>{{ recipe.name }}</h1>
+  <dl><dt>Código</dt><dd>{{ recipe.code }}</dd><dt>Organización</dt><dd>{{ recipe.organization.display_name }}</dd><dt>Estado</dt><dd>{% if recipe.is_active %}Activa{% else %}Inactiva (baja lógica){% endif %}</dd></dl>
+  {% if can_manage %}
+    <p><a href="{% url 'recipes:recipe_update' recipe.pk %}">Editar receta</a> · <a href="{% url 'recipes:ingredient_create' recipe.pk %}">Añadir ingrediente</a></p>
+    <form method="post" action="{% url 'recipes:recipe_deactivate' recipe.pk %}">{% csrf_token %}<button type="submit">Dar de baja receta</button></form>
+  {% endif %}
+  <h2>Ingredientes</h2>
+  {% if recipe.ingredients.all %}<table><thead><tr><th>Materia prima</th><th>Cantidad</th><th>Unidad</th><th>Acciones</th></tr></thead><tbody>
+    {% for ingredient in recipe.ingredients.all %}<tr>
+      <td>{{ ingredient.raw_material.name }}{% if not ingredient.raw_material.is_active %} (inactiva, referencia histórica){% endif %}</td><td>{{ ingredient.quantity }}</td><td>{{ ingredient.unit.code }}</td>
+      <td>{% if can_manage %}<a href="{% url 'recipes:ingredient_update' recipe.pk ingredient.pk %}">Editar</a>
+        <form method="post" action="{% url 'recipes:ingredient_delete' recipe.pk ingredient.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Eliminar ingrediente</button></form>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="4">La receta no tiene ingredientes.</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>La receta no tiene ingredientes.</p>{% endif %}
+  <p>Esta consulta no modifica existencias ni genera movimientos de inventario.</p>
+</main></body>
+</html>
