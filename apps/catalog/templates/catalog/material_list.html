@@ -10,19 +10,24 @@
   <h1>Materias primas ficticias</h1>
   <p>Organización: {{ request.organization_membership.organization.display_name }}</p>
   <p><a href="{% url 'access:protected_test' %}">Volver a la pantalla protegida</a></p>
+  {% if can_manage %}<p><a href="{% url 'catalog:material_create' %}">Dar de alta materia prima</a></p>{% endif %}
   {% if rows %}
   <table>
     <thead><tr><th>Materia prima</th><th>Presentación</th><th>Unidad base</th><th>Equivalencia exacta</th></tr></thead>
     <tbody>
       {% for row in rows %}
-        {% for entry in row.presentations %}
-        <tr>
-          <td>{{ row.material.name }}</td>
-          <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
-          <td>{{ row.material.base_unit.code }}</td>
-          <td>{{ entry.base_quantity }} {{ row.material.base_unit.code }}</td>
-        </tr>
-        {% endfor %}
+        {% if row.presentations %}
+          {% for entry in row.presentations %}
+          <tr>
+            <td><a href="{% url 'catalog:material_detail' row.material.pk %}">{{ row.material.name }}</a> ({{ row.material.code }})</td>
+            <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
+            <td>{{ row.material.base_unit.code }}</td>
+            <td>{{ entry.base_quantity }} {{ row.material.base_unit.code }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td><a href="{% url 'catalog:material_detail' row.material.pk %}">{{ row.material.name }}</a> ({{ row.material.code }})</td><td>Sin presentaciones activas</td><td>{{ row.material.base_unit.code }}</td><td>—</td></tr>
+        {% endif %}
       {% endfor %}
     </tbody>
   </table>

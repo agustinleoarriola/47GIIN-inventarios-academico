@@ -62,3 +62,10 @@ Las revisiones documentales de #1, #2, #3, #4 y #8 se completaron dentro del alc
 ## Aceptación y cierre de I1 — 01/12/2026
 
 Tras revisar los diez criterios de las dos historias y la [validación funcional final](VALIDACION_FUNCIONAL_FINAL_I1_2026-12-01.md), se confirmó la aceptación del incremento y se actualizaron las dos tarjetas a Done. La vista Sprint 1 se recargó y verificó: 2 historias y 10 tareas técnicas en Done, 28/28 criterios de tarea y 10/10 criterios de historia verificados, 29/29 pruebas superadas y 30 h de estimación original. La ejecución CI en PostgreSQL 17.12 complementa la comprobación funcional en PostgreSQL 16.2. No se dispone de capturas visuales de la aplicación; no se atribuye aprobación docente ni validación operativa por Paradiso Valencia. Se conserva la desviación de seis días naturales respecto del fin previsto (25/11), sin modificar Product Backlog, estimaciones ni I2.
+
+
+## T11 — PB-022 / HU-I2-01 — 02/12/2026
+
+`apps.catalog` amplía el catálogo de lectura con mantenimiento acotado de materias primas y presentaciones. Responsable de barra puede crear, editar y dar de baja lógicamente; Administración conserva solo lectura y Bartender permanece denegado. La pertenencia de objetos se resuelve en servidor por membresía/organización activa. Los formularios validan unicidad, compatibilidad dimensional y Decimal con escala representable; la unidad base no cambia en edición. Las bajas conservan filas y presentaciones relacionadas.
+
+En PostgreSQL 16.2 local, la suite completa tuvo 39/39 pruebas superadas (29 de regresión I1 y 10 nuevas de catálogo T11); se aplicaron 22 migraciones, `check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios. Detalle y límites: [RESULTADOS_T11.md](RESULTADOS_T11.md). PostgreSQL 17.12 por Docker Compose/GitHub Actions sigue pendiente para este cambio; no se atribuye aceptación al tutor ni al estudiante. Issue #12 permanece abierta.
