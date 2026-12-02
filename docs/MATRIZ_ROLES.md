@@ -61,3 +61,10 @@ El alcance de PB-003 sigue siendo parcial: esta matriz no sustituye el diseño g
 ## Concreción aplicada en T6 (30/11/2026)
 
 Los permisos mínimos de la matriz se mantienen. Para cumplir el aislamiento por organización, el perfil efectivo se almacena en `OrganizationMembership.profile`; el servidor no consulta grupos globales de Django para autorizar la pantalla de I1. La membresía y la organización deben estar activas. Bartender recibe denegación; Responsable de barra y Administración quedan autorizados. En la revisión independiente del tutor principal (30/11/2026), las ocho pruebas de `apps.access` superaron. La decisión queda pendiente de validación del estudiante.
+
+
+## Concreción acotada de T11 — Sprint 2 (02/12/2026)
+
+La política de lectura del catálogo en I1 se conserva. Para T11, la membresía activa con perfil **Responsable de barra** puede crear, editar y dar de baja lógicamente materias primas y presentaciones comerciales. **Administración** conserva la consulta de I1 y no recibe permisos de escritura en T11, porque la planificación no requiere ampliar ese rol. **Bartender** continúa sin acceso al catálogo. Los permisos se verifican en el servidor; ocultar acciones en la plantilla es solo una ayuda de interfaz. La resolución de objetos también filtra por organización. Esta decisión cubre únicamente T11; no asigna permisos para los CRUD globales de organización, proveedores, recetas o movimientos.
+
+La cobertura automatizada local de estos permisos se registra en [RESULTADOS_T11.md](RESULTADOS_T11.md). La revisión del tutor y la aceptación personal están pendientes.

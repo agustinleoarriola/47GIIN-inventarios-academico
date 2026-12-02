@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ material.name }} — 47GIIN</title>
+</head>
+<body>
+<main>
+  <p><a href="{% url 'catalog:material_list' %}">Volver al catálogo</a></p>
+  <h1>{{ material.name }}</h1>
+  <dl>
+    <dt>Código</dt><dd>{{ material.code }}</dd>
+    <dt>Unidad base</dt><dd>{{ material.base_unit.code }} (no modificable una vez creada)</dd>
+    <dt>Estado</dt><dd>{% if material.is_active %}Activa{% else %}Inactiva (baja lógica){% endif %}</dd>
+  </dl>
+  {% if can_manage and material.is_active %}
+    <p><a href="{% url 'catalog:material_update' material.pk %}">Editar materia prima</a></p>
+    <p><a href="{% url 'catalog:presentation_create' material.pk %}">Añadir presentación comercial</a></p>
+    <form method="post" action="{% url 'catalog:material_deactivate' material.pk %}">
+      {% csrf_token %}<button type="submit">Dar de baja materia prima</button>
+    </form>
+  {% endif %}
+  <h2>Presentaciones comerciales</h2>
+  {% if presentations %}
+    <table>
+      <thead><tr><th>Presentación</th><th>Cantidad y unidad comercial</th><th>Equivalencia en unidad base</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+      {% for entry in presentations %}
+        <tr>
+          <td>{{ entry.presentation.name }} ({{ entry.presentation.code }})</td>
+          <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
+          <td>{% if entry.conversion_error %}<span role="alert">{{ entry.conversion_error }}</span>{% else %}{{ entry.base_quantity }} {{ material.base_unit.code }}{% endif %}</td>
+          <td>{% if entry.presentation.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+          <td>{% if can_manage and material.is_active and entry.presentation.is_active %}
+            <a href="{% url 'catalog:presentation_update' material.pk entry.presentation.pk %}">Editar</a>
+            <form method="post" action="{% url 'catalog:presentation_deactivate' material.pk entry.presentation.pk %}" style="display:inline">
+              {% csrf_token %}<button type="submit">Dar de baja</button>
+            </form>
+          {% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="5">No hay presentaciones.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p>No hay presentaciones asociadas.</p>{% endif %}
+</main>
+</body>
+</html>

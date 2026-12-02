@@ -1,7 +1,7 @@
 # Submodelo de datos inicial — acceso y catálogo de I1
 
 **Fecha de elaboración:** 29/11/2026  
-**Estado:** organización/membresía de acceso implementadas parcialmente (T6); submodelo de unidades (T10) y consulta de catálogo de solo lectura (T9) implementados parcialmente. El modelo completo y la verificación integral en 3FN siguen pendientes de revisión del estudiante.  
+**Estado:** organización/membresía de acceso implementadas parcialmente (T6); submodelo de unidades y conversiones (T10), lectura inicial del catálogo (T9) y mantenimiento acotado del catálogo (T11) implementados parcialmente. El modelo completo y la verificación integral en 3FN siguen pendientes de revisión del estudiante.
 **Issue:** [#4 — PB-005](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/4).
 
 ## Alcance
@@ -122,3 +122,10 @@ La primera versión del submodelo mostraba `group_id` hacia `AUTH_GROUP`. T6, po
 T9 incorpora `RawMaterial` y `CommercialPresentation` como entidades persistidas en PostgreSQL, relacionadas con `Organization` y `Unit`. Los códigos son únicos dentro de su ámbito, las cantidades comerciales deben ser positivas y `ExactDecimalField` comprueba que la escala sea representable antes de la escritura ORM. La compatibilidad de dimensiones se valida en la aplicación antes de guardar una presentación. No es una restricción `CHECK` relacional entre tablas; una escritura SQL directa podría omitirla. El catálogo no convierte este diagrama en el modelo integral del producto ni acredita por sí mismo la 3FN del sistema completo.
 
 La cantidad y el factor se almacenan con campos decimales que PostgreSQL traduce a `NUMERIC(24,6)` y `NUMERIC(24,12)`, respectivamente. La validación previa evita que la escala de PostgreSQL redondee silenciosamente entradas del ORM. Ver resultados y límites en [RESULTADOS_T9.md](RESULTADOS_T9.md) y [RESULTADOS_T10.md](RESULTADOS_T10.md).
+
+
+## Actualización de T11 — mantenimiento y baja lógica
+
+T11 reutiliza las mismas entidades, sin migraciones ni cambios a la estructura de I1. `RawMaterial.is_active` y `CommercialPresentation.is_active` controlan las bajas lógicas; las claves foráneas y las presentaciones se conservan. Se mantiene la unicidad `(organization_id, code)` de materia prima y `(raw_material_id, code)` de presentación. La unidad base se fija al crear la materia y no puede modificarse por la pantalla de edición. La cantidad de presentación se valida como Decimal finito, positivo y exactamente representable con seis decimales antes de escribir; las magnitudes de la unidad comercial y base deben coincidir. La matriz de roles y los límites de validación están detallados en [MATRIZ_ROLES.md](MATRIZ_ROLES.md) y [RESULTADOS_T11.md](RESULTADOS_T11.md).
+
+El detalle de inactivos queda consultable dentro de la organización para preservar el historial. El listado de trabajo solo muestra materias activas y presentaciones activas. Este comportamiento no modela todavía movimientos, recetas ni la dependencia futura de las referencias históricas, que se deberán diseñar antes de esos incrementos.

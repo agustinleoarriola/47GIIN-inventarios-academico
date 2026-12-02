@@ -4,6 +4,8 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 
 **Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; las dos historias fueron aceptadas y cerradas el 01/12/2026.
 
+**Actualización de I2 (02/12/2026):** T11 implementa CRUD acotado de materias primas y presentaciones. Validación local en PostgreSQL 16.2: 39/39 pruebas (incluidas las 29 de I1), `check` limpio y sin migraciones pendientes. Revisión y aceptación pendientes; consulta [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). La validación de este cambio en PostgreSQL 17.12 mediante GitHub Actions también finalizó correctamente (run 46900160289).
+
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
 - [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
@@ -18,6 +20,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Resultados y estado de T8 — PB-007](docs/RESULTADOS_T8.md)
 - [Resultados y estado de T9 — PB-022](docs/RESULTADOS_T9.md)
 - [Resultados y estado de T10 — PB-024](docs/RESULTADOS_T10.md)
+- [Resultados y estado de T11 — PB-022](docs/RESULTADOS_T11.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
 - [Arquitectura inicial (T3)](docs/ARQUITECTURA_I1.md)
@@ -57,4 +60,4 @@ python manage.py check
 python manage.py runserver
 ~~~
 
-La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Después ejecuta `python manage.py seed_i1_catalog` para cargar de forma idempotente dos materias primas ficticias y sus presentaciones; no sobrescribe valores divergentes. Login: `/accounts/login/`; pantalla protegida: `/acceso/prueba/`; catálogo de solo lectura: `/catalogo/` (Responsable de barra y Administración); cierre de sesión mediante POST desde la pantalla protegida. El CRUD integral sigue pendiente. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md), [RESULTADOS_T6.md](docs/RESULTADOS_T6.md), [RESULTADOS_T9.md](docs/RESULTADOS_T9.md) y [RESULTADOS_T10.md](docs/RESULTADOS_T10.md) para los resultados y límites de cada verificación.
+La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Después ejecuta `python manage.py seed_i1_catalog` para cargar de forma idempotente dos materias primas ficticias y sus presentaciones; no sobrescribe valores divergentes. Login: `/accounts/login/`; pantalla protegida: `/acceso/prueba/`; catálogo: `/catalogo/` (Responsable de barra y Administración pueden consultar; solo Responsable puede modificar las materias y presentaciones activas); cierre de sesión mediante POST desde la pantalla protegida. El alcance integral de PB-022 sigue pendiente. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md), [RESULTADOS_T6.md](docs/RESULTADOS_T6.md), [RESULTADOS_T9.md](docs/RESULTADOS_T9.md), [RESULTADOS_T10.md](docs/RESULTADOS_T10.md) y [RESULTADOS_T11.md](docs/RESULTADOS_T11.md) para los resultados y límites de cada verificación.

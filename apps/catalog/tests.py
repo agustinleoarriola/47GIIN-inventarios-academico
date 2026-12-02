@@ -133,3 +133,276 @@ class CatalogTests(TestCase):
                     material=material, code=f"bad-{str(quantity).replace('.', '-')}",
                     name="Cantidad inválida", package_quantity=quantity, package_unit=self.liter,
                 )
+
+    def test_responsable_can_create_list_and_read_material(self):
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:material_create"),
+            {"code": "sirope-demo", "name": "Sirope ficticio", "base_unit": "ml"},
+        )
+        material = RawMaterial.objects.get(code="sirope-demo")
+        self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
+        self.assertEqual(material.organization, self.organization)
+        self.assertContains(self.client.get(reverse("catalog:material_list")), "Sirope ficticio")
+        self.assertContains(self.client.get(reverse("catalog:material_detail", args=[material.pk])), "Unidad base")
+
+    def test_material_code_is_unique_per_organization(self):
+        RawMaterial.objects.create(
+            organization=self.organization, code="duplicado", name="Primera ficticia", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:material_create"),
+            {"code": "duplicado", "name": "Segunda ficticia", "base_unit": "ml"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(RawMaterial.objects.filter(organization=self.organization, code="duplicado").count(), 1)
+
+    def test_responsable_can_edit_material_but_base_unit_is_immutable(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="editar-demo", name="Nombre original", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:material_update", args=[material.pk]),
+            {"code": "editar-demo", "name": "Nombre actualizado", "base_unit": "g"},
+        )
+        self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
+        material.refresh_from_db()
+        self.assertEqual(material.name, "Nombre actualizado")
+        self.assertEqual(material.base_unit, self.ml)
+
+    def test_responsable_can_manage_presentations_with_exact_decimal_and_soft_delete(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="presentable", name="Materia ficticia", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_create", args=[material.pk]),
+            {"code": "botella-700", "name": "Botella 700 ml", "package_quantity": "0.700000", "package_unit": "L"},
+        )
+        presentation = CommercialPresentation.objects.get(material=material, code="botella-700")
+        self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
+        self.assertEqual(presentation.package_quantity, Decimal("0.700000"))
+        response = self.client.post(
+            reverse("catalog:presentation_update", args=[material.pk, presentation.pk]),
+            {"code": "botella-700", "name": "Botella actualizada", "package_quantity": "0.7", "package_unit": "L"},
+        )
+        self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
+        presentation.refresh_from_db()
+        self.assertEqual(presentation.package_quantity, Decimal("0.7"))
+        self.assertContains(self.client.get(reverse("catalog:material_detail", args=[material.pk])), "700,000000 ml")
+        response = self.client.post(
+            reverse("catalog:presentation_deactivate", args=[material.pk, presentation.pk])
+        )
+        self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
+        presentation.refresh_from_db()
+        self.assertFalse(presentation.is_active)
+        self.assertTrue(CommercialPresentation.objects.filter(pk=presentation.pk).exists())
+
+    def test_presentation_form_rejects_nonpositive_incompatible_and_excess_scale(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="validacion-demo", name="Materia de validación", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        url = reverse("catalog:presentation_create", args=[material.pk])
+        for quantity in ("0", "-0.1", "0.7000009"):
+            with self.subTest(quantity=quantity):
+                response = self.client.post(
+                    url,
+                    {"code": "presentacion-invalida", "name": "Inválida", "package_quantity": quantity, "package_unit": "L"},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+        response = self.client.post(
+            url,
+            {"code": "masa-incompatible", "name": "Unidad incompatible", "package_quantity": "1", "package_unit": "g"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+
+    def test_duplicate_presentation_code_rejected(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="codigo-demo", name="Materia código", base_unit=self.ml
+        )
+        CommercialPresentation.objects.create(
+            material=material, code="duplicada", name="Primera", package_quantity=Decimal("1"), package_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_create", args=[material.pk]),
+            {"code": "duplicada", "name": "Segunda", "package_quantity": "2", "package_unit": "ml"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(CommercialPresentation.objects.filter(material=material, code="duplicada").count(), 1)
+
+    def test_material_soft_delete_preserves_presentation_and_hides_material_from_list(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="baja-demo", name="Materia con historial", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=material, code="envase-demo", name="Envase histórico", package_quantity=Decimal("1"), package_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(reverse("catalog:material_deactivate", args=[material.pk]))
+        self.assertRedirects(response, reverse("catalog:material_list"))
+        material.refresh_from_db()
+        self.assertFalse(material.is_active)
+        self.assertTrue(CommercialPresentation.objects.filter(pk=presentation.pk).exists())
+        self.assertNotContains(self.client.get(reverse("catalog:material_list")), "Materia con historial")
+        self.assertContains(self.client.get(reverse("catalog:material_detail", args=[material.pk])), "Inactiva")
+
+    def test_administration_remains_read_only_and_bartender_cannot_mutate(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="solo-lectura", name="Materia existente", base_unit=self.ml
+        )
+        create_url = reverse("catalog:material_create")
+        detail_url = reverse("catalog:material_detail", args=[material.pk])
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(detail_url).status_code, 200)
+        self.assertEqual(self.client.get(create_url).status_code, 403)
+        self.assertEqual(self.client.post(reverse("catalog:material_deactivate", args=[material.pk])).status_code, 403)
+        self.client.force_login(self.bartender)
+        self.assertEqual(self.client.get(detail_url).status_code, 403)
+        self.assertEqual(self.client.post(create_url, {"code": "no", "name": "No", "base_unit": "ml"}).status_code, 403)
+        self.assertFalse(RawMaterial.objects.filter(code="no").exists())
+
+    def test_cross_organization_material_and_presentation_ids_are_not_accessible(self):
+        other = Organization.objects.create(code="otra-organizacion", display_name="Otra organización ficticia")
+        foreign = RawMaterial.objects.create(
+            organization=other, code="foreign", name="Materia de otra organización", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=foreign, code="foreign-pres", name="Presentación ajena", package_quantity=Decimal("1"), package_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        self.assertEqual(self.client.get(reverse("catalog:material_detail", args=[foreign.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("catalog:material_update", args=[foreign.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("catalog:material_deactivate", args=[foreign.pk])).status_code, 404)
+        self.assertEqual(
+            self.client.post(reverse("catalog:presentation_deactivate", args=[foreign.pk, presentation.pk])).status_code,
+            404,
+        )
+        foreign.refresh_from_db()
+        presentation.refresh_from_db()
+        self.assertTrue(foreign.is_active)
+        self.assertTrue(presentation.is_active)
+
+    def test_anonymous_cannot_open_material_mutation_form(self):
+        response = self.client.get(reverse("catalog:material_create"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+    def test_noncanonical_unit_cannot_be_a_material_base(self):
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:material_create"),
+            {"code": "unidad-no-canonica", "name": "Unidad no canónica", "base_unit": "L"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(RawMaterial.objects.filter(code="unidad-no-canonica").exists())
+        self.assertContains(response, "unidad canónica")
+        with self.assertRaises(ValidationError) as error:
+            RawMaterial.objects.create(
+                organization=self.organization,
+                code="modelo-no-canonico",
+                name="Validación de modelo",
+                base_unit=self.liter,
+            )
+        self.assertIn("base_unit", error.exception.message_dict)
+        self.assertFalse(RawMaterial.objects.filter(code="modelo-no-canonico").exists())
+
+    def test_unrepresentable_conversion_rejected_on_presentation_create(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="limite-alta", name="Materia límite alta", base_unit=self.ml
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_create", args=[material.pk]),
+            {
+                "code": "envase-excesivo",
+                "name": "Cantidad ficticia fuera de rango",
+                "package_quantity": "999999999999999999",
+                "package_unit": "L",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+        self.assertContains(response, "no puede representarse exactamente")
+        with self.assertRaises(ValidationError) as error:
+            CommercialPresentation.objects.create(
+                material=material,
+                code="modelo-excesivo",
+                name="Validación de conversión en modelo",
+                package_quantity=Decimal("999999999999999999"),
+                package_unit=self.liter,
+            )
+        self.assertIn("package_quantity", error.exception.message_dict)
+        self.assertFalse(CommercialPresentation.objects.filter(material=material).exists())
+
+    def test_unrepresentable_conversion_rejected_on_presentation_edit_without_breaking_reads(self):
+        material = RawMaterial.objects.create(
+            organization=self.organization, code="limite-edicion", name="Materia límite edición", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=material,
+            code="envase-valido",
+            name="Presentación válida",
+            package_quantity=Decimal("0.7"),
+            package_unit=self.liter,
+        )
+        self.client.force_login(self.responsable)
+        response = self.client.post(
+            reverse("catalog:presentation_update", args=[material.pk, presentation.pk]),
+            {
+                "code": "envase-valido",
+                "name": "Intento no representable",
+                "package_quantity": "999999999999999999",
+                "package_unit": "L",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "no puede representarse exactamente")
+        presentation.refresh_from_db()
+        self.assertEqual(presentation.name, "Presentación válida")
+        self.assertEqual(presentation.package_quantity, Decimal("0.7"))
+        self.assertEqual(presentation.package_unit, self.liter)
+        self.assertEqual(self.client.get(reverse("catalog:material_detail", args=[material.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("catalog:material_list")).status_code, 200)
+
+    def test_reads_remain_200_for_legacy_nonrepresentable_catalog_rows(self):
+        tiny = RawMaterial.objects.create(
+            organization=self.organization, code="legado-unidad", name="Unidad base histórica", base_unit=self.ml
+        )
+        CommercialPresentation.objects.create(
+            material=tiny,
+            code="micro-ml",
+            name="Presentación microscópica",
+            package_quantity=Decimal("0.000001"),
+            package_unit=self.ml,
+        )
+        # Simulate a row persisted by the pre-fix version, bypassing model.save().
+        RawMaterial.objects.filter(pk=tiny.pk).update(base_unit=self.liter)
+
+        large = RawMaterial.objects.create(
+            organization=self.organization, code="legado-rango", name="Cantidad histórica", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=large,
+            code="large-liter",
+            name="Presentación de rango normal inicialmente",
+            package_quantity=Decimal("0.7"),
+            package_unit=self.liter,
+        )
+        CommercialPresentation.objects.filter(pk=presentation.pk).update(
+            package_quantity=Decimal("999999999999999999")
+        )
+
+        self.client.force_login(self.responsable)
+        list_response = self.client.get(reverse("catalog:material_list"))
+        self.assertEqual(list_response.status_code, 200)
+        self.assertContains(list_response, "Equivalencia no disponible")
+        for material in (tiny, large):
+            detail_response = self.client.get(reverse("catalog:material_detail", args=[material.pk]))
+            self.assertEqual(detail_response.status_code, 200)
+            self.assertContains(detail_response, "Equivalencia no disponible")

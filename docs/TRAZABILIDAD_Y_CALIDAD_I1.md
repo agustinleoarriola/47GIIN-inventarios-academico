@@ -62,3 +62,24 @@ Las revisiones documentales de #1, #2, #3, #4 y #8 se completaron dentro del alc
 ## Aceptación y cierre de I1 — 01/12/2026
 
 Tras revisar los diez criterios de las dos historias y la [validación funcional final](VALIDACION_FUNCIONAL_FINAL_I1_2026-12-01.md), se confirmó la aceptación del incremento y se actualizaron las dos tarjetas a Done. La vista Sprint 1 se recargó y verificó: 2 historias y 10 tareas técnicas en Done, 28/28 criterios de tarea y 10/10 criterios de historia verificados, 29/29 pruebas superadas y 30 h de estimación original. La ejecución CI en PostgreSQL 17.12 complementa la comprobación funcional en PostgreSQL 16.2. No se dispone de capturas visuales de la aplicación; no se atribuye aprobación docente ni validación operativa por Paradiso Valencia. Se conserva la desviación de seis días naturales respecto del fin previsto (25/11), sin modificar Product Backlog, estimaciones ni I2.
+
+
+## T11 — PB-022 / HU-I2-01 — 02/12/2026
+
+`apps.catalog` amplía el catálogo de lectura con mantenimiento acotado de materias primas y presentaciones. Responsable de barra puede crear, editar y dar de baja lógicamente; Administración conserva solo lectura y Bartender permanece denegado. La pertenencia de objetos se resuelve en servidor por membresía/organización activa. Los formularios validan unicidad, compatibilidad dimensional y Decimal con escala representable; la unidad base no cambia en edición. Las bajas conservan filas y presentaciones relacionadas.
+
+En PostgreSQL 16.2 local, la suite completa tuvo 39/39 pruebas superadas (29 de regresión I1 y 10 nuevas de catálogo T11); se aplicaron 22 migraciones, `check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios. Detalle y límites: [RESULTADOS_T11.md](RESULTADOS_T11.md). GitHub Actions verificó este cambio en PostgreSQL 17.12 mediante Docker Compose, con 39/39 pruebas superadas (run 46900160289); no se atribuye aceptación al tutor ni al estudiante. Issue #12 permanece abierta.
+
+
+## Revisión independiente y correcciones adicionales de T11 — 02/12/2026
+
+El tutor principal comunicó una verificación independiente del commit `69ba2d7` sobre una base PostgreSQL 16.2 nueva: 39/39 pruebas superadas, sin incidencias de Django y sin migraciones pendientes. En esa revisión reprodujo dos defectos posteriores a los casos probados: se podía escoger L como unidad base aunque `is_base=False`, y una presentación de `999999999999999999` L superaba el rango de la equivalencia a ml y causaba HTTP 500 en detalle/listado. La revisión independiente y la ejecución previa no se atribuyen a ChatGPT Work.
+
+Las correcciones de esta sesión están en commits [`34a98d7`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/34a98d714870678d15416f694262bdbc4865c2f8) y [`ae21681`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/ae21681ee7c3d9f6e15bc05d5a6699220d6bea09), ambos `refs #12`. `RawMaterial` rechaza en el modelo unidades no canónicas; el formulario restringe y explica la opción. `CommercialPresentation` reutiliza `convert_quantity` durante `clean()` para validar la equivalencia antes de guardar; errores de precisión/rango son errores de validación. Altas y ediciones inválidas no persisten. Catálogo y detalle muestran un aviso y HTTP 200 para filas antiguas no convertibles, sin modificar esos registros.
+
+En PostgreSQL 16.2 local, 43/43 pruebas superadas: 29 regresiones I1 y 14 casos de catálogo T11; `migrate` aplicó 22 migraciones, `check` sin incidencias y `makemigrations --check --dry-run` sin cambios. GitHub Actions [run 46903506528](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46903506528) sobre `ae21681` finalizó correctamente en PostgreSQL 17.12 con 43/43 pruebas. Issue #12 sigue abierta y las correcciones requieren una nueva revisión independiente y aceptación personal.
+
+
+## Confirmación técnica independiente de T11 — commit 028aefa
+
+El revisor comunicó que validó independientemente el commit `028aefa` en PostgreSQL 16.2 sobre una base nueva: 43/43 pruebas, 22 migraciones aplicadas, Django `check` sin incidencias y ninguna migración pendiente. Confirmó el rechazo de las conversiones no representables durante alta y edición, que las ediciones inválidas conservan los valores originales y que catálogo/detalle responden HTTP 200 con registros heredados problemáticos. Los resultados son atribuidos al revisor y no a ChatGPT Work. La issue #12 permanece abierta y HU-I2-01 sigue In Progress hasta la aceptación funcional expresa del estudiante.
