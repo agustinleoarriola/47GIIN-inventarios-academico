@@ -163,6 +163,10 @@ class InventoryMovementTests(TestCase):
             with transaction.atomic():
                 with self.connections_cursor() as cursor:
                     cursor.execute("DELETE FROM inventory_inventorymovement WHERE id = %s", [movement.pk])
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            with transaction.atomic():
+                with self.connections_cursor() as cursor:
+                    cursor.execute("TRUNCATE TABLE inventory_inventorymovement")
         movement.refresh_from_db()
         self.assertEqual(movement.quantity, Decimal("250.125000"))
         self.assertEqual(InventoryMovement.objects.count(), 1)
