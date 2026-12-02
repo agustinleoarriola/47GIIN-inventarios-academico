@@ -19,16 +19,30 @@ Se incorporó `apps.recipes` con los modelos `Recipe` y `RecipeIngredient`, su m
 
 Las reglas de dimensión, organización y estado activo consultan otras filas y se validan en el modelo/ORM. No son restricciones relacionales que protejan escrituras SQL directas; `bulk_create` también omite la validación de modelo. Las restricciones de unicidad y cantidad positiva sí quedan en PostgreSQL. Este límite se documenta para que T13 use los servicios/validación del modelo y pruebe sus rutas de escritura.
 
+## Correcciones tras la revisión independiente de `6ef90e6`
+
+La revisión del tutor sobre una base nueva PostgreSQL 16.2 confirmó 52/52 pruebas, 23 migraciones, `check` limpio y sin cambios de migración. También reportó tres defectos reproducibles: reasignación de ingredientes a materiales inactivos, cambio de organización en recetas y validación dependiente de instancias relacionadas almacenadas en caché.
+
+Se corrigen en esta rama, sin integrar en `main`:
+
+- `RecipeIngredient.clean()` vuelve a consultar Recipe, RawMaterial y Unit en la base de datos. Para material inactivo solo permite guardar si esa misma relación ya existía; una alta o reasignación se rechaza. Esto preserva referencias históricas tras la baja lógica.
+- `Recipe.save()` rechaza cambiar `organization_id` tras la creación.
+- `RawMaterial.save()` también impide mover una materia prima existente a otra organización, evitando romper referencias y límites de tenant desde las rutas ORM ordinarias.
+- Se incorporan regresiones para reasignación inactiva, conservación de relación histórica, cambios de organización y objetos RawMaterial obsoletos. La prueba de organización obsoleta modifica deliberadamente la fila por `QuerySet.update()` para acreditar que RecipeIngredient consulta PostgreSQL y detecta el estado persistido.
+
+Los métodos `QuerySet.update()`, `bulk_create()` y SQL directo pueden omitir `save()`/`clean()` y, por ello, evadir la inmutabilidad organizativa. Las aplicaciones futuras deben escribir mediante los modelos/servicios validados; T12 no añade triggers SQL.
+
 ## Criterios de aceptación de T12
 
 | Criterio | Resultado | Evidencia |
 |---|---|---|
 | Modelo de receta e ingrediente con claves/relaciones | Implementado | `apps/recipes/models.py`, migración `0001_initial` |
 | Código de receta único dentro de organización | Validado en modelo y base de datos | `uniq_recipe_code_org`; pruebas de unicidad ORM y DB |
-| Materia prima de la misma organización | Validación de modelo antes de guardar | prueba `test_ingredient_must_match_recipe_organization` |
+| Materia prima de la misma organización, usando valores persistidos | Validación de modelo antes de guardar; lectura fresca de relaciones | `test_ingredient_must_match_recipe_organization`, `test_stale_cached_organization_cannot_bypass_tenant_validation` |
 | Cantidad positiva, Decimal/NUMERIC y unidad compatible | Validado con `ExactDecimalField` y `convert_quantity` | Check SQL, prueba de precisión/positividad/unidad, inspección `information_schema` |
 | Sin ingrediente duplicado por receta | Validación de modelo y restricción SQL | `uniq_material_recipe`; prueba ORM y `bulk_create` |
-| Integridad ante baja lógica de materia prima | Referencias existentes se conservan; material inactivo no se añade a una nueva relación | FK `PROTECT`, prueba de preservación |
+| Integridad ante baja lógica de materia prima | Referencias existentes se conservan; material inactivo no se añade ni reasigna a una relación | FK `PROTECT`, `test_inactive_material_cannot_be_added_but_existing_reference_is_preserved`, `test_inactive_material_cannot_be_assigned_to_existing_ingredient` |
+| Organización estable en Recipe y RawMaterial | Cambio rechazado en `save()` una vez persistido | `test_recipe_organization_is_immutable_after_creation`, `test_raw_material_organization_is_immutable_after_creation` |
 | Migración y esquema verificables | Migración aplicada y comprobación de migraciones limpia | ejecución local descrita abajo |
 
 La pertenencia organizativa y la dimensión son controles de la capa de aplicación, no controles completos ante SQL arbitrario. El CRUD, la autorización de las operaciones futuras y el catálogo de recetas siguen pendientes en T13.
@@ -43,10 +57,22 @@ Entorno local temporal: Python 3.12.14, Django 5.2.19, Psycopg 3.3.9 y PostgreSQ
 | `python manage.py migrate --noinput` en base nueva | Aplicó las migraciones de Django y la nueva `recipes.0001_initial` correctamente. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| `python manage.py test --verbosity 1` | 52/52 pruebas superadas: 8 de acceso, 24 de catálogo/T11, 11 de unidades y precisión, y 9 de recetas T12. |
+| `python manage.py test --verbosity 1` | Ejecución original: 52/52. Tras las correcciones: **57/57 pruebas superadas** en PostgreSQL 16.2, incluyendo las cinco nuevas pruebas de regresión. |
 | GitHub Actions con Docker Compose/PostgreSQL 17.12 | [Run 46908929173](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46908929173), commit `a92b765`: 52/52 pruebas; migración, `check`, `makemigrations --check` y respuesta HTTP 200 del login satisfactorios. |
 
 La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un error en la prueba de código duplicado: PostgreSQL rechazaba el duplicado, pero el modelo no lo traducía antes a `ValidationError`. Se corrigió el guardado y se añadió una prueba separada de la restricción SQL. En la repetición local final y en GitHub Actions, las 52 pruebas pasaron.
+
+## Verificación posterior a los defectos
+
+| Comprobación | Resultado |
+|---|---|
+| Suite completa en PostgreSQL 16.2 | **57/57 superadas**; 8 acceso, 24 catálogo/T11, 11 unidades/precisión y 14 recetas/T12. |
+| Migraciones en base nueva PostgreSQL 16.2 | **23 migraciones aplicadas**, incluida `recipes.0001_initial`. |
+| `python manage.py check` | Sin incidencias. |
+| `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
+| GitHub Actions en PostgreSQL 17.12 | Pendiente; requiere publicar el commit de corrección en la rama remota. |
+
+La instancia PostgreSQL 16.2 se ejecutó localmente mediante pgserver 0.1.4 con conexión TCP local. La suite y las comprobaciones anteriores se ejecutaron en esta sesión; estos resultados no son la revisión independiente del tutor.
 
 ## Esquema y diseño
 

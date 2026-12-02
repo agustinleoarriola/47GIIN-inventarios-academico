@@ -130,6 +130,11 @@ class RecipeModelTests(TestCase):
         self.material.is_active = False
         self.material.save(update_fields=["is_active"])
         self.assertTrue(RecipeIngredient.objects.filter(pk=ingredient.pk).exists())
+        ingredient.quantity = Decimal("6")
+        ingredient.save()
+        ingredient.refresh_from_db()
+        self.assertEqual(ingredient.raw_material_id, self.material.pk)
+        self.assertEqual(ingredient.quantity, Decimal("6.000000"))
         with self.assertRaises(ValidationError):
             RecipeIngredient.objects.create(
                 recipe=self.recipe,
@@ -137,6 +142,63 @@ class RecipeModelTests(TestCase):
                 quantity=Decimal("1"),
                 unit=self.ml,
             )
+
+    def test_inactive_material_cannot_be_assigned_to_existing_ingredient(self):
+        original = RecipeIngredient.objects.create(
+            recipe=self.recipe, raw_material=self.material,
+            quantity=Decimal("5"), unit=self.ml,
+        )
+        inactive = RawMaterial.objects.create(
+            organization=self.org, code="inactiva", name="Materia inactiva",
+            base_unit=self.ml,
+        )
+        inactive.is_active = False
+        inactive.save(update_fields=["is_active"])
+        original.raw_material = inactive
+        with self.assertRaises(ValidationError):
+            original.save()
+        original.refresh_from_db()
+        self.assertEqual(original.raw_material_id, self.material.pk)
+        self.assertEqual(RecipeIngredient.objects.count(), 1)
+
+    def test_recipe_organization_is_immutable_after_creation(self):
+        self.recipe.organization = self.other_org
+        with self.assertRaises(ValidationError):
+            self.recipe.save()
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.organization_id, self.org.pk)
+
+    def test_raw_material_organization_is_immutable_after_creation(self):
+        self.material.organization = self.other_org
+        with self.assertRaises(ValidationError):
+            self.material.save()
+        self.material.refresh_from_db()
+        self.assertEqual(self.material.organization_id, self.org.pk)
+
+    def test_stale_material_instance_cannot_create_ingredient_after_deactivation(self):
+        stale_active_instance = RawMaterial.objects.get(pk=self.material.pk)
+        RawMaterial.objects.filter(pk=self.material.pk).update(is_active=False)
+        self.assertTrue(stale_active_instance.is_active)
+        with self.assertRaises(ValidationError):
+            RecipeIngredient.objects.create(
+                recipe=self.recipe,
+                raw_material=stale_active_instance,
+                quantity=Decimal("5"),
+                unit=self.ml,
+            )
+        self.assertEqual(RecipeIngredient.objects.count(), 0)
+
+    def test_stale_cached_organization_cannot_bypass_tenant_validation(self):
+        stale_material = RawMaterial.objects.get(pk=self.material.pk)
+        RawMaterial.objects.filter(pk=self.material.pk).update(organization=self.other_org)
+        with self.assertRaises(ValidationError):
+            RecipeIngredient.objects.create(
+                recipe=self.recipe,
+                raw_material=stale_material,
+                quantity=Decimal("5"),
+                unit=self.ml,
+            )
+        self.assertEqual(RecipeIngredient.objects.count(), 0)
 
     def test_database_constraints_reject_nonpositive_amount_and_duplicate(self):
         ingredient = RecipeIngredient.objects.create(

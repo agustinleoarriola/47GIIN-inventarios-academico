@@ -5,7 +5,7 @@
 | Tarea / HU | PB | Issue | Código o artefacto | Verificación registrada | Estado |
 |---|---|---|---|---|---|
 | T11 / HU-I2-01 — mantenimiento de materias primas | PB-022 | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | `apps/catalog` | Tutor: 43/43 en PostgreSQL 16.2 sobre `028aefa`; post-merge: 43/43 en PostgreSQL 16.2, 22 migraciones, `check` sin incidencias y sin cambios de migración. | Done; PR #18 integrada en `main`. |
-| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | PostgreSQL 16.2 local y PostgreSQL 17.12 en [Actions run 46908929173](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46908929173): migración aplicada; 52/52; `check` limpio y sin cambios de migración. La matriz de T12 está en [RESULTADOS_T12.md](RESULTADOS_T12.md). | Implementación propuesta; revisión técnica pendiente; issue abierta. |
+| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor revisó `6ef90e6` en PostgreSQL 16.2: 52/52, 23 migraciones, `check` limpio y sin cambios pendientes. Reportó tres defectos; regresiones y correcciones añadidas en esta rama. Revalidación de correcciones local y Actions pendiente de ejecución/publicación. | Implementación propuesta; segunda revisión pendiente; issue abierta. |
 
 ## Cobertura técnica de T12
 
@@ -18,6 +18,9 @@
 | T12-05 | Materia prima de la misma organización que la receta. | `test_ingredient_must_match_recipe_organization` |
 | T12-06 | Una sola relación por materia prima y receta. | `test_duplicate_material_within_recipe_is_rejected`; `test_database_constraints_reject_nonpositive_amount_and_duplicate` |
 | T12-07 | Baja lógica conserva ingrediente existente y bloquea una asociación nueva con material inactivo. | `test_inactive_material_cannot_be_added_but_existing_reference_is_preserved` |
+| T12-08 | Impide reasignar un ingrediente existente a una materia prima inactiva y conserva el vínculo anterior. | `test_inactive_material_cannot_be_assigned_to_existing_ingredient` |
+| T12-09 | Receta y materia prima no cambian de organización tras crearse. | `test_recipe_organization_is_immutable_after_creation`; `test_raw_material_organization_is_immutable_after_creation` |
+| T12-10 | La validación no confía en instancias relacionadas obsoletas; usa organización y estado persistidos. | `test_stale_material_instance_cannot_create_ingredient_after_deactivation`; `test_stale_cached_organization_cannot_bypass_tenant_validation` |
 
 Estas pruebas verifican el submodelo y no satisfacen por sí solas PT-I2-03, que incluye el CRUD completo de recetas e ingredientes planificado para T13. La autorización y el aislamiento de solicitudes del CRUD también esperan T13; en T12 se prueba la regla de pertenencia al impedir el vínculo entre organizaciones.
 
@@ -27,4 +30,5 @@ Estas pruebas verifican el submodelo y no satisfacen por sí solas PT-I2-03, que
 - HU-I2-02 y T12 están en In Progress; issue #15 permanece abierta.
 - Rama T12: `feat/t12-recipe-model`, basada en el merge commit de T11; no integrada en `main`.
 - PostgreSQL 16.2 fue probado localmente y GitHub Actions/PostgreSQL 17.12 pasó sobre el commit publicado `a92b765`.
+- Las pruebas y cambios posteriores a los defectos informados por el tutor aún requieren ejecución completa en PostgreSQL y un nuevo resultado de Actions/PostgreSQL 17.12.
 - No se anotan horas efectivas. T12 conserva la estimación académica de 2 h.

@@ -37,6 +37,16 @@ class Recipe(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
+        if self.pk:
+            persisted_org_id = (
+                type(self).objects.filter(pk=self.pk)
+                .values_list("organization_id", flat=True)
+                .first()
+            )
+            if persisted_org_id is not None and persisted_org_id != self.organization_id:
+                raise ValidationError({
+                    "organization": "No se puede cambiar la organización de una receta existente."
+                })
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -78,16 +88,13 @@ class RecipeIngredient(models.Model):
         if not (self.recipe_id and self.raw_material_id and self.unit_id):
             return
 
-        recipe = self.recipe if "recipe" in self._state.fields_cache else (
-            Recipe.objects.select_related("organization").filter(pk=self.recipe_id).first()
-        )
-        material = self.raw_material if "raw_material" in self._state.fields_cache else (
-            RawMaterial.objects.select_related("organization", "base_unit")
-            .filter(pk=self.raw_material_id).first()
-        )
-        unit = self.unit if "unit" in self._state.fields_cache else (
-            Unit.objects.filter(pk=self.unit_id).first()
-        )
+        # Re-read all related rows: a caller may hold cached ORM instances whose
+        # organization, active flag, or dimension has changed since they loaded.
+        recipe = Recipe.objects.filter(pk=self.recipe_id).first()
+        material = RawMaterial.objects.select_related("organization", "base_unit").filter(
+            pk=self.raw_material_id
+        ).first()
+        unit = Unit.objects.filter(pk=self.unit_id).first()
         # Django's FK validation reports missing references; there is no
         # cross-table validation to perform when a reference no longer exists.
         if recipe is None or material is None or unit is None:
@@ -98,11 +105,18 @@ class RecipeIngredient(models.Model):
                 "raw_material": "La materia prima debe pertenecer a la organización de la receta."
             })
 
-        # A soft-deleted material cannot be added to a new recipe component.
-        # Existing ingredient rows remain valid and are protected from hard deletion.
-        if not material.is_active and self._state.adding:
+        # Keep a historical association when its material is later soft-deleted,
+        # but do not create or reassign a component to an inactive material.
+        previous_material_id = (
+            type(self).objects.filter(pk=self.pk)
+            .values_list("raw_material_id", flat=True)
+            .first()
+            if self.pk
+            else None
+        )
+        if not material.is_active and previous_material_id != self.raw_material_id:
             raise ValidationError({
-                "raw_material": "Solo se pueden asociar materias primas activas a nuevos ingredientes."
+                "raw_material": "No se puede asociar un ingrediente nuevo a una materia prima inactiva."
             })
 
         if unit.dimension != material.base_unit.dimension:
