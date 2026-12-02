@@ -70,9 +70,9 @@ La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un 
 | Migraciones en base nueva PostgreSQL 16.2 | **23 migraciones aplicadas**, incluida `recipes.0001_initial`. |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
-| GitHub Actions en PostgreSQL 17.12 | Pendiente; requiere publicar el commit de corrección en la rama remota. |
+| GitHub Actions en PostgreSQL 17.12 | [Run 46921721402](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46921721402), commit `5f030b9`: **57/57 pruebas superadas**, migración, `check`, `makemigrations --check` y HTTP 200 satisfactorios. |
 
-La instancia PostgreSQL 16.2 se ejecutó localmente mediante pgserver 0.1.4 con conexión TCP local. La suite y las comprobaciones anteriores se ejecutaron en esta sesión; estos resultados no son la revisión independiente del tutor.
+La instancia PostgreSQL 16.2 se ejecutó localmente mediante pgserver 0.1.4 con conexión TCP local. La suite y las comprobaciones anteriores se ejecutaron en esta sesión; estos resultados no son la revisión independiente del tutor. GitHub Actions validó el mismo código en PostgreSQL 17.12; el commit posterior `88105a2` solo actualiza documentación.
 
 ## Esquema y diseño
 
@@ -81,7 +81,7 @@ El diagrama ER actualizado y la justificación de claves, precisión y límites 
 ## Pendiente
 
 - Revisión técnica independiente y aceptación del estudiante.
-- La ejecución CI confirma PostgreSQL 17.12 para el commit `a92b765`; cualquier cambio posterior en la rama requiere volver a validarse.
+- La ejecución CI original confirma PostgreSQL 17.12 para `a92b765`; la validación posterior de las correcciones es el run `46921721402` sobre `5f030b9`.
 - El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
 - PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
 
