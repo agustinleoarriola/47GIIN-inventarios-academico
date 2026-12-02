@@ -1,7 +1,7 @@
 # Resultados de T11 — CRUD de materias primas (PB-022)
 
 **Fecha de esta ejecución:** 02/12/2026.
-**Estado:** implementación y verificaciones locales realizadas; revisión del tutor y aceptación personal pendientes. Issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta. HU-I2-01 se mantiene en In Progress hasta revisión.
+**Estado:** T11 técnicamente validada mediante revisión independiente en el commit `028aefa`; aceptación funcional expresa pendiente. La issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta y HU-I2-01 sigue In Progress hasta esa aceptación.
 **Revisión independiente recibida:** el tutor verificó el commit `69ba2d7` sobre una base nueva PostgreSQL 16.2 (39/39 pruebas, sin incidencias Django ni migraciones pendientes) y reprodujo dos defectos de límites, descritos abajo.
 **Commits correctivos publicados:** [`34a98d7`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/34a98d714870678d15416f694262bdbc4865c2f8) (validación canónica y límites de conversión) y [`ae21681`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/ae21681ee7c3d9f6e15bc05d5a6699220d6bea09) (lecturas seguras de datos históricos no representables), ambos con `refs #12`.
 **Estado de revisión:** la issue #12 permanece abierta; estas correcciones están pendientes de nueva aceptación del tutor y del estudiante.
@@ -83,3 +83,8 @@ Las cuentas de demostración se generan con contraseñas aleatorias que el coman
 - El alcance integral de PB-022 continúa pendiente fuera de este incremento.
 
 No se registran horas reales de trabajo. Las 3 h de la issue son una estimación aprobada, no una medición de esta ejecución.
+
+
+## Revisión técnica independiente de T11 — commit 028aefa
+
+El revisor comunicó una nueva ejecución independiente sobre una base PostgreSQL 16.2 nueva: 43/43 pruebas automatizadas superadas, 22 migraciones aplicadas, `manage.py check` sin incidencias y `makemigrations --check --dry-run` sin cambios. Confirmó las dos correcciones anteriores, el rechazo sin persistencia de altas/ediciones con equivalencias no representables, la conservación de los datos previos ante edición inválida y respuestas HTTP 200 para filas heredadas problemáticas. Esta comprobación fue ejecutada por el revisor, no por ChatGPT Work. T11 queda técnicamente validada; la aceptación funcional expresa sigue pendiente.

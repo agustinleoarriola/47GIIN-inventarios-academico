@@ -22,3 +22,8 @@ La revisión independiente informada por el tutor sobre `69ba2d7` fue 39/39 prue
 El tutor principal comunicó una verificación independiente anterior, realizada sobre el commit `4895477` con PostgreSQL 16.2: 29/29 pruebas, 22 migraciones, `check` correcto y sin migraciones pendientes. Ese resultado no fue ejecutado por ChatGPT Work y precede a los cambios de T11.
 
 La revisión independiente del tutor encontró los dos casos de unidad base no canónica y overflow de conversión. ChatGPT Work implementó las defensas, pruebas y documentación descritas; la aceptación de estas sugerencias está pendiente de revisión humana. Se intentó obtener capturas mediante Chromium; el lanzador disponible falla porque falta `/usr/lib/chromium/chromium`, por lo que no se generaron imágenes ni se declaró prueba manual visual. No se inventan horas efectivas ni resultados. T11 permanece abierta para revisión y aceptación.
+
+
+## Verificación independiente posterior
+
+El revisor informó una nueva verificación del commit `028aefa` en PostgreSQL 16.2: 43/43 pruebas superadas, 22 migraciones aplicadas, `check` sin incidencias, sin cambios de migración, y validación de los dos defectos corregidos y sus casos de persistencia/lectura. Esta ejecución pertenece al revisor y no se atribuye a ChatGPT Work. T11 está técnicamente validada; la aceptación funcional personal continúa pendiente.
