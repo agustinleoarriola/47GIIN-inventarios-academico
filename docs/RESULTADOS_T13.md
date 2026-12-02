@@ -3,7 +3,7 @@
 **Fecha de ejecución:** 02/12/2026.  
 **Issue:** [#13 — Implementar CRUD de recetas y componentes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13).  
 **Historia:** HU-I2-02. **Rama:** `feat/t13-recipe-crud`, creada desde `main` después de integrar T12.  
-**Estado:** corrección de revisión técnica en curso; issue #13 y PR #20 permanecen abiertas.  
+**Estado:** PR #20 integrada en `main`; revisión técnica y aceptación funcional completadas el 02/12/2026; issue #13 cerrada y T13 en Done.  
 **Previsión académica:** 3 h; no es un registro de horas trabajadas.  
 **Datos:** pruebas y ejemplos exclusivamente ficticios.
 
@@ -52,6 +52,14 @@ Los formularios comprueban duplicados antes del guardado y excluyen el ingredien
 ## Corrección tras la revisión independiente
 
 El tutor reprodujo en `4411840` que el índice único `(recipe_id, raw_material_id)` era la única defensa al añadir una materia prima repetida o al reasignar un ingrediente a otra que ya pertenecía a la receta. PostgreSQL rechazaba la escritura y preservaba los datos, pero la excepción no se mostraba en el formulario. La validación explícita de `RecipeIngredientForm` detecta el conflicto y excluye `self.instance.pk` durante una edición. El guardado atómico captura las validaciones del modelo y conflictos de integridad para mostrar el error correspondiente sin dejar cambios parciales.
+
+## Revisión independiente, aceptación e integración (02/12/2026)
+
+El tutor principal revisó independientemente el commit `4005ec7` y confirmó 72/72 pruebas sobre PostgreSQL 16.2, 23 migraciones, `manage.py check` sin incidencias y la corrección de los casos de alta/reasignación duplicada. Verificó que las operaciones inválidas muestran errores y conservan los registros originales, y que la edición de cantidades válidas funciona. Estos resultados corresponden a su ejecución independiente, no a la ejecución local descrita arriba.
+
+El estudiante aceptó funcionalmente T12 y T13 dentro del alcance establecido para I2. La PR [#20](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/20) se integró en `main` con merge commit `34b89a45adafc103567a05ad970ca13c845b9080`. Después del merge se volvió a ejecutar la suite en una base PostgreSQL 16.2 nueva: 72/72 pruebas, 23 migraciones, `check` y `makemigrations --check --dry-run` satisfactorios. GitHub Actions [run 46974386917](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46974386917) confirmó 72/72 en PostgreSQL 17.12 y las comprobaciones de migración/configuración.
+
+La issue [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13) se cerró como completada y T13 se actualizó a Done. HU-I2-02 se actualizó a Done, ya que el estudiante aceptó ambas tareas y la historia seleccionada para I2 queda cubierta por T12 y T13 dentro del alcance acordado. La aceptación no declara terminado el alcance integral de PB-027/PB-028 fuera de los criterios de I2. No se registran horas reales.
 
 ## Comandos reproducibles
 
