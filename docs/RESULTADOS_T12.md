@@ -1,0 +1,61 @@
+# Resultados de T12 — modelo de recetas e ingredientes (PB-008)
+
+**Fecha de ejecución:** 02/12/2026.
+**Issue:** [#15 — T12, modelar recetas e ingredientes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15).
+**Historia:** HU-I2-02. **Rama:** `feat/t12-recipe-model`, creada desde `main` después de integrar T11.
+**Estado:** implementación preparada para revisión técnica; issue #15 abierta, HU-I2-02 y T12 en In Progress.
+**Estimación de planificación:** 2 h; es una previsión aprobada, no un registro de horas reales.
+**Datos:** solo registros ficticios.
+
+## Alcance implementado
+
+Se incorporó `apps.recipes` con los modelos `Recipe` y `RecipeIngredient`, su migración inicial y pruebas. No se implementaron vistas, formularios, administración de recetas ni CRUD de T13. Tampoco se añadieron movimientos, saldos, preparaciones, consumos o transacciones de T14–T16.
+
+- `Recipe` pertenece a una `Organization`; su código es único por organización mediante validación del modelo y `UNIQUE (organization_id, code)` en PostgreSQL.
+- `RecipeIngredient` referencia una receta, una `RawMaterial`, una cantidad `Decimal` y una unidad. La combinación `(recipe, raw_material)` es única.
+- La cantidad usa `ExactDecimalField(24, 6)` y PostgreSQL `NUMERIC(24,6)`. Es positiva, finita y debe poder convertirse exactamente a la unidad base del material mediante `convert_quantity`.
+- El modelo rechaza materiales de otra organización, unidades de magnitud incompatible y nuevas asociaciones a materias primas inactivas.
+- La clave foránea a materia prima es `PROTECT`: la baja lógica conserva las referencias existentes y el borrado físico queda bloqueado mientras haya ingredientes asociados.
+
+Las reglas de dimensión, organización y estado activo consultan otras filas y se validan en el modelo/ORM. No son restricciones relacionales que protejan escrituras SQL directas; `bulk_create` también omite la validación de modelo. Las restricciones de unicidad y cantidad positiva sí quedan en PostgreSQL. Este límite se documenta para que T13 use los servicios/validación del modelo y pruebe sus rutas de escritura.
+
+## Criterios de aceptación de T12
+
+| Criterio | Resultado | Evidencia |
+|---|---|---|
+| Modelo de receta e ingrediente con claves/relaciones | Implementado | `apps/recipes/models.py`, migración `0001_initial` |
+| Código de receta único dentro de organización | Validado en modelo y base de datos | `uniq_recipe_code_org`; pruebas de unicidad ORM y DB |
+| Materia prima de la misma organización | Validación de modelo antes de guardar | prueba `test_ingredient_must_match_recipe_organization` |
+| Cantidad positiva, Decimal/NUMERIC y unidad compatible | Validado con `ExactDecimalField` y `convert_quantity` | Check SQL, prueba de precisión/positividad/unidad, inspección `information_schema` |
+| Sin ingrediente duplicado por receta | Validación de modelo y restricción SQL | `uniq_material_recipe`; prueba ORM y `bulk_create` |
+| Integridad ante baja lógica de materia prima | Referencias existentes se conservan; material inactivo no se añade a una nueva relación | FK `PROTECT`, prueba de preservación |
+| Migración y esquema verificables | Migración aplicada y comprobación de migraciones limpia | ejecución local descrita abajo |
+
+La pertenencia organizativa y la dimensión son controles de la capa de aplicación, no controles completos ante SQL arbitrario. El CRUD, la autorización de las operaciones futuras y el catálogo de recetas siguen pendientes en T13.
+
+## Verificación ejecutada
+
+Entorno local temporal: Python 3.12.14, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 mediante pgserver 0.1.4. No se utilizó SQLite. PostgreSQL escuchó por TCP local; el entorno no permite sockets Unix. La primera ejecución descubrió una carencia en la validación de unicidad del modelo `Recipe`; se añadió `full_clean()` al guardar y una prueba de restricción SQL, y luego se repitió la suite completa.
+
+| Comprobación | Resultado observado |
+|---|---|
+| `python manage.py makemigrations recipes` | Generó `apps/recipes/migrations/0001_initial.py` con Recipe, RecipeIngredient y restricciones de unicidad/positividad. |
+| `python manage.py migrate --noinput` en base nueva | Aplicó las migraciones de Django y la nueva `recipes.0001_initial` correctamente. |
+| `python manage.py check` | Sin incidencias. |
+| `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes. |
+| `python manage.py test --verbosity 1` | 52/52 pruebas superadas: 8 de acceso, 24 de catálogo/T11, 11 de unidades y precisión, y 9 de recetas T12. |
+
+La ejecución inicial de la suite antes del refuerzo de `Recipe.save()` tuvo un error en la prueba de código duplicado: PostgreSQL rechazaba el duplicado, pero el modelo no lo traducía antes a `ValidationError`. Se corrigió el guardado y se añadió una prueba separada de la restricción SQL. En la repetición final, las 52 pruebas pasaron.
+
+## Esquema y diseño
+
+El diagrama ER actualizado y la justificación de claves, precisión y límites están en [MODELO_DATOS_I1.md](MODELO_DATOS_I1.md), sección «Extensión del submodelo — T12». El modelo completo del producto y su verificación formal hasta 3FN siguen pendientes; T12 solo amplía el submodelo inicial.
+
+## Pendiente
+
+- Revisión técnica independiente y aceptación del estudiante.
+- Ejecución GitHub Actions con Docker Compose/PostgreSQL 17.12 sobre el commit de esta rama; los resultados locales corresponden a PostgreSQL 16.2.
+- El uso futuro por vistas/servicios de T13 debe conservar la validación de pertenencia, material activo, dimensión y precisión; `bulk_create` y SQL directo pueden omitir reglas de modelo.
+- PB-008 integral y los criterios completos de HU-I2-02 permanecen abiertos; no se declara terminada la historia.
+
+La rama permanece separada de `main`; la issue #15 se mantiene abierta. No se registran horas reales.

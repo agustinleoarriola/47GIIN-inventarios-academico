@@ -2,9 +2,9 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. **Estado:** integración parcial T5–T10 verificada en PostgreSQL 16.2; suite I1 de 29 pruebas superada y flujo HTTP de acceso/catálogo comprobado el 30/11/2026. El 01/12/2026 se completó además la [verificación Docker Compose/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378) (29/29 pruebas) y el escaneo especializado de secretos. Las diez tareas I1 están cerradas técnicamente; las dos historias fueron aceptadas y cerradas el 01/12/2026.
+**Metodología:** Single Scrum. I1 fue aceptada y cerrada el 01/12/2026; su suite de 29 pruebas pasó en PostgreSQL 16.2 y en [GitHub Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46703802378). T11 fue aceptada funcionalmente el 02/12/2026, integrada en `main` y cerrada tras 43/43 pruebas posteriores al merge en PostgreSQL 16.2. T12 está en desarrollo en una rama independiente; sus pruebas y limitaciones están en [RESULTADOS_T12.md](docs/RESULTADOS_T12.md).
 
-**Actualización de I2 (02/12/2026):** T11 implementa CRUD acotado de materias primas y presentaciones. Validación local en PostgreSQL 16.2: 39/39 pruebas (incluidas las 29 de I1), `check` limpio y sin migraciones pendientes. Revisión y aceptación pendientes; consulta [RESULTADOS_T11.md](docs/RESULTADOS_T11.md). La validación de este cambio en PostgreSQL 17.12 mediante GitHub Actions también finalizó correctamente (run 46900160289).
+**Actualización de I2 (02/12/2026):** PR #18 de T11 está integrada; la validación del cambio anterior a merge en PostgreSQL 17.12 consta en [GitHub Actions](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46903506528). No se registró un nuevo run CI sobre el merge commit. T12 modela recetas e ingredientes sin implementar el CRUD de T13 ni inventario de T14–T16.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
@@ -21,6 +21,8 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Resultados y estado de T9 — PB-022](docs/RESULTADOS_T9.md)
 - [Resultados y estado de T10 — PB-024](docs/RESULTADOS_T10.md)
 - [Resultados y estado de T11 — PB-022](docs/RESULTADOS_T11.md)
+- [Resultados y estado de T12 — PB-008](docs/RESULTADOS_T12.md)
+- [Trazabilidad y validación de I2](docs/TRAZABILIDAD_Y_CALIDAD_I2.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
 - [Arquitectura inicial (T3)](docs/ARQUITECTURA_I1.md)

@@ -137,4 +137,11 @@ Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final
 - [Sprint 2 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/4)
 - Historias HU-I2-01–HU-I2-03: tarjetas del Project.
 - Tareas técnicas T11–T17: issues [#11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11), [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12), [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13), [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14), [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15), [#16](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/16), [#17](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).
+- [Matriz de trazabilidad y validación I2](TRAZABILIDAD_Y_CALIDAD_I2.md).
+
+## Registro de ejecución — 02/12/2026
+
+T11 fue aceptada funcionalmente por el estudiante tras la revisión técnica independiente comunicada sobre `028aefa`. La PR #18 se integró en `main` mediante el merge commit `1b5338017eea19b6ac4efbbbe5915abae55ce297`; issue #12 cerrada y HU-I2-01/T11 figuran en Done. Tras el merge, una ejecución local aplicó 22 migraciones y superó 43/43 pruebas sobre PostgreSQL 16.2 (pgserver 0.1.4), `check` sin incidencias y sin cambios de migración. No se registra una nueva ejecución de GitHub Actions sobre el commit de merge.
+
+T12 comenzó en la rama independiente `feat/t12-recipe-model`, basada en `main`; issue #15 y HU-I2-02 figuran en In Progress. La línea base y la propuesta temporal, así como la estimación aprobada de 2 h para T12, no se modifican. El trabajo se limita al modelo de receta/ingrediente, sus restricciones, migración, pruebas y documentación; T13–T16 no se iniciaron. Los resultados detallados de la rama y sus límites se registran en [RESULTADOS_T12.md](RESULTADOS_T12.md). La issue #15 permanece abierta para revisión técnica.
 

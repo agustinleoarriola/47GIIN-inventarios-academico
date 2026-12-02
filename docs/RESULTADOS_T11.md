@@ -1,10 +1,10 @@
 # Resultados de T11 — CRUD de materias primas (PB-022)
 
 **Fecha de esta ejecución:** 02/12/2026.
-**Estado:** T11 técnicamente validada mediante revisión independiente en el commit `028aefa`; aceptación funcional expresa pendiente. La issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) permanece abierta y HU-I2-01 sigue In Progress hasta esa aceptación.
+**Estado:** aceptada funcionalmente por el estudiante el 02/12/2026 tras la revisión independiente sobre `028aefa`; integrada en `main` y cerrada. La issue [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) está cerrada y HU-I2-01/T11 están en Done.
 **Revisión independiente recibida:** el tutor verificó el commit `69ba2d7` sobre una base nueva PostgreSQL 16.2 (39/39 pruebas, sin incidencias Django ni migraciones pendientes) y reprodujo dos defectos de límites, descritos abajo.
 **Commits correctivos publicados:** [`34a98d7`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/34a98d714870678d15416f694262bdbc4865c2f8) (validación canónica y límites de conversión) y [`ae21681`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/ae21681ee7c3d9f6e15bc05d5a6699220d6bea09) (lecturas seguras de datos históricos no representables), ambos con `refs #12`.
-**Estado de revisión:** la issue #12 permanece abierta; estas correcciones están pendientes de nueva aceptación del tutor y del estudiante.
+**Estado a la fecha de esta revisión:** aceptación funcional expresa recibida el 02/12/2026; PR #18 integrada y issue #12 cerrada. La revisión técnica del tutor está documentada más abajo.
 **Datos:** únicamente organizaciones, nombres y códigos ficticios.
 
 ## Alcance implementado
@@ -28,7 +28,7 @@ Los formularios no aceptan la organización ni la materia prima desde datos del 
 | Equivalencia comercial representable | Se valida con `convert_quantity` antes de guardar; alta/edición rechazan desbordamiento sin persistir | pruebas de límites en creación y edición |
 | Lecturas seguras de filas antiguas | Catálogo y detalle devuelven 200 y muestran aviso si una fila heredada no se puede convertir | prueba de registros preexistentes inválidos |
 
-La cobertura no representa cierre de PB-022 completo ni aceptación del estudiante/tutor.
+La cobertura no representa cierre del alcance integral de PB-022; la aceptación de T11 se registra en la actualización de estado al final de este documento.
 
 ## Verificación ejecutada
 
@@ -78,7 +78,7 @@ Las cuentas de demostración se generan con contraseñas aleatorias que el coman
 ## Pendiente
 
 - Docker Compose local no está instalado en este entorno; la validación equivalente solicitada se completó en GitHub Actions con Docker Compose y PostgreSQL 17.12.
-- Revisión del tutor principal de los commits correctivos y aceptación personal; mantener #12 abierta.
+- No se ha registrado una nueva ejecución de GitHub Actions sobre el merge commit; la rama integrada conserva la evidencia previa de Actions en `ae21681`.
 - Capturas visuales de las pantallas CRUD: pendientes. Chromium local no pudo arrancar porque falta `/usr/lib/chromium/chromium`; no se generaron imágenes.
 - El alcance integral de PB-022 continúa pendiente fuera de este incremento.
 
@@ -87,4 +87,6 @@ No se registran horas reales de trabajo. Las 3 h de la issue son una estimación
 
 ## Revisión técnica independiente de T11 — commit 028aefa
 
-El revisor comunicó una nueva ejecución independiente sobre una base PostgreSQL 16.2 nueva: 43/43 pruebas automatizadas superadas, 22 migraciones aplicadas, `manage.py check` sin incidencias y `makemigrations --check --dry-run` sin cambios. Confirmó las dos correcciones anteriores, el rechazo sin persistencia de altas/ediciones con equivalencias no representables, la conservación de los datos previos ante edición inválida y respuestas HTTP 200 para filas heredadas problemáticas. Esta comprobación fue ejecutada por el revisor, no por ChatGPT Work. T11 queda técnicamente validada; la aceptación funcional expresa sigue pendiente.
+El revisor comunicó una nueva ejecución independiente sobre una base PostgreSQL 16.2 nueva: 43/43 pruebas automatizadas superadas, 22 migraciones aplicadas, `manage.py check` sin incidencias y `makemigrations --check --dry-run` sin cambios. Confirmó las dos correcciones anteriores, el rechazo sin persistencia de altas/ediciones con equivalencias no representables, la conservación de los datos previos ante edición inválida y respuestas HTTP 200 para filas heredadas problemáticas. Estos resultados son del revisor.
+
+El estudiante comunicó aceptación funcional expresa el 02/12/2026. La PR [#18](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/18) se integró en `main` con merge commit [`1b53380`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/1b5338017eea19b6ac4efbbbe5915abae55ce297). Después del merge se aplicaron 22 migraciones sobre PostgreSQL 16.2 temporal y se repitieron 43/43 pruebas; `manage.py check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios. Issue #12 cerrada y HU-I2-01/T11 actualizadas a Done. No se declara una nueva ejecución CI sobre el merge commit.
