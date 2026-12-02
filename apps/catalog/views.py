@@ -4,6 +4,7 @@ from django.views.decorators.http import require_POST
 
 from apps.access.authorization import require_organization_profiles
 from apps.access.models import OrganizationMembership
+from apps.units.exceptions import UnitConversionError
 from apps.units.services import convert_quantity
 
 from .forms import CommercialPresentationForm, RawMaterialCreateForm, RawMaterialUpdateForm
@@ -20,6 +21,29 @@ def _presentations_for_material(material):
     return CommercialPresentation.objects.filter(material=material).select_related(
         "package_unit"
     )
+
+
+def _presentation_display(presentation, base_unit):
+    try:
+        return {
+            "presentation": presentation,
+            "base_quantity": convert_quantity(
+                presentation.package_quantity,
+                presentation.package_unit,
+                base_unit,
+            ),
+            "conversion_error": None,
+        }
+    except UnitConversionError as exc:
+        # A legacy row written before T11 validation must not break read-only pages.
+        return {
+            "presentation": presentation,
+            "base_quantity": None,
+            "conversion_error": (
+                "Equivalencia no disponible: la cantidad no puede representarse "
+                f"con la precisión admitida ({exc})."
+            ),
+        }
 
 
 def _can_manage(request):
@@ -43,16 +67,7 @@ def material_list(request):
     for material in materials:
         presentations = []
         for presentation in material.presentations.filter(is_active=True):
-            presentations.append(
-                {
-                    "presentation": presentation,
-                    "base_quantity": convert_quantity(
-                        presentation.package_quantity,
-                        presentation.package_unit,
-                        material.base_unit,
-                    ),
-                }
-            )
+            presentations.append(_presentation_display(presentation, material.base_unit))
         rows.append({"material": material, "presentations": presentations})
     return render(
         request,
@@ -69,16 +84,7 @@ def material_detail(request, material_id):
     material = get_object_or_404(_materials_for_membership(request), pk=material_id)
     presentations = []
     for presentation in _presentations_for_material(material):
-        presentations.append(
-            {
-                "presentation": presentation,
-                "base_quantity": convert_quantity(
-                    presentation.package_quantity,
-                    presentation.package_unit,
-                    material.base_unit,
-                ),
-            }
-        )
+        presentations.append(_presentation_display(presentation, material.base_unit))
     return render(
         request,
         "catalog/material_detail.html",

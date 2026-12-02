@@ -369,3 +369,40 @@ class CatalogTests(TestCase):
         self.assertEqual(presentation.package_unit, self.liter)
         self.assertEqual(self.client.get(reverse("catalog:material_detail", args=[material.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("catalog:material_list")).status_code, 200)
+
+    def test_reads_remain_200_for_legacy_nonrepresentable_catalog_rows(self):
+        tiny = RawMaterial.objects.create(
+            organization=self.organization, code="legado-unidad", name="Unidad base histórica", base_unit=self.ml
+        )
+        CommercialPresentation.objects.create(
+            material=tiny,
+            code="micro-ml",
+            name="Presentación microscópica",
+            package_quantity=Decimal("0.000001"),
+            package_unit=self.ml,
+        )
+        # Simulate a row persisted by the pre-fix version, bypassing model.save().
+        RawMaterial.objects.filter(pk=tiny.pk).update(base_unit=self.liter)
+
+        large = RawMaterial.objects.create(
+            organization=self.organization, code="legado-rango", name="Cantidad histórica", base_unit=self.ml
+        )
+        presentation = CommercialPresentation.objects.create(
+            material=large,
+            code="large-liter",
+            name="Presentación de rango normal inicialmente",
+            package_quantity=Decimal("0.7"),
+            package_unit=self.liter,
+        )
+        CommercialPresentation.objects.filter(pk=presentation.pk).update(
+            package_quantity=Decimal("999999999999999999")
+        )
+
+        self.client.force_login(self.responsable)
+        list_response = self.client.get(reverse("catalog:material_list"))
+        self.assertEqual(list_response.status_code, 200)
+        self.assertContains(list_response, "Equivalencia no disponible")
+        for material in (tiny, large):
+            detail_response = self.client.get(reverse("catalog:material_detail", args=[material.pk]))
+            self.assertEqual(detail_response.status_code, 200)
+            self.assertContains(detail_response, "Equivalencia no disponible")

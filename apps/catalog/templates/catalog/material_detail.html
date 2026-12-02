@@ -30,7 +30,7 @@
         <tr>
           <td>{{ entry.presentation.name }} ({{ entry.presentation.code }})</td>
           <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
-          <td>{{ entry.base_quantity }} {{ material.base_unit.code }}</td>
+          <td>{% if entry.conversion_error %}<span role="alert">{{ entry.conversion_error }}</span>{% else %}{{ entry.base_quantity }} {{ material.base_unit.code }}{% endif %}</td>
           <td>{% if entry.presentation.is_active %}Activa{% else %}Inactiva{% endif %}</td>
           <td>{% if can_manage and material.is_active and entry.presentation.is_active %}
             <a href="{% url 'catalog:presentation_update' material.pk entry.presentation.pk %}">Editar</a>
