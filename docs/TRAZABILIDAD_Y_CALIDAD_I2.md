@@ -5,7 +5,7 @@
 | Tarea / HU | PB | Issue | Código o artefacto | Verificación registrada | Estado |
 |---|---|---|---|---|---|
 | T11 / HU-I2-01 — mantenimiento de materias primas | PB-022 | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | `apps/catalog` | Tutor: 43/43 en PostgreSQL 16.2 sobre `028aefa`; post-merge: 43/43 en PostgreSQL 16.2, 22 migraciones, `check` sin incidencias y sin cambios de migración. | Done; PR #18 integrada en `main`. |
-| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor revisó `6ef90e6` en PostgreSQL 16.2: 52/52, 23 migraciones. Primera corrección: PostgreSQL 16.2 local 57/57 y Actions run 46921721402/PG17.12 57/57. Se agregan dos casos para relaciones Recipe y Unit obsoletas; suite ampliada y Actions aún por repetir. | Implementación propuesta; segunda revisión pendiente; issue abierta. |
+| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor revisó `6ef90e6` en PostgreSQL 16.2: 52/52, 23 migraciones. Correcciones: PostgreSQL 16.2 local 59/59; [Actions run 46922273004](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46922273004) en PostgreSQL 17.12, 59/59; migraciones y checks limpios. | Implementación propuesta; revisión técnica independiente de los arreglos pendiente; issue abierta. |
 
 ## Cobertura técnica de T12
 
@@ -29,5 +29,5 @@ Estas pruebas verifican el submodelo y no satisfacen por sí solas PT-I2-03, que
 - PR #18 está integrada; issue #12 cerrada y HU-I2-01/T11 en Done.
 - HU-I2-02 y T12 están en In Progress; issue #15 permanece abierta.
 - Rama T12: `feat/t12-recipe-model`, basada en el merge commit de T11; no integrada en `main`.
-- Las correcciones iniciales pasaron localmente y en GitHub Actions/PostgreSQL 17.12 (`5f030b9`; run `46921721402`). Tras ampliar cobertura de instancias obsoletas Recipe/Unit, queda pendiente repetir ambas verificaciones.
+- Las correcciones y pruebas de regresión pasan localmente en PostgreSQL 16.2 y en GitHub Actions/PostgreSQL 17.12 (run `46922273004`). El tutor debe revisar los arreglos antes de la aceptación de T12.
 - No se anotan horas efectivas. T12 conserva la estimación académica de 2 h.
