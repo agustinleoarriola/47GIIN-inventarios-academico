@@ -1,13 +1,14 @@
 # Trazabilidad y validación de la Iteración 2
 
-**Actualizado:** 02/12/2026. **Estado:** T11 integrada; T12 integrada y validada técnicamente, pendiente de aceptación funcional expresa; T13 en desarrollo. La planificación y estimaciones originales se conservan. Los resultados de la propuesta operativa no implican aprobación docente.
+**Actualizado:** 02/12/2026. **Estado:** T11, T12 y T13 integradas y aceptadas dentro del alcance de I2; T14 iniciada en rama independiente. La planificación y estimaciones originales se conservan. Los resultados de la propuesta operativa no implican aprobación docente.
 
 | Tarea / HU | PB | Issue | Código o artefacto | Verificación registrada | Estado |
 |---|---|---|---|---|---|
 | T11 / HU-I2-01 — mantenimiento de materias primas | PB-022 | [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12) | `apps/catalog` | Tutor: 43/43 en PostgreSQL 16.2 sobre `028aefa`; post-merge: 43/43 en PostgreSQL 16.2, 22 migraciones, `check` sin incidencias y sin cambios de migración. | Done; PR #18 integrada en `main`. |
-| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor: 60/60 y 23 migraciones en PostgreSQL 16.2 sobre `a019cfc`; [Actions run 46924882039](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46924882039) validó `643ce62`; tras integrar PR #19, [run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) satisfactorio sobre `b063330`. | Integrada en `main`; validación técnica completada; issue #15 abierta mientras falta aceptación funcional expresa. |
+| T12 / HU-I2-02 — modelo de recetas e ingredientes | PB-008 | [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15) | `apps/recipes/models.py`, migración `0001_initial.py`, `apps/recipes/tests.py` | Tutor: 60/60 y 23 migraciones en PostgreSQL 16.2 sobre `a019cfc`; [Actions run 46924882039](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46924882039) validó `643ce62`; tras integrar PR #19, [run 46968792813](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46968792813) satisfactorio sobre `b063330`. | Done; PR #19 integrada; issue #15 cerrada tras aceptación funcional. |
+| T14 / HU-I2-03 — movimientos y stock inicial | PB-010, PB-026 | [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14) | `apps/inventory` (en desarrollo) | Pruebas y verificaciones de T14 pendientes de ejecución. | In Progress; rama independiente `feat/t14-inventory-movements`; issue abierta. |
 
-| T13 / HU-I2-02 — CRUD de recetas e ingredientes | PB-027, PB-028 | [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13) | `apps/recipes/forms.py`, `views.py`, `urls.py`, plantillas y pruebas | Revisión independiente reprodujo el defecto de duplicados sobre `4411840`. Corrección local: 72/72 en PostgreSQL 16.2; Actions [46972475293](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46972475293) pasó 72/72 en PostgreSQL 17.12. 23 migraciones; checks y migraciones pendientes limpios. | En desarrollo; rama `feat/t13-recipe-crud`; PR #20 e issue abiertas. |
+| T13 / HU-I2-02 — CRUD de recetas e ingredientes | PB-027, PB-028 | [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13) | `apps/recipes/forms.py`, `views.py`, `urls.py`, plantillas y pruebas | Tutor independiente sobre `4005ec7`: 72/72 en PostgreSQL 16.2; tras el merge `34b89a4`, repetición local 72/72 en PostgreSQL 16.2 y Actions [46974386917](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46974386917) 72/72 en PostgreSQL 17.12. 23 migraciones y checks limpios. | Done; PR #20 integrada; issue #13 cerrada tras aceptación funcional. |
 
 ## Cobertura técnica de T12
 
@@ -30,7 +31,7 @@ T12 verifica el submodelo; T13 añade los flujos de interfaz, autorización y ai
 ## Estado de seguimiento
 
 - PR #18 está integrada; issue #12 cerrada y HU-I2-01/T11 en Done.
-- HU-I2-02 permanece en In Progress; T12 está integrada y técnicamente validada, pero issue #15 continúa abierta hasta aceptación funcional expresa.
-- T12 se integró mediante PR #19 en el merge commit `b0633305dd2e286f87dd462c717003f21e1db9e3`; el Actions run `46968792813` terminó satisfactoriamente.
-- T13 comenzó en `feat/t13-recipe-crud`; issue #13 permanece abierta e In Progress. No se iniciaron T14–T16.
+- T12 y T13 fueron aceptadas funcionalmente por el estudiante, sus issues #15 y #13 quedaron cerradas y el proyecto muestra T12/T13/HU-I2-02 como Done.
+- T12 se integró mediante PR #19 en `b0633305dd2e286f87dd462c717003f21e1db9e3`; T13 mediante PR #20 en `34b89a45adafc103567a05ad970ca13c845b9080`. La suite posintegración fue 72/72 en PostgreSQL 16.2 y Actions run `46974386917` fue satisfactorio en PostgreSQL 17.12.
+- T14 inició en `feat/t14-inventory-movements`; issue #14 está abierta y el tablero muestra T14 y HU-I2-03 en In Progress. T15–T17 no se han iniciado.
 - No se anotan horas efectivas. T12 conserva la estimación académica de 2 h.
