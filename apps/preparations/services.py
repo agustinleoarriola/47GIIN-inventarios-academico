@@ -28,7 +28,7 @@ def register_preparation(*, organization, recipe_id, produced_quantity, actor):
     recipe = Recipe.objects.filter(organization=organization, is_active=True, pk=recipe_id).first()
     if recipe is None:
         raise ValidationError("La receta no existe, está inactiva o pertenece a otra organización.")
-    ingredients = list(RecipeIngredient.objects.filter(recipe=recipe).select_related("raw_material__base_unit", "unit").order_by("raw_material_id"))
+    ingredients = list(RecipeIngredient.objects.filter(recipe=recipe, is_active=True).select_related("raw_material__base_unit", "unit").order_by("raw_material_id"))
     if not ingredients:
         raise ValidationError("No se puede registrar una preparación sin ingredientes.")
     calculated = []
@@ -45,19 +45,7 @@ def register_preparation(*, organization, recipe_id, produced_quantity, actor):
     preparation = Preparation(organization=organization, recipe=recipe, produced_quantity=batches, actor=actor)
     preparation.full_clean(); preparation.save()
     for ingredient, quantity in calculated:
-        line = PreparationConsumption(
-            preparation=preparation, ingredient=ingredient,
-            material=ingredient.raw_material, recipe_quantity=ingredient.quantity,
-            recipe_unit=ingredient.unit, consumed_quantity=quantity,
-            base_unit=ingredient.raw_material.base_unit,
-        )
-        line.full_clean(exclude=("movement",))
         movement = record_preparation_consumption(
-            organization=organization, material=ingredient.raw_material,
-            actor=actor, quantity=quantity,
-            source_reference=f"prep:{preparation.pk}:line:{line.pk}",
+            preparation=preparation, ingredient=ingredient,
         )
-        # UUID del snapshot identifica la línea incluso antes de persistirla.
-        line.movement = movement
-        line.save()
     return Preparation.objects.prefetch_related("consumptions__material", "consumptions__base_unit", "consumptions__movement").get(pk=preparation.pk)

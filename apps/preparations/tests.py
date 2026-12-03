@@ -1,8 +1,10 @@
 from decimal import Decimal
+import uuid
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
+from django.db import DatabaseError, connection, transaction
 from django.urls import reverse
 from apps.access.models import Organization, OrganizationMembership
 from apps.catalog.models import RawMaterial
@@ -156,3 +158,77 @@ class PreparationTests(TestCase):
         self.assertEqual(response.status_code, 302)  # anonymous login redirect
         self.assertEqual(InventoryMovement.objects.count(), before_count)
         self.assertEqual(stock_balance(organization=self.org, material=self.water), before_balance)
+
+    def test_used_ingredient_can_be_retired_without_losing_history_and_is_not_reused(self):
+        historic = self.run_prep(1)
+        historic_line = historic.consumptions.get(material=self.water)
+        self.client.force_login(self.responsable)
+        response = self.client.post(reverse("recipes:ingredient_delete", args=[self.recipe.pk, self.water_line.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.water_line.refresh_from_db()
+        self.assertFalse(self.water_line.is_active)
+        historic_line.refresh_from_db()
+        historic_line.movement.refresh_from_db()
+        self.assertEqual(historic_line.material_id, self.water.pk)
+        self.assertEqual(historic_line.consumed_quantity, Decimal("700.000000"))
+        self.assertEqual(historic_line.movement.quantity, Decimal("-700.000000"))
+        later = self.run_prep(1)
+        self.assertFalse(later.consumptions.filter(ingredient=self.water_line).exists())
+        self.assertEqual(later.consumptions.count(), 1)
+
+    def test_consumption_service_rejects_fake_preparation_and_direct_orphan_movement(self):
+        from apps.inventory.services import record_preparation_consumption
+        fake = Preparation(
+            id=uuid.uuid4(), organization=self.org, recipe=self.recipe,
+            produced_quantity=1, actor=self.bartender,
+        )
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count())
+        with self.assertRaises(ValidationError):
+            record_preparation_consumption(preparation=fake, ingredient=self.water_line)
+        with self.assertRaises(ValidationError):
+            InventoryMovement.objects.create(
+                organization=self.org, raw_material=self.water, quantity=Decimal("-700.000000"),
+                unit=self.ml, movement_type=InventoryMovement.MovementType.CONSUMPTION,
+                actor=self.bartender, actor_label=self.bartender.username,
+                source_reference=f"prep:{uuid.uuid4()}:line:{uuid.uuid4()}:ingredient:{self.water_line.pk}",
+            )
+        self.assertEqual((Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count()), before)
+
+    def test_one_preparation_cannot_consume_the_same_recipe_line_twice(self):
+        from apps.inventory.services import record_preparation_consumption
+        prep = self.run_prep(1)
+        before = (PreparationConsumption.objects.filter(preparation=prep).count(), InventoryMovement.objects.count())
+        with self.assertRaises(ValidationError):
+            record_preparation_consumption(preparation=prep, ingredient=self.water_line)
+        self.assertEqual((PreparationConsumption.objects.filter(preparation=prep).count(), InventoryMovement.objects.count()), before)
+
+    def test_persisted_preparation_and_snapshot_are_immutable_in_model_and_postgresql(self):
+        prep = self.run_prep(2)
+        original_quantity = prep.produced_quantity
+        prep.produced_quantity = 3
+        with self.assertRaises(ValidationError):
+            prep.save()
+        prep.refresh_from_db()
+        self.assertEqual(prep.produced_quantity, original_quantity)
+        with self.assertRaises(ValidationError):
+            prep.delete()
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            with transaction.atomic():
+                Preparation.objects.filter(pk=prep.pk).update(produced_quantity=3)
+        snapshot = prep.consumptions.first()
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            with transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute("UPDATE preparations_preparationconsumption SET consumed_quantity = 1 WHERE id = %s", [snapshot.pk])
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            with transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute("DELETE FROM preparations_preparation WHERE id = %s", [prep.pk])
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            with transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute("TRUNCATE TABLE preparations_preparationconsumption")
+        prep.refresh_from_db()
+        self.assertEqual(prep.produced_quantity, 2)
+        snapshot.refresh_from_db()
+        self.assertEqual(snapshot.consumed_quantity, Decimal("1400.000000"))

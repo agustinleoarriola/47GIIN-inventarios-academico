@@ -17,7 +17,7 @@
 - Las consultas de recetas y las operaciones de componentes se limitan a la organización de la membresía activa. Los identificadores de receta e ingrediente de otra organización no son accesibles por URL directa. Las materias primas foráneas se excluyen del formulario y se rechazan en POST manipulado. La lectura también filtra asociaciones inconsistentes que pudieran haber entrado por una escritura que omita el ORM validado.
 - Consultar o editar recetas no actualiza materias primas, cantidades de inventario ni movimientos. T14–T16 todavía no están implementadas.
 
-T13 reutiliza el esquema, modelos y migración de T12; no requiere una migración nueva. La baja física de ingredientes es intencional para la operación de mantenimiento solicitada, mientras que la receta mantiene baja lógica. No existe aún un modelo de versiones o auditoría de la composición.
+T13 reutilizó inicialmente el esquema de T12, sin migración nueva. En la corrección de T15, la operación de retirar un ingrediente se convirtió en baja lógica (`RecipeIngredient.is_active`) para conservar asociaciones utilizadas en snapshots; el componente deja de ofrecer acciones de edición y se excluye de preparaciones nuevas. Esta decisión mantiene la retirada solicitada y protege el historial. No existe un modelo de versiones de la receta completa.
 
 ## Verificaciones ejecutadas en esta sesión
 

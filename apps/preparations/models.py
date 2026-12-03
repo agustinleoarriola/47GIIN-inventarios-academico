@@ -31,6 +31,15 @@ class Preparation(models.Model):
         if recipe and organization and recipe.organization_id != organization.pk:
             raise ValidationError({"recipe": "La receta debe pertenecer a la organización de la preparación."})
 
+    def save(self, *args, **kwargs):
+        if self.pk and type(self).objects.filter(pk=self.pk).exists():
+            raise ValidationError("Una preparación registrada es histórica e inmutable.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Una preparación registrada no se puede eliminar.")
+
 
 class PreparationConsumption(models.Model):
     """Snapshot de la línea aplicada y vínculo uno a uno al movimiento firmado."""
@@ -49,19 +58,48 @@ class PreparationConsumption(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(recipe_quantity__gt=0), name="prep_recipe_qty_positive"),
             models.CheckConstraint(condition=Q(consumed_quantity__gt=0), name="prep_consumed_qty_positive"),
+            models.UniqueConstraint(fields=("preparation", "ingredient"), name="uniq_prep_ingredient_consumption"),
         ]
 
     def clean(self):
         super().clean()
-        if self.preparation_id and self.material_id:
-            organization_id = type(self.material).objects.filter(pk=self.material_id).values_list("organization_id", flat=True).first()
-            preparation_org_id = type(self.preparation).objects.filter(pk=self.preparation_id).values_list("organization_id", flat=True).first()
-            if organization_id != preparation_org_id:
+        if self.preparation_id and self.material_id and self.ingredient_id:
+            prep = Preparation.objects.filter(pk=self.preparation_id).values(
+                "organization_id", "recipe_id", "actor_id", "produced_quantity"
+            ).first()
+            ingredient = RecipeIngredient.objects.filter(pk=self.ingredient_id).values(
+                "recipe_id", "raw_material_id", "quantity", "unit_id", "is_active"
+            ).first()
+            material = RawMaterial.objects.filter(pk=self.material_id).values(
+                "organization_id", "base_unit_id"
+            ).first()
+            if not prep or not ingredient or not material:
+                return
+            if material["organization_id"] != prep["organization_id"]:
                 raise ValidationError({"material": "La materia prima debe pertenecer a la organización de la preparación."})
+            if (ingredient["recipe_id"] != prep["recipe_id"] or
+                    ingredient["raw_material_id"] != self.material_id):
+                raise ValidationError("El snapshot debe corresponder al ingrediente real de la receta preparada.")
+            if not ingredient["is_active"]:
+                raise ValidationError("No se puede registrar un ingrediente retirado en una nueva preparación.")
+            if self.recipe_quantity != ingredient["quantity"] or self.recipe_unit_id != ingredient["unit_id"]:
+                raise ValidationError("El snapshot debe conservar la cantidad y unidad persistidas de la receta.")
+            if self.base_unit_id != material["base_unit_id"]:
+                raise ValidationError({"base_unit": "El snapshot debe usar la unidad base persistida de la materia prima."})
         if self.movement_id:
-            movement_material = InventoryMovement.objects.filter(pk=self.movement_id).values_list("raw_material_id", flat=True).first()
-            if movement_material != self.material_id:
-                raise ValidationError({"movement": "El movimiento debe corresponder a la materia prima consumida."})
+            movement = InventoryMovement.objects.filter(pk=self.movement_id).values(
+                "organization_id", "raw_material_id", "unit_id", "quantity", "movement_type", "actor_id", "source_reference"
+            ).first()
+            if movement:
+                expected_reference = f"prep:{self.preparation_id}:line:{self.pk}:ingredient:{self.ingredient_id}"
+                if (movement["organization_id"] != self.preparation.organization_id or
+                        movement["raw_material_id"] != self.material_id or
+                        movement["unit_id"] != self.base_unit_id or
+                        movement["quantity"] != -self.consumed_quantity or
+                        movement["movement_type"] != InventoryMovement.MovementType.CONSUMPTION or
+                        movement["actor_id"] != self.preparation.actor_id or
+                        movement["source_reference"] != expected_reference):
+                    raise ValidationError({"movement": "El movimiento debe coincidir con preparación, actor, materia prima, unidad, cantidad y línea."})
 
     def save(self, *args, **kwargs):
         if self.pk and type(self).objects.filter(pk=self.pk).exists():

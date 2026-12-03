@@ -11,12 +11,14 @@
 ## Implementación
 
 - `Preparation` registra UUID, organización, receta, cantidad entera producida, fecha/hora de creación y usuario actor.
-- `PreparationConsumption` conserva una instantánea de cada ingrediente aplicado: referencia a línea de receta, materia prima, cantidad/unidad definidas en la receta, cantidad consumida en unidad base y vínculo uno a uno a su movimiento.
+- `PreparationConsumption` conserva una instantánea de cada ingrediente aplicado: referencia a línea de receta, materia prima, cantidad/unidad definidas en la receta, cantidad consumida en unidad base y vínculo uno a uno a su movimiento. La retirada de un ingrediente es lógica, de modo que la FK protegida y el snapshot histórico se conservan; las preparaciones nuevas solo consideran componentes activos.
 - Toda fila de snapshot requiere una FK no nula y única al movimiento; no queda persistible un consumo sin evento de inventario asociado.
-- El movimiento negativo de cada componente lleva referencia única `prep:<preparation-uuid>:line:<consumption-uuid>`. La preparación agrupa sus consumos; cada evento se identifica individualmente con la unicidad por organización de T14.
+- El movimiento negativo de cada componente lleva referencia única `prep:<preparation-uuid>:line:<snapshot-uuid>:ingredient:<ingredient-id>`. La preparación agrupa sus consumos; cada evento se identifica individualmente con la unicidad por organización de T14.
 - `register_preparation` usa `transaction.atomic()`, exige membresía activa Bartender en la organización, receta activa del tenant, ingredientes y materias primas activas y conversiones exactas con `convert_quantity`. Rechaza cantidad no entera/no positiva, receta vacía, inactiva o de otra organización, componente inactivo/externo y cantidades no representables antes de guardar.
 - La ruta `/preparaciones/alta/` permite al Bartender registrar; `/preparaciones/<uuid>/` muestra actor, receta, cantidad producida y movimientos asociados. Las dos rutas vuelven a verificar la membresía y limitan consultas a su organización. El enlace se muestra en la pantalla protegida solo al perfil Bartender.
 - `record_movement` permanece limitado a Responsable. La vía dedicada `record_preparation_consumption` permite solo movimientos de tipo Consumo con referencia de preparación; no se añadió permiso general de movimientos para Bartender. No se amplió la escritura a Administración.
+- El escritor dedicado recibe una preparación y un componente persistidos, y vuelve a leer sus datos para comprobar organización, actor, perfil activo, asociación receta/componente, materia prima, unidad y cantidad. Genera movimiento y snapshot dentro de una transacción atómica. No acepta una referencia externa; un contexto de escritura limitado al servicio impide el uso ordinario directo del modelo para crear consumos.
+- Las preparaciones y los snapshots son inmutables: `save()`/`delete()` del modelo bloquean mutaciones ordinarias y triggers PostgreSQL bloquean `UPDATE`, `DELETE` y `TRUNCATE`, también cuando se utilizan operaciones masivas ORM o SQL directo. Los triggers no validan por sí solos relaciones entre tablas en `INSERT`; SQL directo de inserción y un administrador capaz de desactivar triggers pueden eludir las validaciones de aplicación. La integridad entre preparación, actor, línea, unidad, cantidad y movimiento se garantiza por el camino validado de servicio.
 - La instantánea guarda cantidades aplicadas al momento de preparar. Cambiar después la cantidad de la receta no modifica el snapshot ni el movimiento histórico. Las FK `PROTECT` conservan referencias.
 
 ## Criterios y estado
@@ -34,10 +36,14 @@
 | Resultado consultable; aislamiento organizativo | Cubierto | `test_http_form_authorized_for_bartender_and_read_result`; detail GET de entidad extranjera devuelve 404. |
 | Cambios posteriores de receta no reescriben consumos históricos | Cubierto | `test_recipe_change_does_not_rewrite_historical_snapshot_or_movement`. |
 | Lectura de recetas no modifica el inventario | Cubierto como regresión | `test_read_only_recipe_does_not_change_movements_or_balances`, junto con la regresión previa de T14. |
+| Retirar un ingrediente consumido sin error, conservar snapshot/movimiento y excluirlo de preparaciones posteriores | Cubierto tras corrección | `test_used_ingredient_can_be_retired_without_losing_history_and_is_not_reused`; `RecipeIngredient.is_active` y restricción única condicional para componentes activos. |
+| Rechazar preparación inexistente y movimiento de consumo huérfano | Cubierto tras corrección | `test_consumption_service_rejects_fake_preparation_and_direct_orphan_movement`; una referencia no autoriza por sí sola el movimiento. |
+| Una misma preparación no puede registrar dos veces el mismo ingrediente | Cubierto tras corrección | `test_one_preparation_cannot_consume_the_same_recipe_line_twice`; unicidad PostgreSQL `(preparation, ingredient)` con rollback del movimiento. |
+| Impedir edición/borrado de preparaciones y mutación de snapshots históricos | Cubierto tras corrección | `test_persisted_preparation_and_snapshot_are_immutable_in_model_and_postgresql`; protección de modelo y triggers. |
 | Rechazar solicitudes duplicadas | Pendiente T16 | No se implementa una clave idempotente para reenvío del mismo formulario. |
 | Rechazar stock insuficiente sin descuento parcial | Pendiente T16 | T15 aún no consulta/excluye saldos insuficientes. |
 | Serializar consumos concurrentes | Pendiente T16 | T15 aún no implementa estrategia de bloqueo del saldo. |
-| Actions sobre PostgreSQL 17.12 | Cubierto para el commit de código | Run [47006956323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47006956323), commit `80e65a5`: 100 pruebas, migraciones y comprobaciones correctas. Un commit documental posterior no altera el código verificado. |
+| Actions sobre PostgreSQL 17.12 | Pendiente para esta corrección | El run histórico [47006956323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47006956323) verificó el commit anterior `80e65a5` con 100/100. No acredita los cambios actuales. |
 
 T15 no afirma completos los criterios PB-031/PB-032 de T16. El control de insuficiencia y concurrencia debe agregarse antes de considerar seguro el uso operativo concurrente.
 
@@ -47,14 +53,20 @@ Entorno: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 local me
 
 | Comprobación | Resultado observado |
 |---|---|
-| `python manage.py migrate --noinput` | Aplicó 27 migraciones desde una base nueva, incluidas `inventory.0002` y `preparations.0001/0002`. |
+| `python manage.py migrate --noinput` | Aplicó 30 migraciones desde una base nueva, incluidas `recipes.0002` (retirada lógica de componentes), `preparations.0003` (triggers históricos) y `preparations.0004` (un ingrediente por preparación). |
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | No detectó cambios pendientes. |
-| `python manage.py test --verbosity 2` | **100/100 pruebas superadas**: 88 de regresión I1/T11–T14 y 12 de T15. |
-| GitHub Actions / PostgreSQL 17.12 | **100/100 pruebas superadas** en [run 47006956323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47006956323), commit `80e65a5`; migraciones, `check`, `makemigrations --check` y respuesta HTTP 200 al login correctos. |
+| `python manage.py test --verbosity 1` | **104/104 pruebas superadas**: 88 de regresión I1/T11–T14 y 16 de T15. |
+| GitHub Actions / PostgreSQL 17.12 | Pendiente de ejecutar para esta corrección. |
 | Pruebas manuales con navegador | No realizadas; el cliente HTTP de Django cubre formularios, permisos y detalle. |
 
-Durante las primeras pasadas, una aserción esperaba `700.000000` en HTML. La plantilla presenta el decimal localizado `700,000000`; se ajustó el test a la salida española. También se reforzó la FK al movimiento para no aceptar snapshots huérfanos y se añadieron pruebas que impiden al Bartender usar el servicio de movimientos general. La versión final superó las verificaciones locales y Actions indicadas arriba.
+Durante las primeras pasadas, una aserción esperaba `700.000000` en HTML. La plantilla presenta el decimal localizado `700,000000`; se ajustó el test a la salida española. También se reforzó la FK al movimiento para no aceptar snapshots huérfanos y se añadieron pruebas que impiden al Bartender usar el servicio de movimientos general.
+
+## Revisión independiente posterior y correcciones (03/12/2026)
+
+El tutor principal revisó independientemente el commit `7214955`. Informó 100/100 pruebas superadas sobre PostgreSQL 16.2, 27 migraciones, `manage.py check` sin incidencias, sin migraciones pendientes y GitHub Actions satisfactorio. Esa revisión detectó: (1) HTTP 500 al retirar un ingrediente utilizado, (2) posibilidad de generar un movimiento usando una referencia ficticia sin preparación real y (3) posibilidad de cambiar una preparación ya registrada sin ajustar consumos históricos. Esos resultados corresponden a su ejecución y al commit indicado, no a la ejecución local de esta corrección.
+
+En la corrección actual se retiró lógicamente el ingrediente y se conservaron el FK y el snapshot; el servicio dedicado ahora construye y vincula movimiento/snapshot desde registros persistidos y autorizados; además, las preparaciones y snapshots se protegen frente a mutaciones mediante modelo y triggers PostgreSQL. Una restricción adicional impide repetir el mismo ingrediente dentro de una preparación. La verificación local posterior aplicó 30 migraciones, `check` y `makemigrations --check --dry-run` sin incidencias, y superó 104/104 pruebas en PostgreSQL 16.2 limpio. La validación CI sobre PostgreSQL 17.12 queda pendiente del run de la nueva revisión.
 
 ## Límites de diseño por preparar para T16
 
