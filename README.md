@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. T12 y T13 fueron aceptadas funcionalmente el 02/12/2026. T14 fue aceptada el 03/12/2026 e integrada mediante PR #21 en `main` (`0e7690f`); la suite posintegración pasó 88/88 en PostgreSQL 16.2 y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47004682621) verificó 88/88. T15 comienza en `feat/t15-preparations-consumption`, pendiente de revisión; T16 y T17 no se han iniciado.
+**Metodología:** Single Scrum. T11–T16 fueron aceptadas dentro de sus alcances y están integradas en `main`. T16 quedó integrada mediante PR #23 en `1bb710f`; las 113 pruebas pasaron localmente sobre una base PostgreSQL 16.2 nueva y en [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47022291202). T17 se encuentra en desarrollo en `test/t17-integrated-verification`; sus pruebas locales y la verificación CI específica de rama se registran en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md). HU-I2-03 permanece In Progress hasta la validación integrada.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
@@ -23,6 +23,8 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Resultados de T13 — CRUD de recetas](docs/RESULTADOS_T13.md)
 - [Resultados y verificación de T14 — movimientos](docs/RESULTADOS_T14.md)
 - [Resultados de T15 — preparaciones y consumos](docs/RESULTADOS_T15.md)
+- [Resultados de verificación integrada I2 — T17](docs/RESULTADOS_I2.md)
+- [Modelo de datos del incremento I2](docs/MODELO_DATOS_I2.md)
 - [Trazabilidad y validación de I2](docs/TRAZABILIDAD_Y_CALIDAD_I2.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
@@ -36,7 +38,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
 - [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
 
-El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. Los ingredientes retirados se conservan lógicamente si tienen historial y no intervienen en futuras preparaciones. T14 añade un libro inmutable de movimientos y un saldo derivado; el comando inicial de stock ficticio es `python manage.py seed_i2_initial_stock` tras `seed_i1_demo` y `seed_i1_catalog`. T15 registra preparaciones y consumos desde `/preparaciones/` para Bartender autenticado: preparación, snapshots y movimientos solo se crean en el registro atómico inicial; los históricos son inmutables en el modelo y mediante triggers PostgreSQL. T16 añade claves de solicitud idempotentes, bloqueo de materias primas afectadas y rechazo atómico del stock insuficiente. Estos controles requieren PostgreSQL; las verificaciones de aplicación no sustituyen las restricciones de la base ni protegen contra SQL directo con privilegios administrativos. Para resultados, limitaciones y pruebas consulta [RESULTADOS_T15.md](docs/RESULTADOS_T15.md) y [RESULTADOS_T16.md](docs/RESULTADOS_T16.md).
+El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. Los ingredientes retirados se conservan lógicamente si tienen historial y no intervienen en futuras preparaciones. T14 añade un libro inmutable de movimientos y un saldo derivado; para datos de demostración ficticios, después de `seed_i1_demo` y `seed_i1_catalog`, ejecuta `python manage.py seed_i2_initial_stock` y `python manage.py seed_i2_demo`. T15 permite al Bartender autenticado registrar una preparación en `/preparaciones/alta/`; el detalle muestra consumos y referencias, mientras que `python manage.py show_i2_demo_stock` consulta los saldos actuales en modo de solo lectura. Preparación, snapshots y movimientos solo se crean en el registro atómico inicial; los históricos son inmutables en el modelo y mediante triggers PostgreSQL. T16 añade claves de solicitud idempotentes, bloqueo de materias primas afectadas y rechazo atómico del stock insuficiente. Estos controles requieren PostgreSQL; las verificaciones de aplicación no sustituyen las restricciones de la base ni protegen contra SQL directo con privilegios administrativos. Consulta [RESULTADOS_T15.md](docs/RESULTADOS_T15.md), [RESULTADOS_T16.md](docs/RESULTADOS_T16.md) y [RESULTADOS_I2.md](docs/RESULTADOS_I2.md) para alcance, resultados y límites.
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.

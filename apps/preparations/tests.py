@@ -3,6 +3,7 @@ import uuid
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.management import call_command
 from django.test import TestCase, TransactionTestCase
 from django.db import DatabaseError, connection, transaction
 from django.urls import reverse
@@ -12,7 +13,7 @@ from apps.inventory.models import InventoryMovement
 from apps.inventory.services import record_movement, stock_balance
 from apps.recipes.models import Recipe, RecipeIngredient
 from apps.units.models import Unit
-from .models import Preparation, PreparationConsumption
+from .models import Preparation, PreparationConsumption, PreparationRequest
 from .services import register_preparation
 
 
@@ -291,6 +292,32 @@ class PreparationTests(TestCase):
             )
         self.assertEqual((Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count()), before)
 
+    def test_seed_i2_demo_is_idempotent_and_does_not_change_stock(self):
+        from apps.catalog.models import RawMaterial
+
+        for code, name in (
+            ("muestra-concentrado", "Concentrado ficticio de muestra"),
+            ("muestra-esencia", "Esencia ficticia de muestra"),
+        ):
+            RawMaterial.objects.create(
+                organization=self.org, code=code, name=name, base_unit=self.ml,
+            )
+        before = (InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
+        call_command("seed_i2_demo", verbosity=0)
+        recipe = Recipe.objects.get(organization=self.org, code="demo-cocktail-i2")
+        first_ingredients = list(recipe.ingredients.order_by("raw_material__code").values_list(
+            "raw_material__code", "quantity", "unit_id", "is_active",
+        ))
+        call_command("seed_i2_demo", verbosity=0)
+        self.assertEqual(recipe.ingredients.count(), 2)
+        self.assertEqual(list(recipe.ingredients.order_by("raw_material__code").values_list(
+            "raw_material__code", "quantity", "unit_id", "is_active",
+        )), first_ingredients)
+        self.assertEqual(
+            (InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water)),
+            before,
+        )
+
     def test_one_preparation_cannot_consume_the_same_recipe_line_twice(self):
         from apps.inventory.services import record_preparation_consumption
         prep = self.run_prep(1)
@@ -415,14 +442,15 @@ class PreparationConcurrencyTests(TransactionTestCase):
                     for trigger in triggers:
                         cursor.execute(f'ALTER TABLE {table} ENABLE TRIGGER {trigger}')
 
-    def _run_two_requests(self, keys, quantities=(1, 1)):
+    def _run_two_requests(self, keys, quantities=(1, 1), recipe_ids=None):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
         from django.db import close_old_connections, connection
 
         barrier = Barrier(2)
+        recipe_ids = recipe_ids or (self.recipe.pk, self.recipe.pk)
 
-        def submit(key, quantity):
+        def submit(key, quantity, recipe_id):
             close_old_connections()
             try:
                 with connection.cursor() as cursor:
@@ -432,7 +460,7 @@ class PreparationConcurrencyTests(TransactionTestCase):
                 org = Organization.objects.get(pk=self.org.pk)
                 actor = get_user_model().objects.get(pk=self.bartender.pk)
                 try:
-                    prep = register_preparation(organization=org, recipe_id=self.recipe.pk,
+                    prep = register_preparation(organization=org, recipe_id=recipe_id,
                                                 produced_quantity=quantity, actor=actor,
                                                 idempotency_key=key)
                     return ("ok", str(prep.pk), backend_pid, "")
@@ -442,7 +470,7 @@ class PreparationConcurrencyTests(TransactionTestCase):
                 close_old_connections()
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(lambda args: submit(*args), zip(keys, quantities)))
+            results = list(pool.map(lambda args: submit(*args), zip(keys, quantities, recipe_ids)))
         self.assertEqual(len({result[2] for result in results}), 2, "Las operaciones deben usar conexiones PostgreSQL independientes.")
         return results
 
@@ -465,3 +493,49 @@ class PreparationConcurrencyTests(TransactionTestCase):
         self.assertEqual(PreparationConsumption.objects.count(), 1)
         self.assertEqual(InventoryMovement.objects.filter(movement_type=InventoryMovement.MovementType.CONSUMPTION).count(), 1)
         self.assertEqual(stock_balance(organization=self.org, material=self.material), Decimal("0.000000"))
+
+    def test_pt_i2_11_shared_material_serializes_two_different_recipes(self):
+        shared = RawMaterial.objects.create(
+            organization=self.org, code="race-shared-material",
+            name="Materia compartida ficticia", base_unit=self.ml,
+        )
+        first_recipe = Recipe.objects.create(
+            organization=self.org, code="race-recipe-a", name="Receta concurrente A",
+        )
+        second_recipe = Recipe.objects.create(
+            organization=self.org, code="race-recipe-b", name="Receta concurrente B",
+        )
+        RecipeIngredient.objects.create(
+            recipe=first_recipe, raw_material=shared,
+            quantity=Decimal("500.000000"), unit=self.ml,
+        )
+        RecipeIngredient.objects.create(
+            recipe=second_recipe, raw_material=shared,
+            quantity=Decimal("500.000000"), unit=self.ml,
+        )
+        InventoryMovement.objects.create(
+            organization=self.org, raw_material=shared, quantity=Decimal("500.000000"),
+            unit=self.ml, movement_type=InventoryMovement.MovementType.INITIAL,
+            actor=self.responsable, actor_label=self.responsable.username,
+            source_reference="prep-test:race-shared-material-stock",
+        )
+
+        results = self._run_two_requests(
+            [str(uuid.uuid4()), str(uuid.uuid4())],
+            recipe_ids=(first_recipe.pk, second_recipe.pk),
+        )
+
+        self.assertEqual(sorted(result[0] for result in results), ["ok", "rejected"])
+        rejection = next(result[3] for result in results if result[0] == "rejected")
+        self.assertIn("Existencias insuficientes", rejection)
+        self.assertEqual(Preparation.objects.filter(recipe__in=(first_recipe, second_recipe)).count(), 1)
+        self.assertEqual(PreparationConsumption.objects.filter(material=shared).count(), 1)
+        self.assertEqual(PreparationRequest.objects.filter(organization=self.org).count(), 1)
+        self.assertEqual(
+            InventoryMovement.objects.filter(
+                raw_material=shared,
+                movement_type=InventoryMovement.MovementType.CONSUMPTION,
+            ).count(),
+            1,
+        )
+        self.assertEqual(stock_balance(organization=self.org, material=shared), Decimal("0.000000"))
