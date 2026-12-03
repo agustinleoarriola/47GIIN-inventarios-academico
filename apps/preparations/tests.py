@@ -3,7 +3,7 @@ import uuid
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.db import DatabaseError, connection, transaction
 from django.urls import reverse
 from apps.access.models import Organization, OrganizationMembership
@@ -41,7 +41,10 @@ class PreparationTests(TestCase):
         InventoryMovement.objects.create(organization=cls.org, raw_material=cls.syrup, quantity=Decimal("100.000000"), unit=cls.ml, movement_type=InventoryMovement.MovementType.INITIAL, actor=cls.responsable, actor_label=cls.responsable.username, source_reference="prep-test:syrup-stock")
 
     def run_prep(self, quantity=1):
-        return register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=quantity, actor=self.bartender)
+        return register_preparation(
+            organization=self.org, recipe_id=self.recipe.pk, produced_quantity=quantity,
+            actor=self.bartender, idempotency_key=uuid.uuid4(),
+        )
 
     def test_one_preparation_creates_exact_linked_consumption_movements(self):
         prep = self.run_prep(1)
@@ -64,6 +67,75 @@ class PreparationTests(TestCase):
         self.run_prep(1)
         self.assertEqual(stock_balance(organization=self.org, material=self.water), Decimal("2200.000000"))
 
+    def test_replaying_same_request_returns_same_preparation_without_second_deduction(self):
+        key = uuid.uuid4()
+        first = register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1,
+                                     actor=self.bartender, idempotency_key=key)
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(),
+                  InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
+        replay = register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1,
+                                      actor=self.bartender, idempotency_key=key)
+        after = (Preparation.objects.count(), PreparationConsumption.objects.count(),
+                 InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
+        self.assertEqual(replay.pk, first.pk)
+        self.assertEqual(after, before)
+
+    def test_reusing_request_key_with_different_data_is_rejected(self):
+        key = uuid.uuid4()
+        first = register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1,
+                                     actor=self.bartender, idempotency_key=key)
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(),
+                  InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
+        with self.assertRaises(ValidationError):
+            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=2,
+                                 actor=self.bartender, idempotency_key=key)
+        self.assertTrue(Preparation.objects.filter(pk=first.pk).exists())
+        after = (Preparation.objects.count(), PreparationConsumption.objects.count(),
+                 InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
+        self.assertEqual(after, before)
+
+    def _single_material_setup(self, *, code, quantity, stock):
+        material = RawMaterial.objects.create(organization=self.org, code=code, name=f"{code} ficticia", base_unit=self.ml)
+        recipe = Recipe.objects.create(organization=self.org, code=f"r-{code}", name=f"Receta {code}")
+        RecipeIngredient.objects.create(recipe=recipe, raw_material=material, quantity=Decimal(quantity), unit=self.ml)
+        InventoryMovement.objects.create(organization=self.org, raw_material=material, quantity=Decimal(stock), unit=self.ml,
+                                         movement_type=InventoryMovement.MovementType.INITIAL, actor=self.responsable,
+                                         actor_label=self.responsable.username, source_reference=f"prep-test:{code}:stock")
+        return material, recipe
+
+    def test_insufficient_stock_for_single_ingredient_is_rejected_without_writes(self):
+        material, recipe = self._single_material_setup(code="short-one", quantity="50", stock="49")
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count())
+        with self.assertRaises(ValidationError):
+            register_preparation(organization=self.org, recipe_id=recipe.pk, produced_quantity=1,
+                                 actor=self.bartender, idempotency_key=uuid.uuid4())
+        self.assertEqual((Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count()), before)
+        self.assertEqual(stock_balance(organization=self.org, material=material), Decimal("49.000000"))
+
+    def test_insufficient_stock_for_one_of_many_ingredients_rolls_back_all(self):
+        first, _ = self._single_material_setup(code="enough-a", quantity="20", stock="20")
+        second = RawMaterial.objects.create(organization=self.org, code="short-b", name="Materia short-b", base_unit=self.ml)
+        recipe = Recipe.objects.create(organization=self.org, code="r-multi-short", name="Receta multi ficticia")
+        RecipeIngredient.objects.create(recipe=recipe, raw_material=first, quantity=Decimal("20"), unit=self.ml)
+        RecipeIngredient.objects.create(recipe=recipe, raw_material=second, quantity=Decimal("30"), unit=self.ml)
+        InventoryMovement.objects.create(organization=self.org, raw_material=second, quantity=Decimal("29"), unit=self.ml,
+                                         movement_type=InventoryMovement.MovementType.INITIAL, actor=self.responsable,
+                                         actor_label=self.responsable.username, source_reference="prep-test:multi-short-b")
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count())
+        with self.assertRaises(ValidationError):
+            register_preparation(organization=self.org, recipe_id=recipe.pk, produced_quantity=1,
+                                 actor=self.bartender, idempotency_key=uuid.uuid4())
+        self.assertEqual((Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count()), before)
+        self.assertEqual(stock_balance(organization=self.org, material=first), Decimal("20.000000"))
+        self.assertEqual(stock_balance(organization=self.org, material=second), Decimal("29.000000"))
+
+    def test_exact_available_stock_can_be_consumed_without_decimal_drift(self):
+        material, recipe = self._single_material_setup(code="decimal-stock", quantity="0.100000", stock="0.300000")
+        for _ in range(3):
+            register_preparation(organization=self.org, recipe_id=recipe.pk, produced_quantity=1,
+                                 actor=self.bartender, idempotency_key=uuid.uuid4())
+        self.assertEqual(stock_balance(organization=self.org, material=material), Decimal("0.000000"))
+
     def test_invalid_quantity_inactive_recipe_and_material_are_rejected(self):
         for value in (0, -1, "1.5", "bad"):
             with self.subTest(value=value), self.assertRaises(ValidationError):
@@ -78,11 +150,11 @@ class PreparationTests(TestCase):
 
     def test_other_organization_and_non_bartender_cannot_register(self):
         with self.assertRaises(ValidationError):
-            register_preparation(organization=self.other_org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender)
+            register_preparation(organization=self.other_org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender, idempotency_key=uuid.uuid4())
         with self.assertRaises(PermissionDenied):
-            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.responsable)
+            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.responsable, idempotency_key=uuid.uuid4())
         with self.assertRaises(PermissionDenied):
-            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender)
+            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender, idempotency_key=uuid.uuid4())
 
     def test_inactive_membership_and_organization_deny(self):
         OrganizationMembership.objects.filter(user=self.bartender, organization=self.org).update(is_active=False)
@@ -151,7 +223,9 @@ class PreparationTests(TestCase):
 
     def test_http_form_authorized_for_bartender_and_read_result(self):
         self.client.force_login(self.bartender)
-        response = self.client.post(reverse("preparations:create"), {"recipe": self.recipe.pk, "produced_quantity": 1})
+        response = self.client.post(reverse("preparations:create"), {
+            "recipe": self.recipe.pk, "produced_quantity": 1, "idempotency_key": uuid.uuid4(),
+        })
         self.assertEqual(response.status_code, 302)
         detail = self.client.get(response.url)
         self.assertEqual(detail.status_code, 200)
@@ -165,8 +239,13 @@ class PreparationTests(TestCase):
         foreign_recipe = Recipe.objects.create(organization=self.other_org, code="foreign-prep", name="Receta externa")
         RecipeIngredient.objects.create(recipe=foreign_recipe, raw_material=self.foreign_material,
                                         quantity=Decimal("10.000000"), unit=self.ml)
+        InventoryMovement.objects.create(organization=self.other_org, raw_material=self.foreign_material,
+                                         quantity=Decimal("20.000000"), unit=self.ml,
+                                         movement_type=InventoryMovement.MovementType.INITIAL,
+                                         actor=None, actor_label="seed ficticio",
+                                         source_reference="t14-initial:prep-test-foreign-material-stock:v1")
         foreign = register_preparation(organization=self.other_org, recipe_id=foreign_recipe.pk,
-                                       produced_quantity=1, actor=self.foreign_bartender)
+                                       produced_quantity=1, actor=self.foreign_bartender, idempotency_key=uuid.uuid4())
         self.assertEqual(self.client.get(reverse("preparations:detail", args=[foreign.pk])).status_code, 404)
 
     def test_read_only_recipe_does_not_change_movements_or_balances(self):
@@ -284,3 +363,105 @@ class PreparationTests(TestCase):
         self.assertEqual(prep.produced_quantity, 2)
         snapshot.refresh_from_db()
         self.assertEqual(snapshot.consumed_quantity, Decimal("1400.000000"))
+
+
+class PreparationConcurrencyTests(TransactionTestCase):
+    """Real PostgreSQL connections exercise idempotency and stock row locks."""
+
+    reset_sequences = False
+
+    def setUp(self):
+        self.org = Organization.objects.create(code="i2-concurrency", display_name="Organización concurrente ficticia")
+        self.ml, _ = Unit.objects.get_or_create(
+            code="ml", defaults={"name": "Mililitro", "dimension": "volume",
+                                 "factor_to_base": Decimal("1"), "is_base": True},
+        )
+        User = get_user_model()
+        self.bartender = User.objects.create_user(username="i2-race-bartender", password="not-a-real-secret")
+        self.responsable = User.objects.create_user(username="i2-race-responsable", password="not-a-real-secret")
+        OrganizationMembership.objects.create(organization=self.org, user=self.bartender,
+                                              profile=OrganizationMembership.Profile.BARTENDER)
+        OrganizationMembership.objects.create(organization=self.org, user=self.responsable,
+                                              profile=OrganizationMembership.Profile.RESPONSABLE)
+        self.material = RawMaterial.objects.create(organization=self.org, code="race-material",
+                                                   name="Materia concurrente ficticia", base_unit=self.ml)
+        self.recipe = Recipe.objects.create(organization=self.org, code="race-recipe", name="Receta concurrente ficticia")
+        RecipeIngredient.objects.create(recipe=self.recipe, raw_material=self.material,
+                                        quantity=Decimal("50.000000"), unit=self.ml)
+        InventoryMovement.objects.create(organization=self.org, raw_material=self.material,
+                                         quantity=Decimal("50.000000"), unit=self.ml,
+                                         movement_type=InventoryMovement.MovementType.INITIAL,
+                                         actor=self.responsable, actor_label=self.responsable.username,
+                                         source_reference="prep-test:race-stock")
+
+    def _fixture_teardown(self):
+        from django.db import connection
+        if not connection.settings_dict["NAME"].startswith("test_"):
+            raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
+        tables = (
+            ("inventory_inventorymovement", "inventory_movement_immutable", "inventory_movement_no_truncate"),
+            ("preparations_preparation", "preparation_immutable", "preparation_no_truncate"),
+            ("preparations_preparationconsumption", "preparation_consumption_immutable", "preparation_consumption_no_truncate"),
+        )
+        try:
+            with connection.cursor() as cursor:
+                for table, *triggers in tables:
+                    for trigger in triggers:
+                        cursor.execute(f'ALTER TABLE {table} DISABLE TRIGGER {trigger}')
+            super()._fixture_teardown()
+        finally:
+            with connection.cursor() as cursor:
+                for table, *triggers in tables:
+                    for trigger in triggers:
+                        cursor.execute(f'ALTER TABLE {table} ENABLE TRIGGER {trigger}')
+
+    def _run_two_requests(self, keys, quantities=(1, 1)):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from django.db import close_old_connections, connection
+
+        barrier = Barrier(2)
+
+        def submit(key, quantity):
+            close_old_connections()
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    backend_pid = cursor.fetchone()[0]
+                barrier.wait(timeout=15)
+                org = Organization.objects.get(pk=self.org.pk)
+                actor = get_user_model().objects.get(pk=self.bartender.pk)
+                try:
+                    prep = register_preparation(organization=org, recipe_id=self.recipe.pk,
+                                                produced_quantity=quantity, actor=actor,
+                                                idempotency_key=key)
+                    return ("ok", str(prep.pk), backend_pid, "")
+                except ValidationError as exc:
+                    return ("rejected", None, backend_pid, "; ".join(exc.messages))
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda args: submit(*args), zip(keys, quantities)))
+        self.assertEqual(len({result[2] for result in results}), 2, "Las operaciones deben usar conexiones PostgreSQL independientes.")
+        return results
+
+    def test_simultaneous_replay_with_same_key_creates_one_preparation(self):
+        key = str(uuid.uuid4())
+        results = self._run_two_requests([key, key])
+        self.assertEqual([result[0] for result in results], ["ok", "ok"])
+        self.assertEqual(results[0][1], results[1][1])
+        self.assertEqual(Preparation.objects.count(), 1)
+        self.assertEqual(PreparationConsumption.objects.count(), 1)
+        self.assertEqual(InventoryMovement.objects.filter(movement_type=InventoryMovement.MovementType.CONSUMPTION).count(), 1)
+        self.assertEqual(stock_balance(organization=self.org, material=self.material), Decimal("0.000000"))
+
+    def test_pt_i2_11_only_one_distinct_request_consumes_the_last_50_ml(self):
+        results = self._run_two_requests([str(uuid.uuid4()), str(uuid.uuid4())])
+        self.assertEqual(sorted(result[0] for result in results), ["ok", "rejected"])
+        rejection = next(result[3] for result in results if result[0] == "rejected")
+        self.assertIn("Existencias insuficientes", rejection)
+        self.assertEqual(Preparation.objects.count(), 1)
+        self.assertEqual(PreparationConsumption.objects.count(), 1)
+        self.assertEqual(InventoryMovement.objects.filter(movement_type=InventoryMovement.MovementType.CONSUMPTION).count(), 1)
+        self.assertEqual(stock_balance(organization=self.org, material=self.material), Decimal("0.000000"))

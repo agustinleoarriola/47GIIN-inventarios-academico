@@ -15,6 +15,7 @@ def preparation_create(request):
             preparation = register_preparation(
                 organization=organization, recipe_id=form.cleaned_data["recipe"].pk,
                 produced_quantity=form.cleaned_data["produced_quantity"], actor=request.user,
+                idempotency_key=form.cleaned_data["idempotency_key"],
             )
         except ValidationError as exc:
             form.add_error(None, getattr(exc, "messages", [str(exc)]))
