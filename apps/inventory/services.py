@@ -48,7 +48,13 @@ def stock_balance(*, organization, material):
         raise ValidationError("La materia prima debe pertenecer a la organización consultada.")
     if not Unit.objects.filter(pk=persisted_material["base_unit_id"], is_base=True).exists():
         raise ValidationError("La materia prima no tiene una unidad base canónica válida.")
-    value = InventoryMovement.objects.filter(
+    historical = InventoryMovement.objects.filter(
         organization=organization, raw_material=material
-    ).aggregate(total=Sum("quantity"))["total"]
+    )
+    if historical.exclude(unit_id=persisted_material["base_unit_id"]).exists():
+        raise ValidationError(
+            "El historial contiene movimientos cuya unidad no coincide con la unidad base persistida; "
+            "no se puede calcular un saldo dimensionalmente consistente."
+        )
+    value = historical.aggregate(total=Sum("quantity"))["total"]
     return value if value is not None else Decimal("0.000000")

@@ -5,7 +5,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, transaction
-from django.test import TestCase
+from django.db.models import Sum
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
 from apps.access.models import Organization, OrganizationMembership
@@ -108,6 +109,65 @@ class InventoryMovementTests(TestCase):
         with self.assertRaises(ValidationError):
             stock_balance(organization=self.org, material=material)
 
+    def test_base_unit_cannot_change_after_inventory_exists_and_original_balance_is_preserved(self):
+        movement = self.make_movement(quantity=Decimal("2000.000000"))
+        material = RawMaterial.objects.get(pk=self.material.pk)
+        material.base_unit = self.gram
+        with self.assertRaises(ValidationError) as raised:
+            material.save()
+        self.assertIn("base_unit", raised.exception.message_dict)
+        material.refresh_from_db()
+        movement.refresh_from_db()
+        self.assertEqual(material.base_unit_id, "ml")
+        self.assertEqual(movement.unit_id, "ml")
+        self.assertEqual(movement.quantity, Decimal("2000.000000"))
+        self.assertEqual(stock_balance(organization=self.org, material=material), Decimal("2000.000000"))
+
+    def test_balance_refuses_legacy_movement_with_incompatible_unit_without_combining_values(self):
+        self.make_movement(quantity=Decimal("2000.000000"), source_reference="test:valid:2000")
+        # Simulate a legacy/corrupt row written outside the validated model path.
+        # It is an INSERT, so the immutable-history triggers correctly allow it;
+        # stock_balance must fail closed instead of adding grams to milliliters.
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO inventory_inventorymovement "
+                "(organization_id, raw_material_id, quantity, unit_id, movement_type, occurred_at, "
+                "actor_id, actor_label, source_reference) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s, %s)",
+                [self.org.pk, self.material.pk, Decimal("10.000000"), self.gram.pk,
+                 InventoryMovement.MovementType.IN, self.user.pk, self.user.username,
+                 "test:legacy:wrong-dimension"],
+            )
+        self.assertEqual(InventoryMovement.objects.filter(raw_material=self.material).count(), 2)
+        with self.assertRaisesMessage(ValidationError, "no se puede calcular un saldo dimensionalmente consistente"):
+            stock_balance(organization=self.org, material=self.material)
+        self.assertEqual(
+            InventoryMovement.objects.filter(raw_material=self.material, unit=self.ml)
+            .aggregate(total=Sum("quantity"))["total"],
+            Decimal("2000.000000"),
+        )
+
+    def test_immutable_triggers_allow_atomic_multi_movement_insert_and_rollback(self):
+        with self.assertRaises(RuntimeError):
+            with transaction.atomic():
+                self.make_movement(source_reference="test:preparation:one:line:a")
+                self.make_movement(
+                    raw_material=self.second_material,
+                    source_reference="test:preparation:one:line:b",
+                )
+                raise RuntimeError("rollback de prueba")
+        self.assertEqual(InventoryMovement.objects.count(), 0)
+        with transaction.atomic():
+            self.make_movement(source_reference="test:preparation:two:line:a")
+            self.make_movement(
+                raw_material=self.second_material,
+                source_reference="test:preparation:two:line:b",
+            )
+        self.assertEqual(InventoryMovement.objects.count(), 2)
+        self.assertEqual(stock_balance(organization=self.org, material=self.material), Decimal("250.125000"))
+        self.assertEqual(stock_balance(organization=self.org, material=self.second_material), Decimal("250.125000"))
+
     def test_actor_must_have_active_responsable_membership(self):
         with self.assertRaises(ValidationError):
             self.make_movement(actor=self.bartender)
@@ -203,3 +263,113 @@ class InventoryMovementTests(TestCase):
         self.assertEqual(response.status_code, 302)
         after = (InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.material))
         self.assertEqual(after, before)
+
+
+class InventoryMovementTransactionTests(TransactionTestCase):
+    """Exercises future multi-row writes using real commit/rollback boundaries."""
+
+    reset_sequences = False
+
+    def setUp(self):
+        self.org = Organization.objects.create(code="transaction-stock", display_name="Organización transaccional ficticia")
+        self.ml, _ = Unit.objects.get_or_create(
+            code="ml",
+            defaults={"name": "Mililitro", "dimension": "volume", "factor_to_base": Decimal("1"), "is_base": True},
+        )
+        self.material = RawMaterial.objects.create(
+            organization=self.org, code="transaction-material", name="Materia transaccional ficticia", base_unit=self.ml,
+        )
+        self.second_material = RawMaterial.objects.create(
+            organization=self.org, code="transaction-material-b", name="Segunda materia ficticia", base_unit=self.ml,
+        )
+        self.user = get_user_model().objects.create_user(username="transaction-responsable")
+        OrganizationMembership.objects.create(
+            organization=self.org, user=self.user, profile=OrganizationMembership.Profile.RESPONSABLE,
+        )
+
+    def _fixture_teardown(self):
+        # Django's PostgreSQL TransactionTestCase cleanup uses TRUNCATE, which
+        # correctly fires the production immutability trigger. Only the isolated
+        # test database's teardown may suspend these triggers; they remain active
+        # for the complete test body and are restored even if flush raises.
+        from django.db import connection
+        database_name = connection.settings_dict["NAME"]
+        if not database_name.startswith("test_"):
+            raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_immutable")
+                cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_no_truncate")
+            super()._fixture_teardown()
+        finally:
+            with connection.cursor() as cursor:
+                cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_immutable")
+                cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_no_truncate")
+
+    def test_postgres_triggers_allow_transactional_multi_line_insert_and_rollback(self):
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT tgname FROM pg_trigger WHERE tgrelid = 'inventory_inventorymovement'::regclass "
+                "AND NOT tgisinternal AND tgenabled = 'O' ORDER BY tgname"
+            )
+            self.assertEqual([row[0] for row in cursor.fetchall()], [
+                "inventory_movement_immutable", "inventory_movement_no_truncate",
+            ])
+
+        with self.assertRaises(RuntimeError):
+            with transaction.atomic():
+                record_movement(
+                    organization=self.org, material=self.material, actor=self.user,
+                    quantity=Decimal("700.000000"), movement_type=InventoryMovement.MovementType.IN,
+                    source_reference="prep:rollback:movement:line-a",
+                )
+                record_movement(
+                    organization=self.org, material=self.second_material, actor=self.user,
+                    quantity=Decimal("300.000000"), movement_type=InventoryMovement.MovementType.IN,
+                    source_reference="prep:rollback:movement:line-b",
+                )
+                raise RuntimeError("fallo simulado para confirmar rollback atómico")
+        self.assertEqual(InventoryMovement.objects.count(), 0)
+
+        with transaction.atomic():
+            record_movement(
+                organization=self.org, material=self.material, actor=self.user,
+                quantity=Decimal("700.000000"), movement_type=InventoryMovement.MovementType.IN,
+                source_reference="prep:committed:movement:line-a",
+            )
+            record_movement(
+                organization=self.org, material=self.second_material, actor=self.user,
+                quantity=Decimal("300.000000"), movement_type=InventoryMovement.MovementType.IN,
+                source_reference="prep:committed:movement:line-b",
+            )
+        self.assertEqual(InventoryMovement.objects.count(), 2)
+
+    def test_postgres_immutability_triggers_do_not_block_concurrent_event_inserts(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from django.db import close_old_connections
+
+        barrier = Barrier(2)
+
+        def insert_event(reference, quantity):
+            close_old_connections()
+            try:
+                barrier.wait(timeout=10)
+                return record_movement(
+                    organization=self.org, material=self.material, actor=self.user,
+                    quantity=Decimal(quantity), movement_type=InventoryMovement.MovementType.IN,
+                    source_reference=reference,
+                ).pk
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            ids = list(pool.map(
+                lambda values: insert_event(*values),
+                [("prep:parallel:movement:line-a", "10.000000"),
+                 ("prep:parallel:movement:line-b", "20.000000")],
+            ))
+        self.assertEqual(len(set(ids)), 2)
+        self.assertEqual(InventoryMovement.objects.filter(raw_material=self.material).count(), 2)
+        self.assertEqual(stock_balance(organization=self.org, material=self.material), Decimal("30.000000"))

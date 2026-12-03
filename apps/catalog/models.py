@@ -52,14 +52,18 @@ class RawMaterial(models.Model):
         # Organization is the tenant boundary: moving a persisted material would
         # invalidate references from recipes and other organization-scoped data.
         if self.pk:
-            persisted_org_id = (
+            persisted = (
                 type(self).objects.filter(pk=self.pk)
-                .values_list("organization_id", flat=True)
+                .values("organization_id", "base_unit_id")
                 .first()
             )
-            if persisted_org_id is not None and persisted_org_id != self.organization_id:
+            if persisted is not None and persisted["organization_id"] != self.organization_id:
                 raise ValidationError({
                     "organization": "No se puede cambiar la organización de una materia prima existente."
+                })
+            if persisted is not None and persisted["base_unit_id"] != self.base_unit_id:
+                raise ValidationError({
+                    "base_unit": "No se puede cambiar la unidad base de una materia prima existente."
                 })
         self.full_clean()
         return super().save(*args, **kwargs)
