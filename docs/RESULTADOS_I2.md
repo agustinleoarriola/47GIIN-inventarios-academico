@@ -2,6 +2,12 @@
 
 **Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Commit de código verificado:** `2ac1a849fecf4db277a8b333575acc595faab6b4`. **PR:** [#24](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/24), abierta. **Estado de T17:** In Progress y pendiente de revisión final; no se cierra HU-I2-03.
 
+## Revisión técnica y funcional independiente
+
+El tutor principal comunicó una revisión independiente del commit `05c76d3` sobre PostgreSQL 16.2: 115/115 pruebas superadas, 31 migraciones, dependencias correctas, `manage.py check` sin incidencias y ninguna migración pendiente. También confirmó GitHub Actions satisfactorio con PostgreSQL 17.12. Estos resultados pertenecen a la ejecución del tutor y no se atribuyen a la sesión local descrita arriba.
+
+La comprobación funcional HTTP independiente registró dos cócteles ficticios. Se descontaron exactamente 140 ml de concentrado y 10 ml de esencia; los saldos finales comunicados fueron 1860 ml y 490 ml. La repetición de la misma solicitud no duplicó consumos. Una solicitud que excedía las existencias fue rechazada sin alterar saldos, y se verificaron los permisos por perfil. La vista de detalle de una preparación muestra los consumos y sus referencias históricas; no presenta el saldo restante. Para consultar saldos se utiliza el comando de solo lectura `python manage.py show_i2_demo_stock`.
+
 ## Alcance verificado y limitación del incremento
 
 La comprobación cubre los criterios de I2 definidos para T11–T17, sobre la aplicación Django y PostgreSQL. Es una verificación del incremento implementado, no una declaración de cumplimiento integral de PB-007, PB-008, PB-010, PB-019–PB-032, PB-041–PB-043 o PB-046 ni del alcance global aprobado. Proveedores, compras, solicitudes de reposición y otros módulos globales continúan fuera de I2.
@@ -80,9 +86,48 @@ python manage.py seed_i2_demo
 python manage.py runserver
 ```
 
-`seed_i1_demo` imprime las contraseñas aleatorias una sola vez cuando crea las tres cuentas; no se escriben en Git. Guardar la salida localmente de forma privada para la demo. Las rutas principales son `/accounts/login/`, `/catalogo/`, `/recetas/` y `/preparaciones/`. Para registrar una preparación, iniciar sesión con la cuenta ficticia Bartender y usar la receta «Cóctel académico ficticio». Reiniciar la carga de stock inicial en una base usada no repone inventario ni borra historia; la carga se limita a detectar si esas referencias ya existen.
+`seed_i1_demo` imprime las contraseñas aleatorias una sola vez cuando crea las tres cuentas; no se escriben en Git. Guardar la salida localmente de forma privada para la demo. Las rutas principales son `/accounts/login/`, `/catalogo/`, `/recetas/`, `/preparaciones/` y el formulario de alta `/preparaciones/alta/`. Para registrar una preparación, iniciar sesión con la cuenta ficticia Bartender y usar la receta «Cóctel académico ficticio». El detalle `/preparaciones/<uuid>/` presenta la preparación, los consumos y las referencias asociadas; no muestra saldos restantes. Consultar los saldos con `python manage.py show_i2_demo_stock`. Reiniciar la carga de stock inicial en una base usada no repone inventario ni borra historia; la carga se limita a detectar si esas referencias ya existen.
 
-No se adjuntan capturas de navegador desde esta sesión. Se inició Django local y `/accounts/login/` respondió HTTP 200, pero el navegador remoto devolvió `Missing or invalid bearer token` al intentar llegar al servidor local; no comparte la red del entorno de pruebas. Para evidencias visuales, en el Mac inicia la demo con los comandos anteriores y usa `Cmd+Shift+5` (ventana o área) o `Cmd+Shift+4`. Captura: (1) login, sin credenciales visibles; (2) catálogo con las dos materias primas y equivalencias; (3) receta «Cóctel académico ficticio» con sus ingredientes; (4) formulario de nueva preparación como Bartender; (5) detalle resultante con consumos/saldos. Para denegaciones, captura el resultado del Bartender al intentar modificar catálogo/recetas y un intento anónimo redirigido al login. No muestres la terminal cuando `seed_i1_demo` imprima las contraseñas.
+### Actualizar una instalación local de I1 a I2 en macOS, conservando I1
+
+La forma de preservar el entorno I1 es clonar la rama de T17 en una carpeta nueva. No reutilices ni sobrescribas la carpeta, el `.env`, el entorno virtual ni el volumen Docker de I1. La carpeta nueva genera además un proyecto Compose independiente; se reserva el puerto `5433` para su PostgreSQL.
+
+En Terminal, desde el directorio que contiene la instalación I1, ejecuta:
+
+```sh
+cd ..
+git clone --branch test/t17-integrated-verification https://github.com/agustinleoarriola/47GIIN-inventarios-academico.git 47GIIN-I2-demo
+cd 47GIIN-I2-demo
+cp .env.example .env
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Edita únicamente el nuevo `.env` con un editor local. Conserva los nombres de variables que ya trae `.env.example`, y asigna una base, usuario y contraseña de desarrollo propios; establece `DB_PORT=5433`. Genera una clave Django local con `openssl rand -hex 32` y pega el resultado solo en este archivo. No compartas ni subas `.env`. Antes de iniciar servicios, confirma que la instalación antigua sigue intacta y que el puerto 5433 está libre. Luego, desde `47GIIN-I2-demo`:
+
+```sh
+export COMPOSE_PROJECT_NAME=47giin-i2-demo
+docker compose config --quiet
+docker compose up -d --wait db
+set -a
+. ./.env
+set +a
+python manage.py migrate --noinput
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py seed_i1_demo
+python manage.py seed_i1_catalog
+python manage.py seed_i2_initial_stock
+python manage.py seed_i2_demo
+python manage.py show_i2_demo_stock
+python manage.py runserver 127.0.0.1:8000
+```
+
+`seed_i1_demo` puede mostrar las credenciales ficticias al crearlas; guárdalas fuera del repositorio. La consulta de saldos es de solo lectura. En otra terminal, abre `http://127.0.0.1:8000/accounts/login/`; el alta de preparación está en `http://127.0.0.1:8000/preparaciones/alta/`. Las cargas seed son idempotentes, pero `seed_i2_initial_stock` no repone saldos en una base ya utilizada. No ejecutes `docker compose down -v`: conserva la carpeta y el volumen nuevos si quieres mantener la base I2. La instalación I1 y su volumen no necesitan detenerse ni modificarse.
+
+No se adjuntan capturas de navegador desde esta sesión. Se inició Django local y `/accounts/login/` respondió HTTP 200, pero el navegador remoto devolvió `Missing or invalid bearer token` al intentar llegar al servidor local; no comparte la red del entorno de pruebas. Para evidencias visuales, en el Mac inicia la demo con los comandos anteriores y usa `Cmd+Shift+5` (ventana o área) o `Cmd+Shift+4`. Captura: (1) login, sin credenciales visibles; (2) catálogo con las dos materias primas y equivalencias; (3) receta «Cóctel académico ficticio» con sus ingredientes; (4) formulario de preparación en `/preparaciones/alta/` como Bartender; (5) detalle resultante con consumos y referencias históricas; y (6) salida de `show_i2_demo_stock` en Terminal para evidenciar los saldos. Para denegaciones, captura el resultado del Bartender al intentar modificar catálogo/recetas y un intento anónimo redirigido al login. No muestres la terminal cuando `seed_i1_demo` imprima las contraseñas.
 
 ## Incidencias, límites y seguimiento
 
