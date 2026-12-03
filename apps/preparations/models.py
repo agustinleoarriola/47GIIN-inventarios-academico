@@ -42,7 +42,7 @@ class PreparationConsumption(models.Model):
     recipe_unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="preparation_consumptions")
     consumed_quantity = ExactDecimalField(max_digits=24, decimal_places=6)
     base_unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="preparation_base_consumptions")
-    movement = models.OneToOneField(InventoryMovement, on_delete=models.PROTECT, related_name="preparation_consumption", null=True, blank=True)
+    movement = models.OneToOneField(InventoryMovement, on_delete=models.PROTECT, related_name="preparation_consumption")
 
     class Meta:
         ordering = ("id",)

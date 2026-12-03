@@ -7,7 +7,7 @@ from django.urls import reverse
 from apps.access.models import Organization, OrganizationMembership
 from apps.catalog.models import RawMaterial
 from apps.inventory.models import InventoryMovement
-from apps.inventory.services import stock_balance
+from apps.inventory.services import record_movement, stock_balance
 from apps.recipes.models import Recipe, RecipeIngredient
 from apps.units.models import Unit
 from .models import Preparation, PreparationConsumption
@@ -85,6 +85,24 @@ class PreparationTests(TestCase):
     def test_inactive_membership_and_organization_deny(self):
         OrganizationMembership.objects.filter(user=self.bartender, organization=self.org).update(is_active=False)
         with self.assertRaises(PermissionDenied): self.run_prep(1)
+
+    def test_bartender_cannot_use_general_movement_writer(self):
+        with self.assertRaises(PermissionDenied):
+            record_movement(organization=self.org, material=self.water, actor=self.bartender,
+                            quantity=Decimal("1.000000"),
+                            movement_type=InventoryMovement.MovementType.OUT,
+                            source_reference="prep:forbidden-general-writer")
+
+    def test_consumption_snapshot_requires_linked_movement(self):
+        prep = Preparation.objects.create(organization=self.org, recipe=self.recipe,
+                                          produced_quantity=1, actor=self.bartender)
+        snapshot = PreparationConsumption(
+            preparation=prep, ingredient=self.water_line, material=self.water,
+            recipe_quantity=Decimal("0.700000"), recipe_unit=self.liter,
+            consumed_quantity=Decimal("700.000000"), base_unit=self.ml,
+        )
+        with self.assertRaises(ValidationError):
+            snapshot.save()
 
     def test_failure_after_first_movement_rolls_back_everything(self):
         before_preps = Preparation.objects.count()

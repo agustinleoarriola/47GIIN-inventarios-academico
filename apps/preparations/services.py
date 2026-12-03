@@ -51,7 +51,7 @@ def register_preparation(*, organization, recipe_id, produced_quantity, actor):
             recipe_unit=ingredient.unit, consumed_quantity=quantity,
             base_unit=ingredient.raw_material.base_unit,
         )
-        line.full_clean()
+        line.full_clean(exclude=("movement",))
         movement = record_preparation_consumption(
             organization=organization, material=ingredient.raw_material,
             actor=actor, quantity=quantity,
