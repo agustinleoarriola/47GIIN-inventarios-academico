@@ -13,7 +13,7 @@ from apps.inventory.models import InventoryMovement
 from apps.inventory.services import record_movement, stock_balance
 from apps.recipes.models import Recipe, RecipeIngredient
 from apps.units.models import Unit
-from .models import Preparation, PreparationConsumption
+from .models import Preparation, PreparationConsumption, PreparationRequest
 from .services import register_preparation
 
 
@@ -530,6 +530,7 @@ class PreparationConcurrencyTests(TransactionTestCase):
         self.assertIn("Existencias insuficientes", rejection)
         self.assertEqual(Preparation.objects.filter(recipe__in=(first_recipe, second_recipe)).count(), 1)
         self.assertEqual(PreparationConsumption.objects.filter(material=shared).count(), 1)
+        self.assertEqual(PreparationRequest.objects.filter(organization=self.org).count(), 1)
         self.assertEqual(
             InventoryMovement.objects.filter(
                 raw_material=shared,
