@@ -136,6 +136,7 @@ erDiagram
         bigint raw_material_id FK
         numeric quantity
         string unit_code FK
+        boolean is_active
     }
 ~~~
 
@@ -143,7 +144,7 @@ erDiagram
 
 Antes de guardar un ingrediente, el modelo vuelve a leer de PostgreSQL la receta, la materia prima y la unidad, y valida que receta y material pertenezcan a la misma organización y que la materia esté activa al crear o cambiar la asociación. Para una materia prima inactiva, compara el par persistido `(recipe_id, raw_material_id)` con el par propuesto: permite actualizar otros campos sin alterar la referencia histórica, pero rechaza crearla, reasignarla o trasladarla a otra receta. `Recipe.save()` y `RawMaterial.save()` impiden cambiar la organización después de crear el registro. Estas reglas entre filas se validan en la capa ORM: `QuerySet.update()`, `bulk_create` o SQL directo pueden omitirlas; la aplicación debe usar las rutas validadas. La unicidad y la cantidad positiva sí tienen restricciones relacionales; no se afirma que la base de datos imponga por sí sola todas las reglas de pertenencia o dimensión.
 
-La clave foránea de ingrediente a materia prima usa `PROTECT`: una baja lógica (`RawMaterial.is_active=False`) conserva la fila y la referencia histórica; no se permite su borrado físico mientras una receta la use. T12 no define versiones de recetas, instrucciones de preparación, saldos ni movimientos.
+La clave foránea de ingrediente a materia prima usa `PROTECT`: una baja lógica (`RawMaterial.is_active=False`) conserva la fila y la referencia histórica; no se permite su borrado físico mientras una receta la use. La unicidad de materia prima por receta se aplica a componentes activos; así una composición puede retirar una línea y añadir posteriormente una nueva línea activa sin sustituir el registro histórico. T12 no define versiones de recetas, instrucciones de preparación, saldos ni movimientos.
 
 La implementación está en `apps/recipes/models.py` y `apps/recipes/migrations/`; resultados y límites en [RESULTADOS_T12.md](RESULTADOS_T12.md). PB-008 integral, CRUD de recetas y normalización del modelo completo siguen pendientes.
 
@@ -168,7 +169,7 @@ El detalle de inactivos queda consultable dentro de la organización para preser
 
 ## T13 — capa de gestión de recetas (02/12/2026)
 
-T13 reutiliza sin cambios de esquema las tablas `Recipe` y `RecipeIngredient` introducidas en T12. No se crea una migración nueva: formularios y vistas aplican las restricciones del modelo, resuelven objetos dentro de la organización autorizada y realizan únicamente operaciones de catálogo de recetas/componentes. La baja de receta es lógica y conserva sus ingredientes. La consulta y edición no escriben saldos ni movimientos. T14 añade ahora el libro de movimientos descrito abajo, sin alterar la receta ni sus ingredientes.
+T13 reutiliza inicialmente las tablas `Recipe` y `RecipeIngredient` introducidas en T12. En la corrección de T15, `RecipeIngredient.is_active` permite retirar lógicamente un componente utilizado sin borrar su relación histórica; el detalle lo identifica como retirado y ya no ofrece acciones de edición/borrado. Las nuevas preparaciones filtran componentes activos. Esta ampliación conserva el criterio de T13 de retirar un ingrediente de la composición de trabajo y evita el error de FK protegida cuando hay consumos previos. La consulta y edición de recetas no escriben saldos ni movimientos.
 
 
 ## T14 — libro de movimientos y stock inicial (02/12/2026)
@@ -202,4 +203,51 @@ El saldo no se copia en una tabla: se deriva como `SUM(quantity)` de los movimie
 
 La inmutabilidad queda protegida en las rutas ordinarias por `save`, `delete` y un `QuerySet` que rechaza actualización/eliminación masiva; PostgreSQL añade triggers que rechazan `UPDATE`, `DELETE` y `TRUNCATE`. Un administrador con privilegios para desactivar/eliminar triggers, alterar el esquema o restaurar datos puede evadir esas barreras. El `QuerySet.update()` de `RawMaterial` puede omitir el bloqueo de cambio de unidad base del `save()`; SQL directo también puede hacerlo. El saldo detecta movimientos históricos con unidad discordante y no los agrega, pero no repara los datos. Las reglas entre tablas (organización, unidad base y membresía/rol del actor) se validan en aplicación, no por una restricción relacional PostgreSQL: escrituras SQL directas de inserción pueden omitirlas. Las rutas válidas son el servicio `record_movement` (Responsable de barra con membresía activa) y el comando de gestión restringido para el stock inicial de demostración; no hay endpoint HTTP de movimientos en T14.
 
-La consulta y edición de recetas no generan movimientos ni alteran este saldo. Los triggers no bloquean `INSERT`, por lo que permiten varias líneas de movimiento dentro de `transaction.atomic()`; un rollback revierte el conjunto, comprobado mediante `TransactionTestCase`. Como Django usa `TRUNCATE` para limpiar una prueba transaccional, el helper de test solo desactiva esos triggers durante el flush de una base `test_*` y los restaura en `finally`; durante el cuerpo de prueba y en producción permanecen activos. Las escrituras futuras deben conservar el camino validado del modelo/servicio y no usar el `bulk_create` bloqueado del manager. Para concurrencia en T15/T16, el diseño deberá bloquear las materias primas afectadas antes de consultar/validar existencias y apoyarse en la unicidad por organización/referencia de evento; una preparación puede compartir un identificador de origen agrupador, con referencia individual por movimiento. Los errores transaccionales de restricciones deben manejarse fuera del bloque fallido o con savepoint para no dejar la transacción inutilizable. Las correcciones históricas deberán registrarse como movimientos compensatorios. La implementación, pruebas y límites se detallan en [RESULTADOS_T14.md](RESULTADOS_T14.md).
+La consulta y edición de recetas no generan movimientos ni alteran este saldo. Los triggers no bloquean `INSERT`, por lo que permiten varias líneas de movimiento dentro de `transaction.atomic()`; un rollback revierte el conjunto, comprobado mediante `TransactionTestCase`. Como Django usa `TRUNCATE` para limpiar una prueba transaccional, el helper de test solo desactiva esos triggers durante el flush de una base `test_*` y los restaura en `finally`; durante el cuerpo de prueba y en producción permanecen activos. Las escrituras futuras deben conservar el camino validado del modelo/servicio y no usar el `bulk_create` bloqueado del manager. Para concurrencia en T16, el diseño deberá bloquear las materias primas afectadas antes de consultar/validar existencias y apoyarse en la unicidad por organización/referencia de evento; una preparación puede compartir un identificador de origen agrupador, con referencia individual por movimiento. Los errores transaccionales de restricciones deben manejarse fuera del bloque fallido o con savepoint para no dejar la transacción inutilizable. Las correcciones históricas deberán registrarse como movimientos compensatorios. La implementación, pruebas y límites se detallan en [RESULTADOS_T14.md](RESULTADOS_T14.md).
+
+## T15 — preparación y snapshot de consumos (03/12/2026)
+
+El submodelo T15 añade `Preparation` y `PreparationConsumption`. Una preparación pertenece a una organización y receta, registra cantidad entera producida, instante y usuario actor. Cada `PreparationConsumption` representa una línea aplicada y conserva cantidad/unidad definidas en la receta, cantidad decimal exacta consumida en unidad base, materia prima y una relación uno a uno al movimiento negativo. El UUID de la preparación agrupa la operación y la referencia de cada movimiento es individual (`prep:<preparation-id>:line:<consumption-id>:ingredient:<ingredient-id>`), por lo que los eventos no colisionan con la unicidad organizativa de T14. Las FK con `PROTECT` conservan la evidencia y evitan borrar materias primas, recetas o movimientos referenciados. Los ingredientes se retiran lógicamente, conservando el snapshot y sin intervenir en futuras preparaciones.
+
+~~~mermaid
+erDiagram
+    ORGANIZATION ||--o{ PREPARATION : owns
+    RECIPE ||--o{ PREPARATION : produces
+    AUTH_USER ||--o{ PREPARATION : performs
+    PREPARATION ||--|{ PREPARATION_CONSUMPTION : snapshots
+    RECIPE_INGREDIENT ||--o{ PREPARATION_CONSUMPTION : source
+    RAW_MATERIAL ||--o{ PREPARATION_CONSUMPTION : consumed
+    INVENTORY_MOVEMENT ||--o| PREPARATION_CONSUMPTION : records
+
+    PREPARATION {
+        uuid id PK
+        bigint organization_id FK
+        bigint recipe_id FK
+        integer produced_quantity
+        datetime occurred_at
+        bigint actor_id FK
+    }
+    PREPARATION_CONSUMPTION {
+        uuid id PK
+        uuid preparation_id FK
+        bigint ingredient_id FK
+        bigint material_id FK
+        numeric recipe_quantity
+        string recipe_unit_id FK
+        numeric consumed_quantity
+        string base_unit_id FK
+        bigint movement_id FK unique
+    }
+    RECIPE_INGREDIENT {
+        bigint id PK
+        bigint recipe_id FK
+        bigint raw_material_id FK
+        numeric quantity
+        string unit_id FK
+        boolean is_active
+    }
+~~~
+
+`register_preparation` convierte cada cantidad de ingrediente mediante el servicio Decimal existente, multiplica por las unidades producidas, valida que el resultado cabe exactamente en `NUMERIC(24,6)` y, dentro de una única transacción, persiste preparación, movimiento por material y snapshot asociado. Una restricción única por `(preparation_id, ingredient_id)` impide registrar dos veces una línea dentro de la misma preparación. La preparación recibe UUID nuevo y contexto interno de registro solo durante la ejecución de `register_preparation`; su `save()` y `bulk_create()` rechazan la creación ordinaria externa. La escritura dedicada de movimientos requiere el mismo contexto activo y UUID: relee preparación e ingrediente desde PostgreSQL, comprueba organización, actor, perfil activo, receta, materia prima, unidad y cantidad, y enlaza movimiento/snapshot en esa misma transacción. Por ello, editar la receta después no permite agregar consumos a una preparación histórica; la referencia `prep:` por sí sola no autoriza una deducción. Las preparaciones y snapshots rechazan cambios/borrados mediante modelos y triggers PostgreSQL para `UPDATE`, `DELETE` y `TRUNCATE`. SQL directo de inserción puede crear filas incompletas porque los triggers no imponen todas las reglas entre tablas, pero no puede utilizar el servicio normal de consumo sin el contexto de registro activo; un administrador con privilegios puede alterar los triggers o el esquema. Una modificación posterior de la receta no reescribe el snapshot ni el movimiento inmutable. El servicio autoriza solo membresías activas de Bartender; `record_movement` sigue restringido a Responsable. T15 aún no valida stock suficiente, idempotencia de solicitudes entre preparaciones ni concurrencia: son criterios de T16 y permanecen pendientes.
+
+Los triggers protegen escrituras ORM masivas y SQL directo de actualización, borrado y truncado. No cubren inserciones SQL directas ni cambios de esquema ejecutados por un administrador con privilegios para desactivar triggers; las relaciones entre organización, actor, líneas y movimientos se validan en el camino de aplicación. El helper transaccional solo desactiva esos triggers al limpiar una base aislada cuyo nombre empieza por `test_` y los restaura en `finally`; durante el cuerpo de prueba y en producción permanecen activos.

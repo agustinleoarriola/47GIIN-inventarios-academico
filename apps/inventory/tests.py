@@ -300,11 +300,19 @@ class InventoryMovementTransactionTests(TransactionTestCase):
             with connection.cursor() as cursor:
                 cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_immutable")
                 cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_no_truncate")
+                cursor.execute("ALTER TABLE preparations_preparation DISABLE TRIGGER preparation_immutable")
+                cursor.execute("ALTER TABLE preparations_preparation DISABLE TRIGGER preparation_no_truncate")
+                cursor.execute("ALTER TABLE preparations_preparationconsumption DISABLE TRIGGER preparation_consumption_immutable")
+                cursor.execute("ALTER TABLE preparations_preparationconsumption DISABLE TRIGGER preparation_consumption_no_truncate")
             super()._fixture_teardown()
         finally:
             with connection.cursor() as cursor:
                 cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_immutable")
                 cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_no_truncate")
+                cursor.execute("ALTER TABLE preparations_preparation ENABLE TRIGGER preparation_immutable")
+                cursor.execute("ALTER TABLE preparations_preparation ENABLE TRIGGER preparation_no_truncate")
+                cursor.execute("ALTER TABLE preparations_preparationconsumption ENABLE TRIGGER preparation_consumption_immutable")
+                cursor.execute("ALTER TABLE preparations_preparationconsumption ENABLE TRIGGER preparation_consumption_no_truncate")
 
     def test_postgres_triggers_allow_transactional_multi_line_insert_and_rollback(self):
         from django.db import connection

@@ -10,5 +10,6 @@ urlpatterns = [
     path("acceso/", include("apps.access.urls")),
     path("catalogo/", include("apps.catalog.urls")),
     path("recetas/", include("apps.recipes.urls")),
+    path("preparaciones/", include("apps.preparations.urls")),
 ]
 

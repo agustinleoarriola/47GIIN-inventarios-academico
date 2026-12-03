@@ -68,12 +68,15 @@ class RecipeIngredient(models.Model):
     unit = models.ForeignKey(
         Unit, on_delete=models.PROTECT, related_name="recipe_ingredients"
     )
+    # Retirada lógica: las preparaciones pueden conservar una FK histórica.
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ("recipe_id", "raw_material__code")
         constraints = [
             models.UniqueConstraint(
-                fields=("recipe", "raw_material"), name="uniq_material_recipe"
+                fields=("recipe", "raw_material"), condition=Q(is_active=True),
+                name="uniq_active_material_recipe"
             ),
             models.CheckConstraint(
                 condition=Q(quantity__gt=Decimal("0")),
@@ -141,6 +144,14 @@ class RecipeIngredient(models.Model):
         # bulk_create and direct SQL bypass model validation and are not used here.
         self.full_clean()
         return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        # Conservar la fila permite reconstruir snapshots de preparaciones.
+        if self.pk and type(self).objects.filter(pk=self.pk).exists():
+            self.is_active = False
+            self.save(update_fields=["is_active"])
+            return (0, {})
+        return super().delete(*args, **kwargs)
 
     def __str__(self):
         return f"{self.quantity} {self.unit.code} — {self.raw_material.name}"

@@ -1,5 +1,7 @@
 """Libro histórico e inmutable de movimientos; el saldo se deriva del libro."""
 from decimal import Decimal
+from contextvars import ContextVar
+from contextlib import contextmanager
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -13,6 +15,17 @@ from apps.units.exceptions import UnitConversionError
 from apps.units.fields import ExactDecimalField
 from apps.units.models import Unit
 from apps.units.services import convert_quantity
+
+_PREPARATION_CONSUMPTION_WRITE = ContextVar("preparation_consumption_write", default=False)
+
+
+@contextmanager
+def preparation_consumption_write_context():
+    token = _PREPARATION_CONSUMPTION_WRITE.set(True)
+    try:
+        yield
+    finally:
+        _PREPARATION_CONSUMPTION_WRITE.reset(token)
 
 
 class ImmutableMovementQuerySet(models.QuerySet):
@@ -42,6 +55,7 @@ class InventoryMovement(models.Model):
         INITIAL = "initial", "Stock inicial"
         IN = "in", "Entrada"
         OUT = "out", "Salida"
+        CONSUMPTION = "consumption", "Consumo de preparación"
         ADJUSTMENT = "adjustment", "Ajuste"
 
     organization = models.ForeignKey(
@@ -79,7 +93,7 @@ class InventoryMovement(models.Model):
                 name="movement_in_positive",
             ),
             models.CheckConstraint(
-                condition=(~Q(movement_type="out") | Q(quantity__lt=Decimal("0"))),
+                condition=(~Q(movement_type__in=("out", "consumption")) | Q(quantity__lt=Decimal("0"))),
                 name="movement_out_negative",
             ),
             models.UniqueConstraint(
@@ -115,10 +129,16 @@ class InventoryMovement(models.Model):
                 user__is_active=True,
                 is_active=True,
                 organization__is_active=True,
-                profile=OrganizationMembership.Profile.RESPONSABLE,
-            ).exists()
-            if not member:
-                raise ValidationError({"actor": "El actor debe tener una membresía activa de Responsable de barra en esta organización."})
+            ).values_list("profile", flat=True).first()
+            is_responsable = member == OrganizationMembership.Profile.RESPONSABLE
+            is_preparation = (
+                self.movement_type == self.MovementType.CONSUMPTION
+                and _PREPARATION_CONSUMPTION_WRITE.get()
+                and self._matches_preparation_record(material)
+                and member == OrganizationMembership.Profile.BARTENDER
+            )
+            if not (is_responsable or is_preparation):
+                raise ValidationError({"actor": "El actor requiere membresía activa autorizada para este movimiento."})
         elif self.movement_type != self.MovementType.INITIAL or not self.source_reference.startswith("t14-initial:"):
             raise ValidationError({"actor": "Solo la carga inicial controlada puede registrarse sin un actor humano."})
         if self.quantity is None:
@@ -129,12 +149,46 @@ class InventoryMovement(models.Model):
             raise ValidationError({"quantity": "La cantidad del movimiento no puede ser cero."})
         if self.movement_type in (self.MovementType.INITIAL, self.MovementType.IN) and self.quantity < 0:
             raise ValidationError({"quantity": "Los movimientos de entrada requieren una cantidad positiva."})
-        if self.movement_type == self.MovementType.OUT and self.quantity > 0:
-            raise ValidationError({"quantity": "Los movimientos de salida requieren una cantidad negativa."})
+        if self.movement_type in (self.MovementType.OUT, self.MovementType.CONSUMPTION) and self.quantity > 0:
+            raise ValidationError({"quantity": "Los movimientos de salida y consumo requieren una cantidad negativa."})
         try:
             convert_quantity(self.quantity.copy_abs(), unit, material.base_unit)
         except (UnitConversionError, TypeError, ValueError) as exc:
             raise ValidationError({"quantity": f"La cantidad debe ser exacta y representable: {exc}"}) from exc
+
+    def _matches_preparation_record(self, material):
+        """Only a movement matching an actual, authorized preparation may be consumed."""
+        import re
+        from apps.preparations.models import Preparation
+        from apps.recipes.models import RecipeIngredient
+        from apps.units.services import convert_quantity
+
+        match = re.fullmatch(r"prep:([0-9a-fA-F-]{36}):line:([0-9a-fA-F-]{36}):ingredient:(\d+)", self.source_reference or "")
+        if not match:
+            return False
+        preparation_id, _consumption_id, ingredient_id = match.groups()
+        prep = Preparation.objects.filter(pk=preparation_id).values(
+            "organization_id", "recipe_id", "actor_id", "produced_quantity"
+        ).first()
+        ingredient = RecipeIngredient.objects.filter(
+            pk=ingredient_id, is_active=True
+        ).values("recipe_id", "raw_material_id", "quantity", "unit_id").first()
+        if not prep or not ingredient:
+            return False
+        if (prep["organization_id"] != self.organization_id or prep["actor_id"] != self.actor_id or
+                ingredient["recipe_id"] != prep["recipe_id"] or
+                ingredient["raw_material_id"] != self.raw_material_id or
+                material.organization_id != self.organization_id or
+                material.base_unit_id != self.unit_id):
+            return False
+        try:
+            recipe_unit = Unit.objects.get(pk=ingredient["unit_id"])
+            expected = convert_quantity(ingredient["quantity"], recipe_unit, material.base_unit)
+            expected *= prep["produced_quantity"]
+            expected = convert_quantity(expected, material.base_unit, material.base_unit)
+        except (UnitConversionError, TypeError, ValueError):
+            return False
+        return self.quantity == -expected
 
     def save(self, *args, **kwargs):
         if self.pk and type(self).objects.filter(pk=self.pk).exists():

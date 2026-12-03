@@ -353,7 +353,9 @@ class RecipeCrudTests(TestCase):
         self.assertEqual(ingredient.quantity, Decimal("50.000000"))
         response = self.client.post(reverse("recipes:ingredient_delete", args=[recipe.pk, ingredient.pk]))
         self.assertRedirects(response, reverse("recipes:recipe_detail", args=[recipe.pk]))
-        self.assertFalse(RecipeIngredient.objects.filter(pk=ingredient.pk).exists())
+        ingredient.refresh_from_db()
+        self.assertFalse(ingredient.is_active)
+        self.assertTrue(RecipeIngredient.objects.filter(pk=ingredient.pk).exists())
 
     def test_invalid_component_amount_precision_and_dimension_do_not_persist(self):
         recipe = self.create_recipe()

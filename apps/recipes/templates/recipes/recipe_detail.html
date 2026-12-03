@@ -12,8 +12,8 @@
   <h2>Ingredientes</h2>
   {% if recipe.ingredients.all %}<table><thead><tr><th>Materia prima</th><th>Cantidad</th><th>Unidad</th><th>Acciones</th></tr></thead><tbody>
     {% for ingredient in recipe.ingredients.all %}<tr>
-      <td>{{ ingredient.raw_material.name }}{% if not ingredient.raw_material.is_active %} (inactiva, referencia histórica){% endif %}</td><td>{{ ingredient.quantity }}</td><td>{{ ingredient.unit.code }}</td>
-      <td>{% if can_manage %}<a href="{% url 'recipes:ingredient_update' recipe.pk ingredient.pk %}">Editar</a>
+      <td>{{ ingredient.raw_material.name }}{% if not ingredient.is_active %} (retirado, referencia histórica){% elif not ingredient.raw_material.is_active %} (materia prima inactiva, referencia histórica){% endif %}</td><td>{{ ingredient.quantity }}</td><td>{{ ingredient.unit.code }}</td>
+      <td>{% if can_manage and ingredient.is_active and ingredient.raw_material.is_active %}<a href="{% url 'recipes:ingredient_update' recipe.pk ingredient.pk %}">Editar</a>
         <form method="post" action="{% url 'recipes:ingredient_delete' recipe.pk ingredient.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Eliminar ingrediente</button></form>{% endif %}</td>
     </tr>{% empty %}<tr><td colspan="4">La receta no tiene ingredientes.</td></tr>{% endfor %}
   </tbody></table>{% else %}<p>La receta no tiene ingredientes.</p>{% endif %}

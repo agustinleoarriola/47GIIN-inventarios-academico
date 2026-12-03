@@ -22,6 +22,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Resultados de T12 — modelo de recetas](docs/RESULTADOS_T12.md)
 - [Resultados de T13 — CRUD de recetas](docs/RESULTADOS_T13.md)
 - [Resultados y verificación de T14 — movimientos](docs/RESULTADOS_T14.md)
+- [Resultados de T15 — preparaciones y consumos](docs/RESULTADOS_T15.md)
 - [Trazabilidad y validación de I2](docs/TRAZABILIDAD_Y_CALIDAD_I2.md)
 - [Requisitos y criterios de I1 (T1)](docs/REQUISITOS_I1.md)
 - [Matriz de roles y permisos (T2)](docs/MATRIZ_ROLES.md)
@@ -35,7 +36,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
 - [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
 
-El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. T14 añade un libro inmutable de movimientos y un saldo derivado; el comando inicial de stock ficticio es `python manage.py seed_i2_initial_stock` tras `seed_i1_demo` y `seed_i1_catalog`. T15 desarrolla el registro de preparaciones y consumos desde `/preparaciones/`; el control de duplicados, insuficiencia de stock y concurrencia corresponde a T16 y continúa pendiente.
+El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. Los ingredientes retirados se conservan lógicamente si tienen historial y no intervienen en futuras preparaciones. T14 añade un libro inmutable de movimientos y un saldo derivado; el comando inicial de stock ficticio es `python manage.py seed_i2_initial_stock` tras `seed_i1_demo` y `seed_i1_catalog`. T15 registra preparaciones y consumos desde `/preparaciones/` para Bartender autenticado: preparación, snapshots y movimientos solo se crean en el registro atómico inicial; los históricos son inmutables en el modelo y mediante triggers PostgreSQL. La prevención de doble consumo del mismo ingrediente dentro de una preparación está cubierta; idempotencia entre solicitudes, insuficiencia de stock y concurrencia corresponden a T16 y continúan pendientes. Para resultados, limitaciones y pruebas consulta [RESULTADOS_T15.md](docs/RESULTADOS_T15.md).
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.

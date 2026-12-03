@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
     "apps.recipes.apps.RecipesConfig",
     "apps.inventory.apps.InventoryConfig",
+    "apps.preparations.apps.PreparationsConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",

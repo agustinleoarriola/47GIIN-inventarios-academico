@@ -50,7 +50,7 @@ def _persist_form(form, *, unique_field=None, unique_message=None):
         cause = exc.__cause__
         constraint = getattr(getattr(cause, "diag", None), "constraint_name", None)
         if unique_field and unique_message and constraint in {
-            "uniq_material_recipe", "uniq_recipe_code_org",
+            "uniq_active_material_recipe", "uniq_recipe_code_org",
         }:
             form.add_error(unique_field, unique_message)
         else:
@@ -143,6 +143,7 @@ def ingredient_update(request, recipe_id, ingredient_id):
     ingredient = get_object_or_404(
         RecipeIngredient.objects.filter(
             recipe=recipe,
+            is_active=True,
             raw_material__organization=recipe.organization,
         ), pk=ingredient_id
     )
@@ -172,8 +173,10 @@ def ingredient_delete(request, recipe_id, ingredient_id):
     ingredient = get_object_or_404(
         RecipeIngredient.objects.filter(
             recipe=recipe,
+            is_active=True,
             raw_material__organization=recipe.organization,
         ), pk=ingredient_id
     )
-    ingredient.delete()
+    ingredient.is_active = False
+    ingredient.save(update_fields=["is_active"])
     return redirect("recipes:recipe_detail", recipe_id=recipe.pk)
