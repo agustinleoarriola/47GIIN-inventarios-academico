@@ -65,11 +65,14 @@ def record_preparation_consumption(*, preparation, ingredient):
     from decimal import Decimal
     from django.db import transaction
     from apps.preparations.models import Preparation, PreparationConsumption
+    from apps.preparations.models import _PREPARATION_REGISTRATION_ID
     from apps.recipes.models import RecipeIngredient
     from .models import preparation_consumption_write_context
     from apps.units.exceptions import UnitConversionError
     from apps.units.services import convert_quantity
 
+    if _PREPARATION_REGISTRATION_ID.get() != str(preparation.pk):
+        raise ValidationError("Los consumos solo se crean durante register_preparation(); no se pueden añadir después.")
     with transaction.atomic():
         prep = Preparation.objects.select_related("organization", "recipe", "actor").filter(pk=preparation.pk).first()
         line = RecipeIngredient.objects.select_related("raw_material__base_unit", "unit", "recipe").filter(

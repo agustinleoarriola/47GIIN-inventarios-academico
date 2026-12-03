@@ -96,8 +96,7 @@ class PreparationTests(TestCase):
                             source_reference="prep:forbidden-general-writer")
 
     def test_consumption_snapshot_requires_linked_movement(self):
-        prep = Preparation.objects.create(organization=self.org, recipe=self.recipe,
-                                          produced_quantity=1, actor=self.bartender)
+        prep = self.run_prep(1)
         snapshot = PreparationConsumption(
             preparation=prep, ingredient=self.water_line, material=self.water,
             recipe_quantity=Decimal("0.700000"), recipe_unit=self.liter,
@@ -105,6 +104,21 @@ class PreparationTests(TestCase):
         )
         with self.assertRaises(ValidationError):
             snapshot.save()
+
+    def test_incomplete_preparation_cannot_be_created_outside_registration_service(self):
+        before = (Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count())
+        candidate = Preparation(
+            id=uuid.uuid4(), organization=self.org, recipe=self.recipe,
+            produced_quantity=1, actor=self.bartender,
+        )
+        with self.assertRaises(ValidationError):
+            candidate.save()
+        with self.assertRaises(ValidationError):
+            Preparation.objects.bulk_create([Preparation(
+                id=uuid.uuid4(), organization=self.org, recipe=self.recipe,
+                produced_quantity=1, actor=self.bartender,
+            )])
+        self.assertEqual((Preparation.objects.count(), PreparationConsumption.objects.count(), InventoryMovement.objects.count()), before)
 
     def test_failure_after_first_movement_rolls_back_everything(self):
         before_preps = Preparation.objects.count()
@@ -148,7 +162,11 @@ class PreparationTests(TestCase):
         self.client.force_login(self.responsable)
         self.assertEqual(self.client.get(reverse("preparations:create")).status_code, 403)
         self.client.force_login(self.bartender)
-        foreign = Preparation.objects.create(organization=self.other_org, recipe=Recipe.objects.create(organization=self.other_org, code="foreign-prep", name="Receta externa"), produced_quantity=1, actor=self.foreign_bartender)
+        foreign_recipe = Recipe.objects.create(organization=self.other_org, code="foreign-prep", name="Receta externa")
+        RecipeIngredient.objects.create(recipe=foreign_recipe, raw_material=self.foreign_material,
+                                        quantity=Decimal("10.000000"), unit=self.ml)
+        foreign = register_preparation(organization=self.other_org, recipe_id=foreign_recipe.pk,
+                                       produced_quantity=1, actor=self.foreign_bartender)
         self.assertEqual(self.client.get(reverse("preparations:detail", args=[foreign.pk])).status_code, 404)
 
     def test_read_only_recipe_does_not_change_movements_or_balances(self):
@@ -201,6 +219,40 @@ class PreparationTests(TestCase):
         with self.assertRaises(ValidationError):
             record_preparation_consumption(preparation=prep, ingredient=self.water_line)
         self.assertEqual((PreparationConsumption.objects.filter(preparation=prep).count(), InventoryMovement.objects.count()), before)
+
+    def test_recipe_change_cannot_add_consumption_to_a_historical_preparation(self):
+        from apps.inventory.services import record_preparation_consumption
+        prep = self.run_prep(2)
+        new_material = RawMaterial.objects.create(
+            organization=self.org, code="prep-new-material", name="Ingrediente nuevo ficticio", base_unit=self.ml,
+        )
+        InventoryMovement.objects.create(
+            organization=self.org, raw_material=new_material, quantity=Decimal("500.000000"), unit=self.ml,
+            movement_type=InventoryMovement.MovementType.INITIAL, actor=self.responsable,
+            actor_label=self.responsable.username, source_reference="prep-test:new-material-stock",
+        )
+        new_line = RecipeIngredient.objects.create(
+            recipe=self.recipe, raw_material=new_material, quantity=Decimal("20.000000"), unit=self.ml,
+        )
+        original_lines = list(prep.consumptions.order_by("id").values_list(
+            "ingredient_id", "material_id", "consumed_quantity", "movement_id",
+        ))
+        before = (
+            InventoryMovement.objects.count(),
+            PreparationConsumption.objects.filter(preparation=prep).count(),
+            stock_balance(organization=self.org, material=new_material),
+        )
+        with self.assertRaises(ValidationError):
+            record_preparation_consumption(preparation=prep, ingredient=new_line)
+        after = (
+            InventoryMovement.objects.count(),
+            PreparationConsumption.objects.filter(preparation=prep).count(),
+            stock_balance(organization=self.org, material=new_material),
+        )
+        self.assertEqual(after, before)
+        self.assertEqual(list(prep.consumptions.order_by("id").values_list(
+            "ingredient_id", "material_id", "consumed_quantity", "movement_id",
+        )), original_lines)
 
     def test_persisted_preparation_and_snapshot_are_immutable_in_model_and_postgresql(self):
         prep = self.run_prep(2)

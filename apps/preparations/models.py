@@ -1,5 +1,6 @@
 """Registro de preparaciones y snapshot histórico de los consumos."""
 import uuid
+from contextvars import ContextVar
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -11,6 +12,15 @@ from apps.recipes.models import Recipe, RecipeIngredient
 from apps.units.fields import ExactDecimalField
 from apps.units.models import Unit
 
+_PREPARATION_REGISTRATION_ID = ContextVar("preparation_registration_id", default=None)
+
+
+class PreparationQuerySet(models.QuerySet):
+    """Preparations are created only by the atomic registration service."""
+
+    def bulk_create(self, objs, **kwargs):
+        raise ValidationError("Registre preparaciones mediante register_preparation().")
+
 
 class Preparation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -19,6 +29,7 @@ class Preparation(models.Model):
     produced_quantity = models.PositiveIntegerField()
     occurred_at = models.DateTimeField(auto_now_add=True)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="preparations")
+    objects = PreparationQuerySet.as_manager()
 
     class Meta:
         ordering = ("-occurred_at", "id")
@@ -34,6 +45,8 @@ class Preparation(models.Model):
     def save(self, *args, **kwargs):
         if self.pk and type(self).objects.filter(pk=self.pk).exists():
             raise ValidationError("Una preparación registrada es histórica e inmutable.")
+        if _PREPARATION_REGISTRATION_ID.get() != str(self.pk):
+            raise ValidationError("Registre preparaciones únicamente con el servicio atómico register_preparation().")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -104,6 +117,8 @@ class PreparationConsumption(models.Model):
     def save(self, *args, **kwargs):
         if self.pk and type(self).objects.filter(pk=self.pk).exists():
             raise ValidationError("La instantánea de consumo es histórica e inmutable.")
+        if _PREPARATION_REGISTRATION_ID.get() != str(self.preparation_id):
+            raise ValidationError("Los consumos solo se incorporan durante el registro atómico inicial de la preparación.")
         self.full_clean()
         return super().save(*args, **kwargs)
 

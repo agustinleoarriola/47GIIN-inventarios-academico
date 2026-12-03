@@ -1,5 +1,6 @@
 """Registro atómico de preparaciones y consumos."""
 from decimal import Decimal
+import uuid
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from apps.access.models import OrganizationMembership
@@ -7,7 +8,7 @@ from apps.inventory.services import record_preparation_consumption
 from apps.recipes.models import Recipe, RecipeIngredient
 from apps.units.exceptions import UnitConversionError
 from apps.units.services import convert_quantity
-from .models import Preparation, PreparationConsumption
+from .models import Preparation, PreparationConsumption, _PREPARATION_REGISTRATION_ID
 
 
 @transaction.atomic
@@ -42,10 +43,18 @@ def register_preparation(*, organization, recipe_id, produced_quantity, actor):
         except (UnitConversionError, TypeError, ValueError) as exc:
             raise ValidationError(f"El consumo no es representable exactamente: {exc}") from exc
         calculated.append((ingredient, total))
-    preparation = Preparation(organization=organization, recipe=recipe, produced_quantity=batches, actor=actor)
-    preparation.full_clean(); preparation.save()
-    for ingredient, quantity in calculated:
-        movement = record_preparation_consumption(
-            preparation=preparation, ingredient=ingredient,
-        )
+    preparation = Preparation(
+        id=uuid.uuid4(), organization=organization, recipe=recipe,
+        produced_quantity=batches, actor=actor,
+    )
+    token = _PREPARATION_REGISTRATION_ID.set(str(preparation.pk))
+    try:
+        preparation.full_clean()
+        preparation.save()
+        for ingredient, quantity in calculated:
+            record_preparation_consumption(
+                preparation=preparation, ingredient=ingredient,
+            )
+    finally:
+        _PREPARATION_REGISTRATION_ID.reset(token)
     return Preparation.objects.prefetch_related("consumptions__material", "consumptions__base_unit", "consumptions__movement").get(pk=preparation.pk)
