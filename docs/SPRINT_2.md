@@ -138,6 +138,12 @@ Al inicio de cada jornada, revisar tareas desbloqueadas y dependencias; al final
 - Historias HU-I2-01–HU-I2-03: tarjetas del Project.
 - Tareas técnicas T11–T17: issues [#11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11), [#12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/12), [#13](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/13), [#14](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14), [#15](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/15), [#16](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/16), [#17](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).
 
+## Registro de aceptación de T14 e inicio de T15 — 03/12/2026
+
+El estudiante aceptó T14 tras la segunda revisión técnica independiente del commit `e567c66`. La PR #21 se integró en `main` con merge commit `0e7690fc5f4c5897102bfffb7416afd1005b97cb`; la verificación posterior de esta sesión pasó 88/88 pruebas en PostgreSQL 16.2 y Actions run `47004682621` pasó 88/88 en PostgreSQL 17.12. La issue #14 queda cerrada y T14 en Done. HU-I2-03 permanece In Progress porque continúa el trabajo de T15.
+
+T15 comenzó en la rama independiente `feat/t15-preparations-consumption`, basada en ese `main`. La issue #16 permanece abierta. Su desarrollo y pruebas se documentan en `RESULTADOS_T15.md`; T16 y T17 no han comenzado. No se modifican la línea base, la propuesta operativa, las estimaciones ni los ítems del Product Backlog.
+
 ## Registro de aceptación de T11 — 02/12/2026
 
 El estudiante aceptó funcionalmente T11 tras la revisión independiente sobre `028aefa`. La PR #18 se integró en `main` (`1b5338017eea19b6ac4efbbbe5915abae55ce297`), la issue #12 se cerró y HU-I2-01/T11 figuran en Done. Tras el merge, la suite local pasó 43/43 en PostgreSQL 16.2; GitHub Actions verificó el merge commit en PostgreSQL 17.12 con 43/43 pruebas, migraciones y comprobaciones correctas ([run 46906860820](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46906860820)). La línea base y planificación de I2, así como el Product Backlog y sus estimaciones, permanecen sin cambios.

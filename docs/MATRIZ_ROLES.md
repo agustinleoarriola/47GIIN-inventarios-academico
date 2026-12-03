@@ -33,6 +33,10 @@ La propuesta aprobada contempla módulos adicionales y mantiene el CRUD completo
 
 La propuesta aprobada describe el registro manual de preparaciones, movimientos y reposición, y prevé cuentas/perfiles de prueba configurados inicialmente; no exige un CRUD administrativo de usuarios para el primer prototipo. La tabla futura queda deliberadamente abierta hasta el refinamiento de esas historias y su validación académica.
 
+## Concreción acotada de T15 — registro de preparación
+
+El Bartender con membresía activa puede registrar preparaciones válidas en su organización. La autorización se aplica en el servidor tanto al formulario como al detalle. Esta autorización limitada crea únicamente movimientos de consumo negativos generados por el servicio transaccional de preparación; no permite al Bartender modificar recetas, materias primas ni registrar movimientos generales. Responsable de barra y Administración no acceden a la interfaz de registro de preparación en T15. Los controles de duplicidad de solicitud, insuficiencia de existencias y concurrencia pertenecen a T16 y aún no están implementados ni aceptados.
+
 ## Reglas de aplicación
 
 1. La autenticación identifica al usuario; para I1, la membresía activa de la organización determina el perfil autorizado. No se usan grupos globales para decidir permisos entre organizaciones.

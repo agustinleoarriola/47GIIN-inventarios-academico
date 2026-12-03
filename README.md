@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. T12 y T13 fueron aceptadas funcionalmente el 02/12/2026, integradas en `main` y cerradas dentro del alcance de I2; la verificación posintegración fue 72/72 en PostgreSQL 16.2 y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46974386917) pasó 72/72. T14 se desarrolla en `feat/t14-inventory-movements`; tras la revisión independiente se corrigió un defecto dimensional y la suite pasó 88/88 en PostgreSQL 16.2 y [GitHub Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47003189272), incluidas pruebas transaccionales y de inserción concurrente. T15–T17 no se han iniciado.
+**Metodología:** Single Scrum. T12 y T13 fueron aceptadas funcionalmente el 02/12/2026. T14 fue aceptada el 03/12/2026 e integrada mediante PR #21 en `main` (`0e7690f`); la suite posintegración pasó 88/88 en PostgreSQL 16.2 y [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47004682621) verificó 88/88. T15 comienza en `feat/t15-preparations-consumption`, pendiente de revisión; T16 y T17 no se han iniciado.
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
@@ -35,7 +35,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Trazabilidad y validación del Sprint 1](docs/TRAZABILIDAD_Y_CALIDAD_I1.md)
 - [Estructura de informes y memoria final](docs/GUIA_CIERRES_Y_ENTREGA_FINAL.md)
 
-El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. Las rutas restringen los registros a la organización de la membresía activa. T14 añade un libro inmutable de movimientos y un saldo derivado; el comando inicial de stock ficticio es `python manage.py seed_i2_initial_stock` tras `seed_i1_demo` y `seed_i1_catalog`. La ejecución de consumos y preparaciones de T15–T16 todavía no está implementada.
+El módulo parcial de recetas se consulta en `/recetas/`: Responsable de barra y Administración tienen lectura; solo Responsable puede modificar recetas y componentes. T14 añade un libro inmutable de movimientos y un saldo derivado; el comando inicial de stock ficticio es `python manage.py seed_i2_initial_stock` tras `seed_i1_demo` y `seed_i1_catalog`. T15 desarrolla el registro de preparaciones y consumos desde `/preparaciones/`; el control de duplicados, insuficiencia de stock y concurrencia corresponde a T16 y continúa pendiente.
 
 ## Convenciones de trazabilidad
 - Cada tarea técnica del Sprint 1 conserva su referencia `PB-###` del Product Backlog.

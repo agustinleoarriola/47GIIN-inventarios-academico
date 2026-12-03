@@ -3,7 +3,7 @@
 **Fecha de ejecución:** 02/12/2026.  
 **Issue:** [#14 — T14, movimientos y stock inicial](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/14).  
 **Historia:** HU-I2-03. **Rama:** `feat/t14-inventory-movements`, creada desde `main` integrado.  
-**Estado:** implementación en revisión técnica; issue #14 abierta; T14 y HU-I2-03 en In Progress.  
+**Estado:** T14 aceptada por el estudiante el 03/12/2026; PR #21 integrada; issue #14 cerrada; HU-I2-03 permanece In Progress porque continúa T15.  
 **Estimación de planificación:** 2 h; es una previsión académica, no un registro de horas trabajadas.  
 **Datos:** solo datos ficticios.
 
@@ -118,10 +118,10 @@ python manage.py seed_i2_initial_stock
 python manage.py test --verbosity 1
 ```
 
-## Pendiente antes de aceptar T14
+## Revisión independiente, aceptación e integración — 03/12/2026
 
-- Revisión técnica independiente y aceptación funcional del estudiante.
-- Acordar con el tutor la matriz de permisos futura para movimientos/preparaciones; el Responsable es el único perfil de escritura admitido por el servicio T14 actual y el comando inicial solo se ejecuta en el entorno de gestión.
-- T15, T16 y T17 no se implementan aquí. No se afirma que PB-010/PB-026 integral ni HU-I2-03 estén completos.
+El tutor principal revisó independientemente el commit `e567c66` sobre PostgreSQL 16.2. Informó 88/88 pruebas superadas, 24 migraciones aplicadas, `check` sin incidencias y ausencia de cambios de migración. También confirmó Actions satisfactorio sobre PostgreSQL 17.12 y reprodujo el defecto dimensional original: el modelo bloquea el cambio de unidad base y el servicio de saldo detecta inconsistencias introducidas por escrituras ORM masivas, sin mezclar magnitudes; los datos originales permanecen y los triggers siguen activos. Estos resultados son del tutor y no se atribuyen a la sesión de implementación.
 
-La issue #14 permanece abierta; no se registran horas reales. La línea base, propuesta operativa, estimaciones e ítems originales del Product Backlog no se han modificado.
+Tras la aceptación expresa del estudiante, la PR #21 se integró en `main` el 03/12/2026 con merge commit [`0e7690f`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/0e7690fc5f4c5897102bfffb7416afd1005b97cb). La verificación posintegración de esta sesión volvió a aplicar 24 migraciones en una base PostgreSQL 16.2 nueva, ejecutó `check`, `makemigrations --check --dry-run` y la suite completa: 88/88 pruebas superadas. GitHub Actions verificó el merge commit en PostgreSQL 17.12: [run 47004682621](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47004682621), satisfactorio, con 88/88 pruebas y checks limpios.
+
+Quedan verificados los criterios de aceptación descritos arriba dentro del alcance T14. La issue #14 se cierra tras la aceptación; T14 pasa a Done. HU-I2-03 sigue In Progress porque T15 aún desarrolla el registro de preparaciones y T16/T17 permanecen pendientes. No se registran horas efectivas. La planificación, estimaciones e ítems del Product Backlog permanecen sin cambios.
