@@ -43,7 +43,7 @@
 | Rechazar solicitudes duplicadas | Pendiente T16 | No se implementa una clave idempotente para reenvío del mismo formulario. |
 | Rechazar stock insuficiente sin descuento parcial | Pendiente T16 | T15 aún no consulta/excluye saldos insuficientes. |
 | Serializar consumos concurrentes | Pendiente T16 | T15 aún no implementa estrategia de bloqueo del saldo. |
-| Actions sobre PostgreSQL 17.12 | Pendiente para esta corrección | El run histórico [47006956323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47006956323) verificó el commit anterior `80e65a5` con 100/100. No acredita los cambios actuales. |
+| Actions sobre PostgreSQL 17.12 | Cubierto | [Run 47011602030](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47011602030), commit `0adfd4d`: suite 104/104, migraciones, checks y arranque/login correctos. |
 
 T15 no afirma completos los criterios PB-031/PB-032 de T16. El control de insuficiencia y concurrencia debe agregarse antes de considerar seguro el uso operativo concurrente.
 
