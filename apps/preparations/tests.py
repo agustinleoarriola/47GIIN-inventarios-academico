@@ -215,7 +215,7 @@ class PreparationTests(TestCase):
         with self.assertRaises(DatabaseError), transaction.atomic():
             with transaction.atomic():
                 Preparation.objects.filter(pk=prep.pk).update(produced_quantity=3)
-        snapshot = prep.consumptions.first()
+        snapshot = prep.consumptions.get(material=self.water)
         with self.assertRaises(DatabaseError), transaction.atomic():
             with transaction.atomic():
                 with connection.cursor() as cursor:
