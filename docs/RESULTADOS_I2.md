@@ -92,10 +92,9 @@ python manage.py runserver
 
 La forma de preservar el entorno I1 es clonar la rama de T17 en una carpeta nueva. No reutilices ni sobrescribas la carpeta, el `.env`, el entorno virtual ni el volumen Docker de I1. La carpeta nueva genera además un proyecto Compose independiente; se reserva el puerto `5433` para su PostgreSQL.
 
-En Terminal, desde el directorio que contiene la instalación I1, ejecuta:
+En Terminal, sitúate en el directorio padre de la carpeta de la instalación I1 (por ejemplo, si I1 está en `~/47GIIN-I1`, ejecuta `cd ~`). Desde ese directorio ejecuta:
 
 ```sh
-cd ..
 git clone --branch test/t17-integrated-verification https://github.com/agustinleoarriola/47GIIN-inventarios-academico.git 47GIIN-I2-demo
 cd 47GIIN-I2-demo
 cp .env.example .env
