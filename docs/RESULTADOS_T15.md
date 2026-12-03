@@ -73,9 +73,9 @@ En la corrección inicial se retiró lógicamente el ingrediente y se conservaro
 
 Para resolver el defecto, la única vía de aplicación para crear una preparación, sus snapshots y movimientos es el bloque atómico de `register_preparation()`. El servicio de consumo comprueba el contexto activo y UUID de la preparación que se está registrando y rechaza cualquier llamada posterior, incluso si la receta fue modificada. Los modelos rechazan creación directa ordinaria y `bulk_create()` de preparaciones, evitando registros incompletos por las vías ORM normales. La suite local pasó 106/106 en PostgreSQL 16.2 limpio; `migrate` aplicó 30 migraciones, `check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios pendientes. La ejecución independiente de CI sobre PostgreSQL 17.12 también pasó 106/106 en el commit `55ea3e3` ([run 47013502514](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47013502514)).
 
-## Límites de diseño por preparar para T16
+## Controles ampliados en T16
 
-La operación es atómica y los eventos tienen referencias únicas individuales, pero dos POST distintos pueden aún crear dos preparaciones iguales si el usuario duplica el envío. El saldo puede descender por debajo de cero si no hay existencia suficiente. No hay bloqueo concurrente de materias primas durante la validación del saldo. Para T16, antes de descontar se deberá bloquear todas las materias primas de la receta en orden estable, volver a calcular el saldo dentro de la transacción, rechazar la operación completa ante cualquier insuficiencia y establecer un mecanismo de idempotencia de petición sin colisionar movimientos legítimos. No se relajan los triggers de inmutabilidad.
+En T15, la repetición de solicitudes, la insuficiencia de stock y la serialización concurrente todavía estaban pendientes. T16 aborda estos puntos con una clave idempotente persistida, locks ordenados de materias primas y verificación de existencias dentro de la misma transacción; su implementación y pruebas se registran en [RESULTADOS_T16.md](RESULTADOS_T16.md). El proceso mantiene activos los triggers de inmutabilidad de T14/T15.
 
 ## Comandos reproducibles
 
@@ -92,4 +92,4 @@ La receta y materias primas de la suite son datos ficticios creados por tests; n
 
 ## Aceptación y seguimiento
 
-Issue #16 permanece abierta. HU-I2-03 se mantiene In Progress. No se alteró el Product Backlog, la estimación de 4 h ni la planificación. La implementación espera revisión técnica independiente y aceptación funcional. T16 y T17 no se han iniciado.
+El tutor aceptó T15 tras la revisión independiente del commit `4acc75b`, que confirmó 106/106 pruebas en PostgreSQL 16.2, 30 migraciones, `check` limpio y ausencia de cambios pendientes. PR #22 se integró en `main` como merge commit `cc7397dda1d3a7e539cd990771348bed1f2c22fd`; la issue #16 se cerró y T15 quedó en Done. La suite posintegración fue 106/106 en PostgreSQL 17.12 y las comprobaciones quedaron limpias en [Actions run 47017953066](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47017953066). HU-I2-03 permanece In Progress por T16/T17. No se alteró el Product Backlog, la estimación de 4 h ni la planificación, y no se anotan horas efectivas.

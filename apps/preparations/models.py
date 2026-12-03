@@ -13,6 +13,7 @@ from apps.units.fields import ExactDecimalField
 from apps.units.models import Unit
 
 _PREPARATION_REGISTRATION_ID = ContextVar("preparation_registration_id", default=None)
+_PREPARATION_REQUEST_WRITE_ID = ContextVar("preparation_request_write_id", default=None)
 
 
 class PreparationQuerySet(models.QuerySet):
@@ -52,6 +53,46 @@ class Preparation(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Una preparación registrada no se puede eliminar.")
+
+
+class PreparationRequest(models.Model):
+    """Persistent idempotency record, committed with its preparation."""
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="preparation_requests")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="preparation_requests")
+    idempotency_key = models.CharField(max_length=128)
+    request_fingerprint = models.CharField(max_length=64)
+    preparation = models.OneToOneField(
+        Preparation, on_delete=models.PROTECT, related_name="request_record", null=True, blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("organization", "idempotency_key"), name="uniq_prep_request_org_key"),
+        ]
+        ordering = ("created_at", "pk")
+
+    def save(self, *args, **kwargs):
+        context_id = f"{self.organization_id}:{self.idempotency_key}"
+        if _PREPARATION_REQUEST_WRITE_ID.get() != context_id:
+            raise ValidationError("Las solicitudes idempotentes solo se escriben durante register_preparation().")
+        if self.pk:
+            current = type(self).objects.filter(pk=self.pk).values(
+                "organization_id", "actor_id", "idempotency_key", "request_fingerprint", "preparation_id",
+            ).first()
+            if current is None:
+                raise ValidationError("La solicitud idempotente debe crearse desde register_preparation().")
+            if (current["organization_id"] != self.organization_id or current["actor_id"] != self.actor_id or
+                    current["idempotency_key"] != self.idempotency_key or
+                    current["request_fingerprint"] != self.request_fingerprint or
+                    current["preparation_id"] is not None or self.preparation_id is None):
+                raise ValidationError("La solicitud idempotente es inmutable una vez vinculada.")
+        elif self.preparation_id is not None:
+            raise ValidationError("La solicitud debe vincularse a una preparación creada en la misma transacción.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("El historial de idempotencia no se puede eliminar.")
 
 
 class PreparationConsumption(models.Model):
