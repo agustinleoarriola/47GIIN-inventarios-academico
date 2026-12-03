@@ -58,3 +58,23 @@ def stock_balance(*, organization, material):
         )
     value = historical.aggregate(total=Sum("quantity"))["total"]
     return value if value is not None else Decimal("0.000000")
+
+
+def record_preparation_consumption(*, organization, material, actor, quantity, source_reference):
+    """Ruta limitada a consumos de preparación; el registro genérico sigue siendo de Responsable."""
+    if not source_reference.startswith("prep:"):
+        raise ValidationError("La referencia debe identificar una preparación y su línea de consumo.")
+    if not OrganizationMembership.objects.filter(
+        organization=organization, organization__is_active=True,
+        user=actor, user__is_active=True, is_active=True,
+        profile=OrganizationMembership.Profile.BARTENDER,
+    ).exists():
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied("Se requiere una membresía activa de Bartender para registrar la preparación.")
+    return InventoryMovement.objects.create(
+        organization=organization, raw_material=material,
+        quantity=-abs(quantity), unit_id=material.base_unit_id,
+        movement_type=InventoryMovement.MovementType.CONSUMPTION,
+        actor=actor, actor_label=actor.get_username(),
+        source_reference=source_reference,
+    )

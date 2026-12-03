@@ -42,6 +42,7 @@ class InventoryMovement(models.Model):
         INITIAL = "initial", "Stock inicial"
         IN = "in", "Entrada"
         OUT = "out", "Salida"
+        CONSUMPTION = "consumption", "Consumo de preparación"
         ADJUSTMENT = "adjustment", "Ajuste"
 
     organization = models.ForeignKey(
@@ -79,7 +80,7 @@ class InventoryMovement(models.Model):
                 name="movement_in_positive",
             ),
             models.CheckConstraint(
-                condition=(~Q(movement_type="out") | Q(quantity__lt=Decimal("0"))),
+                condition=(~Q(movement_type__in=("out", "consumption")) | Q(quantity__lt=Decimal("0"))),
                 name="movement_out_negative",
             ),
             models.UniqueConstraint(
@@ -115,10 +116,15 @@ class InventoryMovement(models.Model):
                 user__is_active=True,
                 is_active=True,
                 organization__is_active=True,
-                profile=OrganizationMembership.Profile.RESPONSABLE,
-            ).exists()
-            if not member:
-                raise ValidationError({"actor": "El actor debe tener una membresía activa de Responsable de barra en esta organización."})
+            ).values_list("profile", flat=True).first()
+            is_responsable = member == OrganizationMembership.Profile.RESPONSABLE
+            is_preparation = (
+                self.movement_type == self.MovementType.CONSUMPTION
+                and self.source_reference.startswith("prep:")
+                and member == OrganizationMembership.Profile.BARTENDER
+            )
+            if not (is_responsable or is_preparation):
+                raise ValidationError({"actor": "El actor requiere membresía activa autorizada para este movimiento."})
         elif self.movement_type != self.MovementType.INITIAL or not self.source_reference.startswith("t14-initial:"):
             raise ValidationError({"actor": "Solo la carga inicial controlada puede registrarse sin un actor humano."})
         if self.quantity is None:
@@ -129,8 +135,8 @@ class InventoryMovement(models.Model):
             raise ValidationError({"quantity": "La cantidad del movimiento no puede ser cero."})
         if self.movement_type in (self.MovementType.INITIAL, self.MovementType.IN) and self.quantity < 0:
             raise ValidationError({"quantity": "Los movimientos de entrada requieren una cantidad positiva."})
-        if self.movement_type == self.MovementType.OUT and self.quantity > 0:
-            raise ValidationError({"quantity": "Los movimientos de salida requieren una cantidad negativa."})
+        if self.movement_type in (self.MovementType.OUT, self.MovementType.CONSUMPTION) and self.quantity > 0:
+            raise ValidationError({"quantity": "Los movimientos de salida y consumo requieren una cantidad negativa."})
         try:
             convert_quantity(self.quantity.copy_abs(), unit, material.base_unit)
         except (UnitConversionError, TypeError, ValueError) as exc:

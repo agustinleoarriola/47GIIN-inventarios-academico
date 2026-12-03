@@ -203,3 +203,40 @@ El saldo no se copia en una tabla: se deriva como `SUM(quantity)` de los movimie
 La inmutabilidad queda protegida en las rutas ordinarias por `save`, `delete` y un `QuerySet` que rechaza actualización/eliminación masiva; PostgreSQL añade triggers que rechazan `UPDATE`, `DELETE` y `TRUNCATE`. Un administrador con privilegios para desactivar/eliminar triggers, alterar el esquema o restaurar datos puede evadir esas barreras. El `QuerySet.update()` de `RawMaterial` puede omitir el bloqueo de cambio de unidad base del `save()`; SQL directo también puede hacerlo. El saldo detecta movimientos históricos con unidad discordante y no los agrega, pero no repara los datos. Las reglas entre tablas (organización, unidad base y membresía/rol del actor) se validan en aplicación, no por una restricción relacional PostgreSQL: escrituras SQL directas de inserción pueden omitirlas. Las rutas válidas son el servicio `record_movement` (Responsable de barra con membresía activa) y el comando de gestión restringido para el stock inicial de demostración; no hay endpoint HTTP de movimientos en T14.
 
 La consulta y edición de recetas no generan movimientos ni alteran este saldo. Los triggers no bloquean `INSERT`, por lo que permiten varias líneas de movimiento dentro de `transaction.atomic()`; un rollback revierte el conjunto, comprobado mediante `TransactionTestCase`. Como Django usa `TRUNCATE` para limpiar una prueba transaccional, el helper de test solo desactiva esos triggers durante el flush de una base `test_*` y los restaura en `finally`; durante el cuerpo de prueba y en producción permanecen activos. Las escrituras futuras deben conservar el camino validado del modelo/servicio y no usar el `bulk_create` bloqueado del manager. Para concurrencia en T15/T16, el diseño deberá bloquear las materias primas afectadas antes de consultar/validar existencias y apoyarse en la unicidad por organización/referencia de evento; una preparación puede compartir un identificador de origen agrupador, con referencia individual por movimiento. Los errores transaccionales de restricciones deben manejarse fuera del bloque fallido o con savepoint para no dejar la transacción inutilizable. Las correcciones históricas deberán registrarse como movimientos compensatorios. La implementación, pruebas y límites se detallan en [RESULTADOS_T14.md](RESULTADOS_T14.md).
+
+## T15 — preparación y snapshot de consumos (03/12/2026)
+
+El submodelo T15 añade `Preparation` y `PreparationConsumption`. Una preparación pertenece a una organización y receta, registra cantidad entera producida, instante y usuario actor. Cada `PreparationConsumption` representa una línea aplicada y conserva cantidad/unidad definidas en la receta, cantidad decimal exacta consumida en unidad base, materia prima y una relación uno a uno al movimiento negativo. El UUID de la preparación agrupa la operación y la referencia de cada movimiento es individual (`prep:<preparation-id>:line:<consumption-id>`), por lo que los eventos no colisionan con la unicidad organizativa de T14. Las FK con `PROTECT` conservan la evidencia y evitan borrar ingredientes, materias primas, recetas o movimientos referenciados.
+
+~~~mermaid
+erDiagram
+    ORGANIZATION ||--o{ PREPARATION : owns
+    RECIPE ||--o{ PREPARATION : produces
+    AUTH_USER ||--o{ PREPARATION : performs
+    PREPARATION ||--|{ PREPARATION_CONSUMPTION : snapshots
+    RECIPE_INGREDIENT ||--o{ PREPARATION_CONSUMPTION : source
+    RAW_MATERIAL ||--o{ PREPARATION_CONSUMPTION : consumed
+    INVENTORY_MOVEMENT ||--o| PREPARATION_CONSUMPTION : records
+
+    PREPARATION {
+        uuid id PK
+        bigint organization_id FK
+        bigint recipe_id FK
+        integer produced_quantity
+        datetime occurred_at
+        bigint actor_id FK
+    }
+    PREPARATION_CONSUMPTION {
+        uuid id PK
+        uuid preparation_id FK
+        bigint ingredient_id FK
+        bigint material_id FK
+        numeric recipe_quantity
+        string recipe_unit_id FK
+        numeric consumed_quantity
+        string base_unit_id FK
+        bigint movement_id FK unique
+    }
+~~~
+
+`register_preparation` convierte cada cantidad de ingrediente mediante el servicio Decimal existente, multiplica por las unidades producidas, valida que el resultado cabe exactamente en `NUMERIC(24,6)` y, dentro de una única transacción, persiste preparación, movimiento por material y snapshot asociado. Una modificación posterior de la receta no reescribe los valores del snapshot ni el movimiento inmutable. El servicio autoriza solo membresías activas de Bartender para esta operación; `record_movement` sigue restringido a Responsable y la aplicación no ofrece una ruta general de movimientos para Bartender. T15 aún no valida stock suficiente, idempotencia de solicitudes ni concurrencia: son criterios de T16 y permanecen pendientes.

@@ -1,0 +1,140 @@
+from decimal import Decimal
+from unittest.mock import patch
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.test import TestCase
+from django.urls import reverse
+from apps.access.models import Organization, OrganizationMembership
+from apps.catalog.models import RawMaterial
+from apps.inventory.models import InventoryMovement
+from apps.inventory.services import stock_balance
+from apps.recipes.models import Recipe, RecipeIngredient
+from apps.units.models import Unit
+from .models import Preparation, PreparationConsumption
+from .services import register_preparation
+
+
+class PreparationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.other_org = Organization.objects.create(code="other-prep", display_name="Otra organización ficticia")
+        cls.ml = Unit.objects.get(code="ml")
+        cls.liter = Unit.objects.get(code="L")
+        cls.g = Unit.objects.get(code="g")
+        User = get_user_model()
+        cls.bartender = User.objects.create_user(username="prep-bartender", password="demo-pass-12345")
+        cls.responsable = User.objects.create_user(username="prep-responsable", password="demo-pass-12345")
+        cls.foreign_bartender = User.objects.create_user(username="prep-foreign", password="demo-pass-12345")
+        OrganizationMembership.objects.create(organization=cls.org, user=cls.bartender, profile=OrganizationMembership.Profile.BARTENDER)
+        OrganizationMembership.objects.create(organization=cls.org, user=cls.responsable, profile=OrganizationMembership.Profile.RESPONSABLE)
+        OrganizationMembership.objects.create(organization=cls.other_org, user=cls.foreign_bartender, profile=OrganizationMembership.Profile.BARTENDER)
+        cls.water = RawMaterial.objects.create(organization=cls.org, code="prep-water", name="Agua ficticia", base_unit=cls.ml)
+        cls.syrup = RawMaterial.objects.create(organization=cls.org, code="prep-syrup", name="Sirope ficticio", base_unit=cls.ml)
+        cls.foreign_material = RawMaterial.objects.create(organization=cls.other_org, code="prep-foreign", name="Materia externa", base_unit=cls.ml)
+        cls.recipe = Recipe.objects.create(organization=cls.org, code="prep-demo", name="Receta ficticia")
+        cls.water_line = RecipeIngredient.objects.create(recipe=cls.recipe, raw_material=cls.water, quantity=Decimal("0.700000"), unit=cls.liter)
+        cls.syrup_line = RecipeIngredient.objects.create(recipe=cls.recipe, raw_material=cls.syrup, quantity=Decimal("5.000000"), unit=cls.ml)
+        InventoryMovement.objects.create(organization=cls.org, raw_material=cls.water, quantity=Decimal("5000.000000"), unit=cls.ml, movement_type=InventoryMovement.MovementType.INITIAL, actor=cls.responsable, actor_label=cls.responsable.username, source_reference="prep-test:water-stock")
+        InventoryMovement.objects.create(organization=cls.org, raw_material=cls.syrup, quantity=Decimal("100.000000"), unit=cls.ml, movement_type=InventoryMovement.MovementType.INITIAL, actor=cls.responsable, actor_label=cls.responsable.username, source_reference="prep-test:syrup-stock")
+
+    def run_prep(self, quantity=1):
+        return register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=quantity, actor=self.bartender)
+
+    def test_one_preparation_creates_exact_linked_consumption_movements(self):
+        prep = self.run_prep(1)
+        self.assertEqual(prep.consumptions.count(), 2)
+        self.assertEqual(stock_balance(organization=self.org, material=self.water), Decimal("4300.000000"))
+        self.assertEqual(stock_balance(organization=self.org, material=self.syrup), Decimal("95.000000"))
+        for line in prep.consumptions.select_related("movement"):
+            movement = line.movement
+            self.assertEqual(movement.organization_id, prep.organization_id)
+            self.assertEqual(movement.actor_id, prep.actor_id)
+            self.assertEqual(movement.raw_material_id, line.material_id)
+            self.assertEqual(movement.quantity, -line.consumed_quantity)
+            self.assertTrue(movement.source_reference.startswith(f"prep:{prep.pk}:line:{line.pk}"))
+
+    def test_multiple_preparations_scale_each_decimal_consumption(self):
+        prep = self.run_prep(3)
+        amounts = {line.material_id: line.consumed_quantity for line in prep.consumptions.all()}
+        self.assertEqual(amounts[self.water.pk], Decimal("2100.000000"))
+        self.assertEqual(amounts[self.syrup.pk], Decimal("15.000000"))
+        self.run_prep(1)
+        self.assertEqual(stock_balance(organization=self.org, material=self.water), Decimal("2200.000000"))
+
+    def test_invalid_quantity_inactive_recipe_and_material_are_rejected(self):
+        for value in (0, -1, "1.5", "bad"):
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                self.run_prep(value)
+        self.recipe.is_active = False; self.recipe.save()
+        with self.assertRaises(ValidationError): self.run_prep(1)
+        self.recipe.is_active = True; self.recipe.save()
+        self.water.is_active = False; self.water.save()
+        before = InventoryMovement.objects.count()
+        with self.assertRaises(ValidationError): self.run_prep(1)
+        self.assertEqual(InventoryMovement.objects.count(), before)
+
+    def test_other_organization_and_non_bartender_cannot_register(self):
+        with self.assertRaises(ValidationError):
+            register_preparation(organization=self.other_org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender)
+        with self.assertRaises(PermissionDenied):
+            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.responsable)
+        with self.assertRaises(PermissionDenied):
+            register_preparation(organization=self.org, recipe_id=self.recipe.pk, produced_quantity=1, actor=self.foreign_bartender)
+
+    def test_inactive_membership_and_organization_deny(self):
+        OrganizationMembership.objects.filter(user=self.bartender, organization=self.org).update(is_active=False)
+        with self.assertRaises(PermissionDenied): self.run_prep(1)
+
+    def test_failure_after_first_movement_rolls_back_everything(self):
+        before_preps = Preparation.objects.count()
+        before_lines = PreparationConsumption.objects.count()
+        before_movements = InventoryMovement.objects.count()
+        from apps.preparations import services
+        original = services.record_preparation_consumption
+        calls = {"n": 0}
+        def fail_second(**kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise ValidationError("fallo simulado en el segundo ingrediente")
+            return original(**kwargs)
+        with patch.object(services, "record_preparation_consumption", side_effect=fail_second):
+            with self.assertRaises(ValidationError): self.run_prep(1)
+        self.assertEqual(Preparation.objects.count(), before_preps)
+        self.assertEqual(PreparationConsumption.objects.count(), before_lines)
+        self.assertEqual(InventoryMovement.objects.count(), before_movements)
+
+    def test_recipe_change_does_not_rewrite_historical_snapshot_or_movement(self):
+        prep = self.run_prep(2)
+        line = prep.consumptions.get(material=self.water)
+        old_qty = line.consumed_quantity
+        old_move = line.movement.quantity
+        self.water_line.quantity = Decimal("1.000000"); self.water_line.unit = self.ml; self.water_line.save()
+        line.refresh_from_db(); line.movement.refresh_from_db()
+        self.assertEqual(line.consumed_quantity, old_qty)
+        self.assertEqual(line.movement.quantity, old_move)
+        self.assertEqual(line.recipe_quantity, Decimal("0.700000"))
+
+    def test_http_form_authorized_for_bartender_and_read_result(self):
+        self.client.force_login(self.bartender)
+        response = self.client.post(reverse("preparations:create"), {"recipe": self.recipe.pk, "produced_quantity": 1})
+        self.assertEqual(response.status_code, 302)
+        detail = self.client.get(response.url)
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Agua ficticia")
+        self.assertContains(detail, "700,000000")
+
+    def test_http_rejects_responsable_and_foreign_records(self):
+        self.client.force_login(self.responsable)
+        self.assertEqual(self.client.get(reverse("preparations:create")).status_code, 403)
+        self.client.force_login(self.bartender)
+        foreign = Preparation.objects.create(organization=self.other_org, recipe=Recipe.objects.create(organization=self.other_org, code="foreign-prep", name="Receta externa"), produced_quantity=1, actor=self.foreign_bartender)
+        self.assertEqual(self.client.get(reverse("preparations:detail", args=[foreign.pk])).status_code, 404)
+
+    def test_read_only_recipe_does_not_change_movements_or_balances(self):
+        before_count = InventoryMovement.objects.count()
+        before_balance = stock_balance(organization=self.org, material=self.water)
+        response = self.client.get(reverse("recipes:recipe_detail", args=[self.recipe.pk]))
+        self.assertEqual(response.status_code, 302)  # anonymous login redirect
+        self.assertEqual(InventoryMovement.objects.count(), before_count)
+        self.assertEqual(stock_balance(organization=self.org, material=self.water), before_balance)
