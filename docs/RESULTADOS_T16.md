@@ -3,6 +3,8 @@
 **Fecha de ejecución local:** 03/12/2026.  
 **Rama:** `feat/t16-inventory-consistency`, creada desde `main` tras integrar T15.  
 **Commit base:** merge de T15 `cc7397dda1d3a7e539cd990771348bed1f2c22fd`.  
+**Commit de código verificado:** `6545a15d6962fb25e35dd301a90b751fec49fc81`.  
+**PR:** [#23 — T16: controlar duplicados y existencias concurrentes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/23), abierta y sin integrar.  
 **Issue:** [#17 — PB-031/PB-032](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).  
 **Estado:** In Progress; pendiente de revisión técnica. T17 no iniciada.
 
@@ -38,7 +40,7 @@
 | `python manage.py makemigrations --check --dry-run` | No detectó cambios pendientes. |
 | `python manage.py test --verbosity 1` | 113/113 pruebas superadas; incluye las 106 de regresión y los casos nuevos, con PT-I2-11 sobre conexiones PostgreSQL independientes. |
 | Verificación independiente de T15 en `main` | Tras integrar PR #22, Actions run [47017953066](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47017953066) pasó 106/106 en PostgreSQL 17.12. |
-| GitHub Actions / T16 | Pendiente de la ejecución del commit de esta rama. |
+| GitHub Actions / T16 | **113/113 pruebas superadas** en PostgreSQL 17.12, base de CI limpia; 31 migraciones, Django check sin incidencias y sin cambios de migración. [Run 47019705270](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47019705270), commit `6545a15`. |
 
 En una primera pasada de T16, las pruebas transaccionales encontraron que el vaciado de Django podía retirar las unidades sembradas por migración; se corrigió el fixture del `TransactionTestCase` para recuperar/crear explícitamente `ml`. La repetición completa terminó satisfactoriamente. No se usó SQLite ni se simularon los bloqueos.
 
@@ -48,7 +50,7 @@ La idempotencia cubre las solicitudes procesadas que llegan con la misma clave y
 
 Los bloqueos de fila dependen de PostgreSQL y del aislamiento usual READ COMMITTED; SQLite no acredita PT-I2-11. Las operaciones ORM masivas, SQL directo y administradores capaces de modificar esquema o triggers pueden omitir reglas de aplicación. Las garantías de este incremento se prueban a través de los servicios/rutas normales y restricciones de base explícitas, no frente a un administrador de base de datos hostil. La estrategia de ordenación reduce interbloqueos entre materias primas, pero no sustituye la gestión/registro operativo de interbloqueos en todos los flujos futuros.
 
-T16 no modifica el Product Backlog, las estimaciones ni las fechas de planificación. No registra horas efectivas. T16 y HU-I2-03 permanecen In Progress hasta aceptación; issue #17 se mantiene abierta. No se inició T17.
+T16 no modifica el Product Backlog, las estimaciones ni las fechas de planificación. No registra horas efectivas. T16 y HU-I2-03 permanecen In Progress hasta aceptación; issue #17 y PR #23 se mantienen abiertas. No se inició T17.
 
 ## Comandos reproducibles
 
