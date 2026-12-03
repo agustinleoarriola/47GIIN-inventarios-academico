@@ -1,0 +1,100 @@
+# Resultados de la verificación integrada de I2 — T17
+
+**Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base verificada:** merge commit `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Estado de T17:** In Progress y pendiente de revisión final; no se cierra HU-I2-03.
+
+## Alcance verificado y limitación del incremento
+
+La comprobación cubre los criterios de I2 definidos para T11–T17, sobre la aplicación Django y PostgreSQL. Es una verificación del incremento implementado, no una declaración de cumplimiento integral de PB-007, PB-008, PB-010, PB-019–PB-032, PB-041–PB-043 o PB-046 ni del alcance global aprobado. Proveedores, compras, solicitudes de reposición y otros módulos globales continúan fuera de I2.
+
+## Entorno y comandos
+
+| Dato | Resultado observado |
+|---|---|
+| Python | 3.12.16 en la sesión local; CI usa 3.12.14. |
+| Django / Psycopg | Django 5.2.19; Psycopg 3.3.9. |
+| PostgreSQL local | PostgreSQL real 16.2, instalado mediante pgserver; base `i2_t17` inicializada vacía para la verificación. |
+| PostgreSQL CI | PostgreSQL 17.12 con la configuración Docker Compose del repositorio. La rama T17 debe completar su propio Actions antes de solicitar revisión. |
+| Dependencias | `python -m pip check`: sin dependencias rotas. |
+| Migraciones | 31 aplicadas en la base limpia; conteo de `django_migrations`: 31. |
+| Configuración | `python manage.py check`: sin incidencias. |
+| Estado de modelos | `python manage.py makemigrations --check --dry-run`: no detectó cambios pendientes. |
+| Suite | 115/115 pruebas superadas en la rama T17, PostgreSQL 16.2; incluye las 113 de regresión de I1/T11–T16 y dos pruebas T17 (concurrencia de recetas distintas y siembra reproducible). |
+
+Comandos usados en una base local vacía (variables de entorno temporales; no se guardaron secretos):
+
+```sh
+python -m pip check
+python manage.py migrate --noinput
+python manage.py check
+python manage.py makemigrations --check --dry-run
+psql "$DATABASE_URL" -Atc 'SELECT version(); SELECT count(*) FROM django_migrations;'
+python manage.py test --verbosity 1
+```
+
+Docker no estaba instalado/disponible en el entorno local, por lo que la ejecución directa de Docker Compose no se pudo repetir desde esta sesión. El flujo de Actions sobre `main` sí levantó `postgres:17.12-bookworm`, validó `docker compose config`, aplicó las migraciones, ejecutó las 113 pruebas y obtuvo HTTP 200 al iniciar el servidor en el [run posmerge 47022291202](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47022291202). La verificación PG 17.12 específica de la rama T17 queda pendiente hasta completar el Actions de esta PR.
+
+## Resultados de pruebas de aceptación
+
+| Caso | Resultado y cobertura observada |
+|---|---|
+| PT-I2-01 — CRUD de materias primas | Cubierto por los casos `apps.catalog.tests` de alta, consulta, edición, baja lógica, restricciones de formulario, conservación de referencias y ausencia de cambios ante errores. |
+| PT-I2-02 — presentaciones, cantidades y conversiones | Cubierto por pruebas de presentación de catálogo, validación de magnitudes, escala exacta y rechazo de conversión no representable; `apps.units.tests` verifica aritmética Decimal y persistencia NUMERIC. |
+| PT-I2-03 — CRUD de recetas e ingredientes | Cubierto por `apps.recipes.tests`: autorización por perfil, altas/consultas/ediciones/bajas lógicas, mantenimiento de ingredientes, duplicados, dimensión, precisión y aislamiento. |
+| PT-I2-04 — lectura de receta sin efecto en existencias | `test_read_only_recipe_does_not_change_movements_or_balances`, `test_recipe_read_and_edit_do_not_change_movement_or_balance` y prueba de consulta de recetas con saldos/movimientos preservados. |
+| PT-I2-05 — carga inicial de existencias | Comando `seed_i2_initial_stock` verificado idempotente; pruebas de movimiento inicial, recuperación exacta, saldo derivado y referencia repetida sin duplicado. |
+| PT-I2-06 — preparación, conversiones y consumos sucesivos | Pruebas de una/múltiples unidades producidas, ingredientes convertidos a unidad base, snapshots y movimientos vinculados; consumos decimales sucesivos de 0,1 ml vacían 0,3 ml exactamente. |
+| PT-I2-07 — atomicidad | Fallo inducido al registrar una línea confirma rollback completo de preparación, snapshots y movimientos; stock insuficiente en recetas de varios ingredientes tampoco deja descuentos parciales. |
+| PT-I2-08 — duplicados/idempotencia | Repetición secuencial y simultánea de la misma clave no duplica el consumo; clave con payload diferente se rechaza sin modificar el historial. |
+| PT-I2-09 — autorización, tenant y stock | Pruebas verifican Bartender limitado a preparar, permisos del Responsable en mantenimiento, denegación a perfiles no autorizados, membresía/organización inactivas y aislamiento de registros ajenos. Stock insuficiente deja saldos y conteos originales. |
+| PT-I2-10 — regresión integral | Suite completa de 115 pruebas sobre PostgreSQL 16.2. El flujo posmerge de `main` validó instalación, Compose, PG 17.12, migraciones, checks, suite de 113 pruebas y arranque HTTP 200. |
+| PT-I2-11 — concurrencia por últimas existencias | La prueba T16 existente usa dos conexiones independientes para dos solicitudes distintas sobre una receta. T17 añade `test_pt_i2_11_shared_material_serializes_two_different_recipes`: dos recetas distintas, una materia prima compartida y 500 ml; compiten dos conexiones PostgreSQL independientes por 500 ml cada una. Solo una preparación/snapshot/movimiento de consumo se confirma; la otra solicitud se rechaza por insuficiencia y el saldo queda en 0 ml. |
+
+Las pruebas nuevas T17 se ejecutaron localmente junto con la suite completa en PostgreSQL 16.2. La repetición de la prueba de concurrencia en PostgreSQL 17.12 depende del Actions de la rama y se consignará aquí con su run y commit cuando termine.
+
+## Revisión de criterios por tarea e historia
+
+| Elemento | Diseño | Implementación / verificación actual | Aceptación y límite |
+|---|---|---|---|
+| T11 / HU-I2-01 — materias primas | Reglas de organización, unidad base y presentaciones documentadas. | CRUD, baja lógica, validaciones de escala, permisos y aislamiento integrados; verificados antes y después de T16. | T11 aceptada; alcance completo de PB-022 no declarado. |
+| T12 — modelo receta/ingredientes | Modelo y relaciones documentados. | Restricciones, compatibilidad, precisión, asociación histórica y aislamiento integrados y probados. | Aceptada; no supone terminar PB-008 completo. |
+| T13 / HU-I2-02 — mantenimiento de recetas | Criterios de edición y composición definidos. | CRUD y permisos/aislamiento, errores visibles, operaciones inválidas sin mutación y lecturas sin consumo verificados. | T13 aceptada; PB-027/PB-028 se completan solo en alcance de I2. |
+| T14 — movimientos y stock | Libro inmutable y saldo derivado documentados. | Stock inicial idempotente, restricciones dimensionales, consultas de saldo y aislamiento verificados. | T14 aceptada; no se declara cerrado PB-010/PB-026 en su totalidad. |
+| T15 / HU-I2-03 — preparar y consumir | Transacción y snapshots históricos diseñados. | Consumos exactos, actor, movimientos, atomicidad, permisos Bartender e inmutabilidad verificados. | T15 aceptada. |
+| T16 — duplicados e insuficiencia | Idempotencia y bloqueos deterministas documentados. | Replay, payload distinto, rollback, insuficiencia simple/múltiple y concurrencia PostgreSQL; además, el tutor probó dos recetas sobre materia compartida. | T16 aceptada e integrada; PR #23 e issue #17 cerradas. |
+| T17 — integración/evidencias | Matriz PT-I2-01–11 y modelo I2 documentados. | 115/115 pruebas PG16.2 y siembra demo idempotente. Actions de rama PG17.12 pendiente al preparar esta documentación. | T17 continúa In Progress hasta Actions/revisión final; HU-I2-03 también sigue In Progress. |
+| HU-I2-01 | CRUD, compatibilidad, autorización y aislamiento. | Cubierto por el alcance implementado de T11 y pruebas de catálogo. | Aceptada en el alcance de I2; no equivale a todo PB-022. |
+| HU-I2-02 | CRUD, composición y consulta sin cambiar existencias. | Cubierto por T12/T13 y pruebas de receta/modelo/inventario. | Aceptada en el alcance de I2; no equivale a cerrar PB-008, PB-027 o PB-028 íntegros. |
+| HU-I2-03 | Preparación transaccional, descuento, idempotencia, insuficiencia, aislamiento y trazabilidad. | Cubierto por T14–T16; la carrera de recetas distintas está añadida a T17 para repetición integrada. | Permanece In Progress hasta aceptación integrada de T17. |
+
+## Datos ficticios y demostración en navegador
+
+Se añadió el comando idempotente `python manage.py seed_i2_demo`, que crea solo la receta ficticia «Cóctel académico ficticio» con dos materias primas de muestra existentes. Se comprobó dos veces en la base nueva; mantuvo una única receta, los mismos ingredientes y cantidades, y no creó movimientos ni cambió saldos. La prueba automatizada `test_seed_i2_demo_is_idempotent_and_does_not_change_stock` valida ese comportamiento.
+
+En una instalación local limpia, después de configurar `.env` y migrar:
+
+```sh
+python manage.py seed_i1_demo
+python manage.py seed_i1_catalog
+python manage.py seed_i2_initial_stock
+python manage.py seed_i2_demo
+python manage.py runserver
+```
+
+`seed_i1_demo` imprime las contraseñas aleatorias una sola vez cuando crea las tres cuentas; no se escriben en Git. Guardar la salida localmente de forma privada para la demo. Las rutas principales son `/accounts/login/`, `/catalogo/`, `/recetas/` y `/preparaciones/`. Para registrar una preparación, iniciar sesión con la cuenta ficticia Bartender y usar la receta «Cóctel académico ficticio». Reiniciar la carga de stock inicial en una base usada no repone inventario ni borra historia; la carga se limita a detectar si esas referencias ya existen.
+
+No se adjuntan capturas de navegador desde esta sesión: el navegador remoto no comparte la base PostgreSQL local ni el servidor transitorio de la máquina de pruebas. Para evidencias visuales, iniciar la demo en el Mac y usar `Cmd+Shift+5` (captura de ventana o área) o `Cmd+Shift+4`; capturar login, catálogo, recetas, formulario/resultados de preparación con los datos ficticios. Evitar que la pantalla muestre contraseñas o la salida del comando de siembra de usuarios.
+
+## Incidencias, límites y seguimiento
+
+- PostgreSQL local fue 16.2 mediante pgserver. Docker no estaba disponible localmente. El resultado PG17.12 del merge de T16 es de Actions sobre Docker Compose; falta el Actions de la rama T17 antes de cerrar su comprobación de entorno objetivo.
+- No se generaron horas efectivas: las 3 h de T17 en GitHub Projects siguen siendo estimación planificada.
+- Una prueba automatizada de vistas con `TestClient` no sustituye una sesión exploratoria personal de UI en el Mac. La preparación de la receta ficticia ayuda a reproducir la demo.
+- Las garantías contra SQL directo se limitan a triggers y restricciones disponibles; una cuenta administradora de PostgreSQL que desactive triggers o altere esquema queda fuera del modelo de amenaza.
+- La evaluación de T17 no cierra los Product Backlog items globales ni acredita funciones no implementadas en I2.
+
+## Trazabilidad
+
+- [Planificación Sprint 2](SPRINT_2.md) · [Tablero Sprint 2](https://github.com/users/agustinleoarriola/projects/1/views/4)
+- [Trazabilidad y calidad I2](TRAZABILIDAD_Y_CALIDAD_I2.md)
+- [Modelo de datos del incremento I2](MODELO_DATOS_I2.md)
+- [Pull requests](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pulls) · [Issue T17 #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11)

@@ -4,6 +4,8 @@
 **Estado:** acceso y membresía parcial (T6), unidades/conversión decimal (T10) y consulta de catálogo de solo lectura (T9) implementados parcialmente; modelo integral pendiente.  
 **Issue:** [#3 — PB-004](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/3).
 
+> La evolución de los módulos de inventario y preparaciones de I2 está documentada en [MODELO_DATOS_I2.md](MODELO_DATOS_I2.md). Esta ampliación refleja T11–T16 y no reemplaza el alcance global aprobado.
+
 ## Decisión de arquitectura
 
 Se propone una aplicación web modular en Python y Django, con PostgreSQL como motor relacional. La solución separa presentación, servicios/reglas de negocio y persistencia. Django gestiona autenticación y sesiones; cada vista protegida solicita autorización en el servidor antes de ejecutar la operación. La lógica de equivalencias queda en un servicio que usa `Decimal`; el ORM persiste y lee cantidades mediante campos decimales que se traducen a SQL `NUMERIC`.
