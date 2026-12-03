@@ -46,7 +46,7 @@
 | Rechazar solicitudes duplicadas | Pendiente T16 | No se implementa una clave idempotente para reenvío del mismo formulario. |
 | Rechazar stock insuficiente sin descuento parcial | Pendiente T16 | T15 aún no consulta/excluye saldos insuficientes. |
 | Serializar consumos concurrentes | Pendiente T16 | T15 aún no implementa estrategia de bloqueo del saldo. |
-| Actions sobre PostgreSQL 17.12 para la última corrección | Pendiente | El run [47011602030](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47011602030) corresponde al commit anterior `0adfd4d` y a 104/104; no acredita el bloqueo de consumos históricos añadido ahora. |
+| Actions sobre PostgreSQL 17.12 para la última corrección | Cubierto | [Run 47013502514](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47013502514), commit `55ea3e3`: 106/106, 30 migraciones, `check` y migraciones pendientes correctas. |
 
 T15 no afirma completos los criterios PB-031/PB-032 de T16. El control de insuficiencia y concurrencia debe agregarse antes de considerar seguro el uso operativo concurrente.
 
@@ -60,7 +60,7 @@ Entorno: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y PostgreSQL 16.2 local me
 | `python manage.py check` | Sin incidencias. |
 | `python manage.py makemigrations --check --dry-run` | No detectó cambios pendientes. |
 | `python manage.py test --verbosity 1` | **106/106 pruebas superadas**: 88 de regresión I1/T11–T14 y 18 de T15. |
-| GitHub Actions / PostgreSQL 17.12 | Pendiente para esta corrección. El run anterior [47011602030](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47011602030) verificó el commit previo con 104/104; no acredita el cambio actual. |
+| GitHub Actions / PostgreSQL 17.12 | **106/106 pruebas superadas** en [run 47013502514](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47013502514), commit `55ea3e3`; 30 migraciones, Django check limpio y sin cambios de migración pendientes. |
 | Pruebas manuales con navegador | No realizadas; el cliente HTTP de Django cubre formularios, permisos y detalle. |
 
 Durante las primeras pasadas, una aserción esperaba `700.000000` en HTML. La plantilla presenta el decimal localizado `700,000000`; se ajustó el test a la salida española. También se reforzó la FK al movimiento para no aceptar snapshots huérfanos y se añadieron pruebas que impiden al Bartender usar el servicio de movimientos general.
@@ -71,7 +71,7 @@ El tutor principal revisó independientemente el commit `7214955`. Informó 100/
 
 En la corrección inicial se retiró lógicamente el ingrediente y se conservaron el FK y el snapshot; el servicio dedicado validaba los registros persistidos y las preparaciones/snapshots quedaron protegidos mediante modelo y triggers. En la segunda revisión técnica independiente, el tutor probó el commit `9a73b87`: confirmó 104/104 pruebas, 30 migraciones, checks limpios y Actions satisfactorio, y reprodujo que tras editar una receta podía agregarse un ingrediente nuevo a una preparación histórica, descontando existencias. Este hallazgo se atribuye a esa revisión y no a la ejecución local.
 
-Para resolver el defecto, la única vía de aplicación para crear una preparación, sus snapshots y movimientos es el bloque atómico de `register_preparation()`. El servicio de consumo comprueba el contexto activo y UUID de la preparación que se está registrando y rechaza cualquier llamada posterior, incluso si la receta fue modificada. Los modelos rechazan creación directa ordinaria y `bulk_create()` de preparaciones, evitando registros incompletos por las vías ORM normales. La suite local pasó 106/106 en PostgreSQL 16.2 limpio; `migrate` aplicó 30 migraciones, `check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios pendientes. La validación CI sobre PostgreSQL 17.12 de esta nueva corrección está pendiente.
+Para resolver el defecto, la única vía de aplicación para crear una preparación, sus snapshots y movimientos es el bloque atómico de `register_preparation()`. El servicio de consumo comprueba el contexto activo y UUID de la preparación que se está registrando y rechaza cualquier llamada posterior, incluso si la receta fue modificada. Los modelos rechazan creación directa ordinaria y `bulk_create()` de preparaciones, evitando registros incompletos por las vías ORM normales. La suite local pasó 106/106 en PostgreSQL 16.2 limpio; `migrate` aplicó 30 migraciones, `check` no detectó incidencias y `makemigrations --check --dry-run` no encontró cambios pendientes. La ejecución independiente de CI sobre PostgreSQL 17.12 también pasó 106/106 en el commit `55ea3e3` ([run 47013502514](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47013502514)).
 
 ## Límites de diseño por preparar para T16
 
