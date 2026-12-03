@@ -56,7 +56,7 @@ Entorno real de esta sesión: Python 3.12.16, Django 5.2.19, Psycopg 3.3.9 y Pos
 | `python manage.py seed_i1_demo` y `seed_i1_catalog` | Prepararon organización, unidades, usuarios y catálogo ficticios requeridos. Las contraseñas temporales aparecieron en salida del comando y no se guardaron en el repositorio. |
 | `python manage.py seed_i2_initial_stock` (dos invocaciones) | Primera ejecución creó dos movimientos iniciales ficticios (2000 ml y 500 ml); segunda reconoció ambas referencias existentes y no duplicó ni sobrescribió. |
 | `python manage.py test --verbosity 1` | **88/88 pruebas superadas** en PostgreSQL 16.2, incluyendo 72 pruebas previas de I1/T11/T12/T13 y 16 pruebas de T14. |
-| GitHub Actions / PostgreSQL 17.12 | Correcto en [run 46977520784](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/46977520784), commit `5c91f8c`: PostgreSQL 17.12, migración limpia, `check` sin incidencias, sin cambios de migración y 83/83 pruebas. Este run precede a la corrección del defecto dimensional descrita abajo. |
+| GitHub Actions / PostgreSQL 17.12 | Tras la corrección, correcto en [run 47003189272](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47003189272), commit `c0aacdd`: PostgreSQL 17.12, migraciones y `check` correctos, sin cambios de migración y **88/88 pruebas superadas**. El run anterior `46977520784` (83/83 sobre `5c91f8c`) valida únicamente el estado previo al defecto dimensional. |
 
 La primera ejecución de pruebas de esta tarea produjo un error únicamente en la prueba de referencia duplicada: el `full_clean()` del modelo detectó la colisión antes de llegar al `IntegrityError` esperado por el test. Se ajustó la prueba para comprobar el error de validación visible del modelo. Una repetición completa pasó 82/82; después se añadió una regresión para materia prima obsoleta en la consulta del saldo y la suite final superó 83/83. No se reportan otras incidencias.
 
@@ -64,7 +64,7 @@ La primera ejecución de pruebas de esta tarea produjo un error únicamente en l
 
 El tutor principal revisó independientemente el commit `a3812c3`: confirmó 83/83 pruebas en PostgreSQL 16.2, 24 migraciones, `check` limpio, sin cambios de migración y Actions satisfactorio. Esa revisión reprodujo que el guardado normal permitía cambiar una materia prima de ml a g después de registrar 2000 ml, tras lo que el saldo añadía una entrada de 10 g y devolvía 2010. Este resultado pertenece a la ejecución independiente del tutor, no a la ejecución local de esta sesión.
 
-La corrección en `feat/t14-inventory-movements` bloquea cambios de `base_unit_id` en `RawMaterial.save()` y hace que `stock_balance` compruebe que cada movimiento persistido conserve la unidad base actual antes de agregar. Se añadieron pruebas del intento de cambio, conservación del saldo original, detección de una fila heredada inválida insertada por SQL y del comportamiento transaccional de varias líneas y escrituras concurrentes con `TransactionTestCase`. La ejecución local posterior aplicó 24 migraciones en PostgreSQL 16.2, pasó `check`, no encontró cambios de migración y superó 88/88 pruebas. La nueva ejecución de GitHub Actions queda pendiente.
+La corrección en `feat/t14-inventory-movements` bloquea cambios de `base_unit_id` en `RawMaterial.save()` y hace que `stock_balance` compruebe que cada movimiento persistido conserve la unidad base actual antes de agregar. Se añadieron pruebas del intento de cambio, conservación del saldo original, detección de una fila heredada inválida insertada por SQL y del comportamiento transaccional de varias líneas y escrituras concurrentes con `TransactionTestCase`. La ejecución local posterior aplicó 24 migraciones en PostgreSQL 16.2, pasó `check`, no encontró cambios de migración y superó 88/88 pruebas. Actions repitió satisfactoriamente estas comprobaciones sobre PostgreSQL 17.12.
 
 ## Consulta de verificación directa en PostgreSQL
 
@@ -121,7 +121,6 @@ python manage.py test --verbosity 1
 ## Pendiente antes de aceptar T14
 
 - Revisión técnica independiente y aceptación funcional del estudiante.
-- Repetir GitHub Actions con la corrección dimensional; el run `46977520784` valida el código anterior a esa corrección.
 - Acordar con el tutor la matriz de permisos futura para movimientos/preparaciones; el Responsable es el único perfil de escritura admitido por el servicio T14 actual y el comando inicial solo se ejecuta en el entorno de gestión.
 - T15, T16 y T17 no se implementan aquí. No se afirma que PB-010/PB-026 integral ni HU-I2-03 estén completos.
 
