@@ -4,9 +4,10 @@
 **Rama:** `feat/t16-inventory-consistency`, creada desde `main` tras integrar T15.  
 **Commit base:** merge de T15 `cc7397dda1d3a7e539cd990771348bed1f2c22fd`.  
 **Commit de código verificado:** `6545a15d6962fb25e35dd301a90b751fec49fc81`.  
-**PR:** [#23 — T16: controlar duplicados y existencias concurrentes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/23), abierta y sin integrar.  
-**Issue:** [#17 — PB-031/PB-032](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17).  
-**Estado:** In Progress; pendiente de revisión técnica. T17 no iniciada.
+**PR:** [#23 — T16: controlar duplicados y existencias concurrentes](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/23), integrada en `main`.  
+**Merge commit:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`.  
+**Issue:** [#17 — PB-031/PB-032](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/17), cerrada tras la aceptación del estudiante.  
+**Estado:** Done. HU-I2-03 permanece In Progress. T17 se inicia en una rama independiente.
 
 ## Alcance implementado
 
@@ -41,6 +42,14 @@
 | `python manage.py test --verbosity 1` | 113/113 pruebas superadas; incluye las 106 de regresión y los casos nuevos, con PT-I2-11 sobre conexiones PostgreSQL independientes. |
 | Verificación independiente de T15 en `main` | Tras integrar PR #22, Actions run [47017953066](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47017953066) pasó 106/106 en PostgreSQL 17.12. |
 | GitHub Actions / T16 | **113/113 pruebas superadas** en PostgreSQL 17.12, base de CI limpia; 31 migraciones, Django check sin incidencias y sin cambios de migración. [Run 47019705270](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47019705270), commit `6545a15`. |
+
+## Revisión independiente y aceptación
+
+El tutor principal revisó independientemente el commit `580ad16` sobre PostgreSQL 16.2 y confirmó 113/113 pruebas, 31 migraciones, `manage.py check` sin incidencias y ausencia de cambios de migración pendientes. También confirmó Actions satisfactorio con PostgreSQL 17.12.
+
+La prueba independiente adicional usó dos recetas distintas con una materia prima compartida y 500 ml iniciales. Dos conexiones PostgreSQL independientes intentaron consumir 500 ml simultáneamente: una operación se confirmó y la otra se rechazó por existencias insuficientes. El saldo terminó en 0 ml, con una preparación, un snapshot y una solicitud persistida. Esta ejecución pertenece al tutor, no a la ejecución local de T16.
+
+El estudiante aceptó T16. Se integró la PR #23 en `main` como `1bb710f3f499fa38e28af77d3f273fd99858cce8`; la issue #17 se cerró y T16 se marcó Done. La verificación posmerge de Actions [run 47022291202](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47022291202) pasó sobre PostgreSQL 17.12: 113/113 pruebas, 31 migraciones, configuración y migraciones limpias, y comprobación HTTP 200 del servidor. Se repitió localmente en la versión integrada sobre una base PostgreSQL 16.2 nueva: 31 migraciones, `pip check`, `manage.py check`, `makemigrations --check --dry-run` y 113/113 pruebas. La ejecución local del contenedor Docker Compose no está disponible en este entorno; la ejecución posmerge de Actions sí usó la configuración Compose con PostgreSQL 17.12.
 
 En una primera pasada de T16, las pruebas transaccionales encontraron que el vaciado de Django podía retirar las unidades sembradas por migración; se corrigió el fixture del `TransactionTestCase` para recuperar/crear explícitamente `ml`. La repetición completa terminó satisfactoriamente. No se usó SQLite ni se simularon los bloqueos.
 
