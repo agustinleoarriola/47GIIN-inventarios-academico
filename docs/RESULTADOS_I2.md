@@ -1,12 +1,39 @@
 # Resultados de la verificación integrada de I2 — T17
 
-**Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Commit de código verificado:** `2ac1a849fecf4db277a8b333575acc595faab6b4`. **PR:** [#24](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/24), abierta. **Estado de T17:** In Progress y pendiente de revisión final; no se cierra HU-I2-03.
+**Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Commit de código verificado:** `2ac1a849fecf4db277a8b333575acc595faab6b4`. **Último commit de la PR antes de integración:** `90865a47a234e6d808662f2daf1ca85e836c9498`. **PR:** [#24](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/24), abierta. **Estado de T17:** Aceptada por el estudiante el 06/12/2026; integración y cierre administrativo pendientes. HU-I2-03 aceptada dentro del alcance I2.
 
 ## Revisión técnica y funcional independiente
 
 El tutor principal comunicó una revisión independiente del commit `05c76d3` sobre PostgreSQL 16.2: 115/115 pruebas superadas, 31 migraciones, dependencias correctas, `manage.py check` sin incidencias y ninguna migración pendiente. También confirmó GitHub Actions satisfactorio con PostgreSQL 17.12. Estos resultados pertenecen a la ejecución del tutor y no se atribuyen a la sesión local descrita arriba.
 
 La comprobación funcional HTTP independiente registró dos cócteles ficticios. Se descontaron exactamente 140 ml de concentrado y 10 ml de esencia; los saldos finales comunicados fueron 1860 ml y 490 ml. La repetición de la misma solicitud no duplicó consumos. Una solicitud que excedía las existencias fue rechazada sin alterar saldos, y se verificaron los permisos por perfil. La vista de detalle de una preparación muestra los consumos y sus referencias históricas; no presenta el saldo restante. Para consultar saldos se utiliza el comando de solo lectura `python manage.py show_i2_demo_stock`.
+
+
+## Validación funcional personal en macOS y aceptación
+
+El estudiante comunicó que completó personalmente la validación el **06/12/2026** en su Mac, sobre una instalación independiente de I2 con PostgreSQL 17.12 y Django 5.2.19. Se aplicaron 31 migraciones; la suite terminó con **115/115 pruebas en 5,885 segundos**; `manage.py check` no detectó incidencias y `makemigrations --check --dry-run` no encontró migraciones pendientes.
+
+Resultados funcionales comunicados por el estudiante:
+
+- Consultó el catálogo y creó la materia prima ficticia `demo-jarabe`.
+- Consultó recetas y la composición de sus ingredientes.
+- Confirmó que solo el perfil autorizado puede registrar preparaciones.
+- Con el usuario Bartender registró dos cócteles: el inventario descontó exactamente 140 ml de concentrado y 10 ml de esencia. `show_i2_demo_stock` devolvió saldos de **1.860 ml** y **490 ml**.
+- El intento de preparar 100 cócteles fue rechazado por existencias insuficientes y ambos saldos permanecieron iguales.
+
+Esta ejecución personal se distingue tanto de la revisión técnica independiente del tutor sobre `05c76d3` como del workflow de GitHub Actions. La revisión del tutor verificó independientemente idempotencia, concurrencia e integridad transaccional; Actions comprobó la suite con PostgreSQL 17.12.
+
+| Historia | Resultado de aceptación en el alcance de I2 | Evidencia registrada |
+|---|---|---|
+| HU-I2-01 — Gestión de materias primas | Aceptada en el alcance de I2; consulta y alta ficticia comprobadas personalmente. | T11 aceptada previamente; validación personal del 06/12/2026. |
+| HU-I2-02 — Gestión de recetas | Aceptada en el alcance de I2; consulta de recetas y composición comprobadas personalmente. | T12 y T13 aceptadas previamente; validación personal del 06/12/2026. |
+| HU-I2-03 — Preparaciones y consumos | Aceptada por el estudiante el 06/12/2026 dentro del alcance I2; descuento exacto y rechazo atómico por insuficiencia comprobados personalmente. | Validación personal, resultados independientes de T17 y pruebas PT-I2-06–11. |
+
+La aceptación de estas historias se limita a los criterios y funcionalidades implementados en I2; no declara completados los elementos PB relacionados en su alcance integral. La línea base y las estimaciones originales se conservan; no se registran horas efectivas.
+
+## Cierre efectivo de I2
+
+El estudiante aceptó T17 el **06/12/2026** tras su validación funcional personal. La PR #24 se mantiene abierta hasta la integración descrita en la sección de seguimiento de esta documentación. La fecha de cierre efectivo se registra como 06/12/2026 y no altera la línea base de planificación ni las fechas originales del Sprint 2.
 
 ## Alcance verificado y limitación del incremento
 
