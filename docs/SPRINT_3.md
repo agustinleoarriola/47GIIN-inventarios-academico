@@ -53,8 +53,8 @@ Criterios: contar únicamente productos activos con configuración válida y sal
 
 | Tarea | Issue | Historia | PB | Dependencias | Estimación |
 |---|---:|---|---|---|---:|
-| T18 — CRUD de datos generales de organización | [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25) | HU-I3-01 | PB-021 | Organization/membresía I1; T27 | 3 h |
-| T19 — CRUD de proveedores | [#26](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/26) | HU-I3-01 | PB-023 | T18; catálogo actual; T27 | 4 h |
+| T18 — CRUD de datos generales de organización | [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25) | HU-I3-01 | PB-021 | Organization/membresía I1 | 3 h |
+| T19 — CRUD de proveedores | [#26](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/26) | HU-I3-01 | PB-023 | T18; catálogo actual | 4 h |
 | T20 — Configurar mínimos, objetivos y presentación | [#27](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/27) | HU-I3-02 | PB-025 | Catálogo, unidades, saldos I2; T19 opcional | 4 h |
 | T21 — Modelar solicitudes, estados e historial | [#28](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/28) | HU-I3-02 | PB-011 | Movimientos I2; T20 | 3 h |
 | T22 — Generar solicitudes tras consumo confirmado | [#29](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/29) | HU-I3-02 | PB-033 | T15/T16 integradas, T20–T21 | 5 h |
