@@ -37,7 +37,7 @@ Criterios: configuración por organización/materia prima activa; objetivo estri
 ### HU-I3-03 — Actualización y revisión de solicitudes
 Como responsable de barra, quiero revisar solicitudes internas y conservar su historial para decidir si quedan aprobadas o rechazadas sin efectuar compras externas.
 
-Criterios: transiciones autorizadas Pendiente→Aprobada y Pendiente→Rechazada con actor/fecha; actualización de solicitudes Pendientes e historial; una solicitud Aprobada no se altera automáticamente ni después; nuevas necesidades posteriores a aprobación producen alerta interna trazable y, cuando corresponda, nueva solicitud Pendiente; aislamiento organizativo.
+Criterios: transiciones autorizadas Pendiente→Aprobada y Pendiente→Rechazada con actor/fecha; actualización de solicitudes Pendientes e historial; una solicitud Aprobada no se altera automáticamente ni después; una necesidad adicional posterior a una aprobación genera una alerta interna trazable asociada a la solicitud aprobada y al consumo que la origina, sin modificarla ni crear automáticamente otra solicitud que pueda duplicar cantidades ya autorizadas; el Responsable revisa explícitamente la alerta antes de iniciar, si procede, una solicitud separada; aislamiento organizativo.
 
 ### HU-I3-04 — Informes de inventario y reposición
 Como responsable de barra, quiero consultar movimientos por producto/período y productos bajo mínimo con sus solicitudes relacionadas.
@@ -55,7 +55,7 @@ Criterios: contar únicamente productos activos con configuración válida y sal
 |---|---:|---|---|---|---:|
 | T18 — CRUD de datos generales de organización | [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25) | HU-I3-01 | PB-021 | Organization/membresía I1 | 3 h |
 | T19 — CRUD de proveedores | [#26](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/26) | HU-I3-01 | PB-023 | T18; catálogo actual | 4 h |
-| T20 — Configurar mínimos, objetivos y presentación | [#27](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/27) | HU-I3-02 | PB-025 | Catálogo, unidades, saldos I2; T19 opcional | 4 h |
+| T20 — Configurar mínimos, objetivos, presentación y proveedor opcional | [#27](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/27) | HU-I3-02 | PB-025 | Catálogo, unidades y saldos I2; T19 es dependencia previa solo para asociar proveedor a la presentación | 4 h |
 | T21 — Modelar solicitudes, estados e historial | [#28](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/28) | HU-I3-02 | PB-011 | Movimientos I2; T20 | 3 h |
 | T22 — Generar solicitudes tras consumo confirmado | [#29](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/29) | HU-I3-02 | PB-033 | T15/T16 integradas, T20–T21 | 5 h |
 | T23 — Actualizar, alertar y revisar solicitudes | [#30](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/30) | HU-I3-03 | PB-034, PB-035, PB-036 | T21–T22 | 5 h |
@@ -70,14 +70,14 @@ Distribución: HU-I3-01 = 7 h; HU-I3-02 = 12 h; HU-I3-03 = 5 h; HU-I3-04 = 6 h; 
 
 ## Reglas y límites
 
-- Proveedor opcional en CommercialPresentation; preservar filas previas con proveedor nulo y migración compatible desde base nueva y datos I1/I2.
+- Incluir en T20 la asociación opcional de proveedor a CommercialPresentation mediante referencia nullable; T19 debe estar completada antes de esa parte. Conservar filas previas con proveedor nulo y compatibilidad de datos I1/I2.
 - Aplicar baja lógica cuando borrar físicamente rompa referencias históricas.
 - Bajo mínimo significa saldo estrictamente menor que mínimo; igualdad no dispara solicitud.
 - Objetivo > mínimo; materia prima activa y presentación activa compatible.
 - Solicitud solamente tras consumo confirmado y bajo límite transaccional coherente con preparación, snapshots y movimientos.
 - Cálculo Decimal: cubrir déficit hasta objetivo y redondear al múltiplo comercial superior; validar representabilidad antes de guardar.
 - Máximo una Pendiente por organización/materia prima. Actualizaciones conservan eventos históricos.
-- Estados Pendiente, Aprobada y Rechazada; transición autorizada con actor y fecha. Aprobada inmutable; necesidad posterior produce alerta interna.
+- Estados Pendiente, Aprobada y Rechazada; transición autorizada con actor y fecha. Aprobada inmutable. Una necesidad posterior genera una alerta interna trazable, pero nunca modifica la aprobada ni crea otra solicitud automáticamente.
 - Sin compras externas, órdenes, recepción física, precios ni facturación.
 - Informes e indicador de solo lectura y consistentes. Autorización server-side e aislamiento organizativo.
 
@@ -104,7 +104,7 @@ Son pruebas planificadas, aún no ejecutadas. Registrar para cada ejecución fec
 
 ## Definition of Done propuesta
 
-Criterios de historias/issues cubiertos o pendientes claramente identificados; compatibilidad I1/I2 y migraciones comprobadas; aislamiento y permisos server-side; validación dimensional y Decimal/NUMERIC; solicitud tras consumo confirmado bajo atomicidad, idempotencia y concurrencia PostgreSQL; fronteras y redondeo de paquetes; estados y auditoría con aprobación inmutable; informes/indicador consistentes y sin efectos; suite completa y checks reales; GitHub Actions con PostgreSQL 17.12; ER, roles, trazabilidad, README y evidencias actualizados; solo datos ficticios y horas efectivas observadas. Las issues quedan abiertas y en Todo hasta aceptación. Esta planificación no inicia implementación ni cierra los PB completos.
+Cada tarea o historia solo podrá marcarse Done cuando todos sus criterios de aceptación obligatorios estén verificados y documentados; si queda uno pendiente, deberá permanecer abierta/en el estado de trabajo o revisión correspondiente, y la historia no podrá cerrarse. Compatibilidad I1/I2 y migraciones comprobadas; aislamiento y permisos server-side; validación dimensional y Decimal/NUMERIC; solicitud tras consumo confirmado bajo atomicidad, idempotencia y concurrencia PostgreSQL; fronteras y redondeo de paquetes; estados y auditoría con aprobación inmutable y alertas trazables; informes/indicador consistentes y sin efectos; suite completa y checks reales; GitHub Actions con PostgreSQL 17.12; ER, roles, trazabilidad, README y evidencias actualizados; solo datos ficticios y horas efectivas observadas. Las issues quedan abiertas y en Todo hasta aceptación. Esta planificación no inicia implementación ni cierra los PB completos.
 
 ## Riesgos y seguimiento diario
 
