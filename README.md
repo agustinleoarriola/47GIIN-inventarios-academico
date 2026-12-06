@@ -2,7 +2,7 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. T11–T16 fueron aceptadas dentro de sus alcances y están integradas en `main`. T16 quedó integrada mediante PR #23 en `1bb710f`; las 113 pruebas pasaron localmente sobre una base PostgreSQL 16.2 nueva y en [Actions/PostgreSQL 17.12](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47022291202). T17 se encuentra en desarrollo en `test/t17-integrated-verification`; sus pruebas locales y la verificación CI específica de rama se registran en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md). HU-I2-03 permanece In Progress hasta la validación integrada.
+**Metodología:** Single Scrum. T11–T17 fueron aceptadas dentro de sus alcances e integradas en `main`. T17 se integró mediante PR #24 en el merge commit `1c67001`; la validación posintegración pasó 115/115 en PostgreSQL 17.12 con [Actions run 47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031). El estudiante cerró funcionalmente I2 el 06/12/2026; las historias HU-I2-01, HU-I2-02 y HU-I2-03 están Done dentro del alcance implementado. I3 no se ha iniciado. Los resultados y límites se documentan en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md).
 
 ## Seguimiento
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)

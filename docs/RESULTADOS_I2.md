@@ -1,6 +1,6 @@
 # Resultados de la verificación integrada de I2 — T17
 
-**Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Commit de código verificado:** `2ac1a849fecf4db277a8b333575acc595faab6b4`. **Último commit de la PR antes de integración:** `90865a47a234e6d808662f2daf1ca85e836c9498`. **PR:** [#24](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/24), abierta. **Estado de T17:** Aceptada por el estudiante el 06/12/2026; integración y cierre administrativo pendientes. HU-I2-03 aceptada dentro del alcance I2.
+**Fecha de ejecución:** 03/12/2026. **Tarea:** [T17, issue #11](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/11). **Rama:** `test/t17-integrated-verification`, creada desde el `main` actualizado tras la aceptación de T16. **Base:** `1bb710f3f499fa38e28af77d3f273fd99858cce8`. **Commit de código verificado:** `2ac1a849fecf4db277a8b333575acc595faab6b4`. **Último commit de la PR antes de integración:** `25f3a2ce6b814726e9191a28db5a6f23377601cf`. **Merge commit en main:** `1c670010a61e627f360d0bfd2e12fbcee341a6bc`. **Verificación posintegración:** [Actions run 47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031), satisfactorio en PostgreSQL 17.12: 115/115 pruebas (4,882 s), 31 migraciones en base principal y 31 en base de pruebas, `pip check`, `manage.py check` y `makemigrations --check --dry-run` limpios, seed reproducible y HTTP 200. **PR:** [#24](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/24), integrada. **Estado de T17:** Done; issue #11 cerrada. HU-I2-03 aceptada dentro del alcance I2.
 
 ## Revisión técnica y funcional independiente
 
@@ -33,7 +33,7 @@ La aceptación de estas historias se limita a los criterios y funcionalidades im
 
 ## Cierre efectivo de I2
 
-El estudiante aceptó T17 el **06/12/2026** tras su validación funcional personal. La PR #24 se mantiene abierta hasta la integración descrita en la sección de seguimiento de esta documentación. La fecha de cierre efectivo se registra como 06/12/2026 y no altera la línea base de planificación ni las fechas originales del Sprint 2.
+El estudiante aceptó T17 el **06/12/2026** tras su validación funcional personal. La PR #24 se integró en `main` mediante el merge commit `1c670010a61e627f360d0bfd2e12fbcee341a6bc`; la suite posintegración volvió a pasar en Actions run `47644612031`, y la issue #11 se cerró. El cierre efectivo de I2 se registra el **06/12/2026**. Esta fecha refleja el cierre real del incremento y no modifica la línea base de planificación ni las fechas originales del Sprint 2.
 
 ## Alcance verificado y limitación del incremento
 
@@ -94,10 +94,10 @@ Las pruebas nuevas T17 también pasaron en PostgreSQL 17.12 mediante el Actions 
 | T14 — movimientos y stock | Libro inmutable y saldo derivado documentados. | Stock inicial idempotente, restricciones dimensionales, consultas de saldo y aislamiento verificados. | T14 aceptada; no se declara cerrado PB-010/PB-026 en su totalidad. |
 | T15 / HU-I2-03 — preparar y consumir | Transacción y snapshots históricos diseñados. | Consumos exactos, actor, movimientos, atomicidad, permisos Bartender e inmutabilidad verificados. | T15 aceptada. |
 | T16 — duplicados e insuficiencia | Idempotencia y bloqueos deterministas documentados. | Replay, payload distinto, rollback, insuficiencia simple/múltiple y concurrencia PostgreSQL; además, el tutor probó dos recetas sobre materia compartida. | T16 aceptada e integrada; PR #23 e issue #17 cerradas. |
-| T17 — integración/evidencias | Matriz PT-I2-01–11 y modelo I2 documentados. | 115/115 PG16.2 y 115/115 PG17.12; Actions [47024120084](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47024120084); siembra demo idempotente y carrera de dos recetas con solicitud única probadas. | T17 continúa In Progress hasta revisión técnica/aceptación; HU-I2-03 también sigue In Progress. |
+| T17 — integración/evidencias | Matriz PT-I2-01–11 y modelo I2 documentados. | Tutor: 115/115 sobre `05c76d3`; estudiante: 115/115 en 5,885 s sobre PostgreSQL 17.12 en Mac y validación HTTP/funcional el 06/12; Actions posintegración [47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031): 115/115 en 4,882 s sobre PostgreSQL 17.12, 31 migraciones, checks limpios y HTTP 200. | Done; PR #24 integrada en `1c67001`; issue #11 cerrada. HU-I2-03 aceptada y Done dentro del alcance I2. |
 | HU-I2-01 | CRUD, compatibilidad, autorización y aislamiento. | Cubierto por el alcance implementado de T11 y pruebas de catálogo. | Aceptada en el alcance de I2; no equivale a todo PB-022. |
 | HU-I2-02 | CRUD, composición y consulta sin cambiar existencias. | Cubierto por T12/T13 y pruebas de receta/modelo/inventario. | Aceptada en el alcance de I2; no equivale a cerrar PB-008, PB-027 o PB-028 íntegros. |
-| HU-I2-03 | Preparación transaccional, descuento, idempotencia, insuficiencia, aislamiento y trazabilidad. | Cubierto por T14–T16; la carrera de recetas distintas está añadida a T17 para repetición integrada. | Permanece In Progress hasta aceptación integrada de T17. |
+| HU-I2-03 | Preparación transaccional, descuento, idempotencia, insuficiencia, aislamiento y trazabilidad. | Cubierto por T14–T16 y validación personal integrada; el tutor verificó independientemente idempotencia, transacciones y concurrencia. | Aceptada y Done en el alcance funcional de I2 el 06/12/2026. |
 
 ## Datos ficticios y demostración en navegador
 
