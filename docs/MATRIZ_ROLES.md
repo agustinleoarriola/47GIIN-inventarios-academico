@@ -82,3 +82,25 @@ Para el incremento T13, la consulta de recetas se permite a Responsable de barra
 ## Concreción acotada de T14 — movimientos (02/12/2026)
 
 T14 no añade una pantalla ni endpoints para movimientos. El servicio de registro para operaciones de usuario exige una membresía activa del perfil **Responsable de barra** en la organización del movimiento; el modelo vuelve a verificar esa asociación. Las altas de Bartender y Administración por dicho servicio se deniegan. La carga inicial ficticia queda disponible solo como comando de gestión local, limitado al código de organización de demostración y con etiqueta explícita de actor automatizado; no supone un permiso operativo nuevo para Administración. HU-I2-03 y T15 aún definirán el permiso de Bartender para registrar preparaciones/consumos. Esta decisión provisional se limita a T14 y queda pendiente de revisión del estudiante/tutor; no cierra el diseño global de PB-003.
+
+
+## Concreción prevista de permisos para I3 (aún no implementada)
+
+Esta matriz concreta los permisos que se aplicarán durante I3. No revoca ni amplía retrospectivamente las autorizaciones implementadas en I1/I2: la lectura inicial del catálogo por Responsable de barra y Administración, la escritura del catálogo limitada a Responsable en T11, la lectura de recetas por ambos perfiles y escritura limitada a Responsable en T13, y el permiso operativo del Bartender para registrar preparaciones válidas en T15 se mantienen.
+
+| Acción / recurso de I3 | Bartender | Responsable de barra | Administración | Regla de autorización prevista |
+|---|---|---|---|---|
+| Gestionar datos generales de una organización existente | Denegado | Denegado | Permitido | Membresía activa con perfil Administración en esa misma organización; autorización servidor-side y aislamiento por tenant. |
+| Dar de alta una organización | Denegado por defecto | Denegado por defecto | Denegado por defecto | Requiere permiso global explícito `organization.create`, concedido individualmente por el operador/propietario de plataforma mediante procedimiento administrativo. No se deriva del perfil Administración ni de una membresía. |
+| Gestionar proveedores | Denegado | Permitido | Denegado | Membresía activa de Responsable de barra en la organización correspondiente. |
+| Configurar mínimos, objetivos y presentación de reposición | Denegado | Permitido | Denegado | Membresía activa de Responsable de barra; presentación y materia prima deben pertenecer a la misma organización. La asociación proveedor–presentación se incluye en T20 y requiere que T19 esté disponible. |
+| Consultar solicitudes de reposición | Denegado | Permitido | Permitido | Solo solicitudes de la organización de la membresía activa. |
+| Actualizar, aprobar o rechazar solicitudes Pendientes | Denegado | Permitido | Denegado | Responsable de barra; registrar actor/fecha e historial. La solicitud Aprobada permanece inmutable. |
+| Consultar informes e indicador de inventario | Denegado | Permitido | Permitido | Lectura, autorización en el servidor e aislamiento por organización. |
+| Registrar preparaciones válidas | Permitido, solo operación | Denegado en la interfaz operativa | Denegado en la interfaz operativa | Se conserva el permiso acotado de I2/T15; no concede CRUD de catálogo, recetas, solicitudes o movimientos generales. |
+
+### Alta de organización y asignación de acceso
+
+El permiso global `organization.create` se concede de forma explícita a cuentas designadas para aprovisionamiento por el propietario/operador de la plataforma; no es un permiso predeterminado de ninguno de los tres perfiles. Crear una organización no crea membresías, no asigna perfiles y no habilita el acceso a ningún usuario, incluido quien realizó el alta. La incorporación de cada usuario exige una operación separada y explícita de creación de membresía y asignación de perfil, sujeta a autorización administrativa. Las consultas y escrituras posteriores vuelven a verificar la membresía activa y el tenant en servidor. La planificación de I3 no crea por sí misma una pantalla de administración global ni implementa este permiso.
+
+Los permisos de esta sección son reglas planificadas para I3, no evidencia de implementación o pruebas. Cualquier criterio obligatorio pendiente impedirá marcar la tarea o historia correspondiente como Done.
