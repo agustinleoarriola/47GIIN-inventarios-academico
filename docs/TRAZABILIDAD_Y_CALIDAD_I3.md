@@ -23,19 +23,19 @@ Las dependencias son precedencia planificada, no dependencias automáticas de Gi
 | Criterio | Tareas | Casos |
 |---|---|---|
 | CRUD organización/proveedor y bajas lógicas | T18–T19 | PT-I3-01, PT-I3-13 |
-| Proveedor opcional y legado I1/I2 | T19 | PT-I3-02, PT-I3-14 |
+| Proveedor opcional en presentación y legado I1/I2 | T19–T20 (T19 previo a la asociación en T20) | PT-I3-02, PT-I3-04, PT-I3-14 |
 | Umbral saldo < mínimo; exclusiones | T20, T25, T26 | PT-I3-03, PT-I3-11 |
 | Objetivo mayor; presentación activa/compatible | T20 | PT-I3-04 |
 | Decimal y redondeo superior por paquete | T20, T22 | PT-I3-05 |
 | Solo consumo confirmado; atomicidad y rollback | T21–T22 | PT-I3-06 |
 | Una Pendiente, idempotencia, concurrencia | T21–T22 | PT-I3-07 |
 | Actualización Pendiente e historial | T23 | PT-I3-08 |
-| Estados/permisos, aprobación inmutable, alerta | T23 | PT-I3-09 |
+| Estados/permisos, aprobación inmutable, alerta sin nueva solicitud automática | T23 | PT-I3-09 |
 | Informe de movimientos: filtros/columnas/periodo | T24 | PT-I3-10 |
 | Informe e indicador consistentes | T25–T26 | PT-I3-11 |
 | Aislamiento y autorización server-side | T18–T27 | PT-I3-01, 04, 09–12 |
 | Historial ante bajas lógicas | T18–T23 | PT-I3-01, 08, 13 |
-| Regresión, migraciones y evidencias | T28 | PT-I3-02, 14 |
+| Regresión, migraciones, Definition of Done y evidencias | T28 | PT-I3-02, 14 |
 
 ## Desviaciones documentadas respecto a la planificación tentativa
 
@@ -45,4 +45,4 @@ Las 11 tareas vinculan trabajo a PB existente; no crean copias de las 48 entrada
 
 ## Estado de aceptación
 
-PT-I3-01–PT-I3-14 están previstos y aún no ejecutados. Documentar ejecución futura con fecha, commit, entorno, comandos, resultado real e incidencia. Las 38 h son estimaciones, no esfuerzo realizado. Véase [Definition of Done y límites](SPRINT_3.md#definition-of-done-propuesta).
+PT-I3-01–PT-I3-14 están previstos y aún no ejecutados. Documentar ejecución futura con fecha, commit, entorno, comandos, resultado real e incidencia. Ninguna tarea o historia puede marcarse Done mientras conserve criterios obligatorios pendientes. Las 38 h son estimaciones, no esfuerzo realizado. Véase [Definition of Done y límites](SPRINT_3.md#definition-of-done-propuesta).
