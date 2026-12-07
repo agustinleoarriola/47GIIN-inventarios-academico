@@ -4,7 +4,7 @@
 
 ## Revisión técnica y funcional independiente
 
-El tutor principal comunicó una revisión independiente del commit `05c76d3` sobre PostgreSQL 16.2: 115/115 pruebas superadas, 31 migraciones, dependencias correctas, `manage.py check` sin incidencias y ninguna migración pendiente. También confirmó GitHub Actions satisfactorio con PostgreSQL 17.12. Estos resultados pertenecen a la ejecución del tutor y no se atribuyen a la sesión local descrita arriba.
+Se comunicó una revisión independiente del commit `05c76d3` sobre PostgreSQL 16.2: 115/115 pruebas superadas, 31 migraciones, dependencias correctas, `manage.py check` sin incidencias y ninguna migración pendiente. También confirmó GitHub Actions satisfactorio con PostgreSQL 17.12. 
 
 La comprobación funcional HTTP independiente registró dos cócteles ficticios. Se descontaron exactamente 140 ml de concentrado y 10 ml de esencia; los saldos finales comunicados fueron 1860 ml y 490 ml. La repetición de la misma solicitud no duplicó consumos. Una solicitud que excedía las existencias fue rechazada sin alterar saldos, y se verificaron los permisos por perfil. La vista de detalle de una preparación muestra los consumos y sus referencias históricas; no presenta el saldo restante. Para consultar saldos se utiliza el comando de solo lectura `python manage.py show_i2_demo_stock`.
 
@@ -21,7 +21,7 @@ Resultados funcionales comunicados por el estudiante:
 - Con el usuario Bartender registró dos cócteles: el inventario descontó exactamente 140 ml de concentrado y 10 ml de esencia. `show_i2_demo_stock` devolvió saldos de **1.860 ml** y **490 ml**.
 - El intento de preparar 100 cócteles fue rechazado por existencias insuficientes y ambos saldos permanecieron iguales.
 
-Esta ejecución personal se distingue tanto de la revisión técnica independiente del tutor sobre `05c76d3` como del workflow de GitHub Actions. La revisión del tutor verificó independientemente idempotencia, concurrencia e integridad transaccional; Actions comprobó la suite con PostgreSQL 17.12.
+Esta ejecución personal se distingue tanto de la revisión técnica independiente sobre `05c76d3` como del workflow de GitHub Actions. La revisión verificó independientemente idempotencia, concurrencia e integridad transaccional; Actions comprobó la suite con PostgreSQL 17.12.
 
 | Historia | Resultado de aceptación en el alcance de I2 | Evidencia registrada |
 |---|---|---|
