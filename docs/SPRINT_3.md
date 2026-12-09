@@ -1,6 +1,6 @@
 # Sprint 3 — Planificación de la Iteración 3
 
-**Estado:** planificación revisada e integrada en `main` mediante PR #36 (merge `68c0d1e`). Las decisiones funcionales y las estimaciones fueron aceptadas por el estudiante; no se presenta como aprobación docente. T18 comenzó en una rama independiente el 09/12/2026.  
+**Estado:** planificación revisada e integrada en `main` mediante PR #36 (merge `68c0d1e`). Las decisiones funcionales y las estimaciones fueron aceptadas por el estudiante; no se presenta como aprobación docente. T18 comenzó en una rama independiente el 09/12/2026.
 **Línea base:** 10/12/2026–23/12/2026 (se conserva).  
 **Previsión:** 38 horas académicas; no son horas efectivamente trabajadas.  
 **Vista:** [Sprint 3 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/5).  
