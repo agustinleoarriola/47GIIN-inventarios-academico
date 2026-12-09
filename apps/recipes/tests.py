@@ -284,7 +284,7 @@ class RecipeModelTests(TestCase):
 class RecipeCrudTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.org = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.org = Organization.objects.create(code="i1-demo", display_name="Barra Central")
         cls.other_org = Organization.objects.create(code="recipe-other-ui", display_name="Otra organización ficticia")
         cls.ml = Unit.objects.get(code="ml")
         cls.liter = Unit.objects.get(code="L")
@@ -454,7 +454,7 @@ class RecipeCrudTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Recipe.objects.filter(organization=self.org, code="ocupado").count(), 1)
         recipe.refresh_from_db()
-        self.assertEqual(recipe.name, "Receta ficticia")
+        self.assertEqual(recipe.name, "Receta de la casa")
 
     def test_foreign_recipe_ids_are_hidden_and_foreign_material_is_rejected(self):
         foreign_recipe = Recipe.objects.create(organization=self.other_org, code="foreign-recipe", name="Receta privada")

@@ -11,7 +11,7 @@ from .models import Organization, OrganizationMembership
 class AccessAcceptanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.organization = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.organization = Organization.objects.create(code="i1-demo", display_name="Barra Central")
         cls.passwords = {}
         cls.users = {}
         profiles = {

@@ -20,7 +20,7 @@
           {% for entry in row.presentations %}
           <tr>
             <td><a href="{% url 'catalog:material_detail' row.material.pk %}">{{ row.material.name }}</a> ({{ row.material.code }})</td>
-            <td>{{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
+            <td>{{ entry.presentation.name }} — {{ entry.presentation.package_quantity }} {{ entry.presentation.package_unit.code }}</td>
             <td>{{ row.material.base_unit.code }}</td>
             <td>{% if entry.conversion_error %}<span role="alert">{{ entry.conversion_error }}</span>{% else %}{{ entry.base_quantity }} {{ row.material.base_unit.code }}{% endif %}</td>
           </tr>
