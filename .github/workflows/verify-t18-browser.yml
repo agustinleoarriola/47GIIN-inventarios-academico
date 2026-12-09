@@ -1,0 +1,77 @@
+name: Validación funcional T18 y capturas
+
+on:
+  push:
+    branches:
+      - feature/t18-organization-crud
+    paths:
+      - '.github/workflows/verify-t18-browser.yml'
+      - '.github/scripts/t18_browser_evidence.py'
+      - 'apps/**'
+      - 'config/**'
+      - 'compose.yaml'
+      - 'requirements.txt'
+      - 'manage.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12-bookworm
+        env:
+          POSTGRES_DB: t18_e2e
+          POSTGRES_USER: t18_e2e
+          POSTGRES_PASSWORD: t18_e2e_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U t18_e2e -d t18_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DJANGO_SECRET_KEY: t18-e2e-temporary-key-not-for-production
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: 127.0.0.1,localhost
+      DB_NAME: t18_e2e
+      DB_USER: t18_e2e
+      DB_PASSWORD: t18_e2e_ci_only
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Instalar dependencias
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt playwright==1.56.0
+          .venv/bin/python -m pip check
+      - name: Migraciones y regresión I1/I2
+        run: |
+          .venv/bin/python manage.py migrate --noinput
+          .venv/bin/python manage.py check
+          .venv/bin/python manage.py makemigrations --check --dry-run
+          .venv/bin/python manage.py test --verbosity 1
+      - name: Instalar Chromium para Playwright
+        run: .venv/bin/python -m playwright install --with-deps chromium
+      - name: Flujos T18 en navegador y capturas
+        env:
+          T18_EVIDENCE_DIR: evidencias-t18
+          GITHUB_COMMIT: ${{ github.sha }}
+        run: .venv/bin/python .github/scripts/t18_browser_evidence.py
+      - name: Subir capturas y resultados
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-t18-${{ github.run_number }}
+          path: evidencias-t18/*
+          if-no-files-found: error
+          retention-days: 90
