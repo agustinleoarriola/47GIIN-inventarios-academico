@@ -23,6 +23,8 @@ Las dependencias son precedencia planificada, no dependencias automáticas de Gi
 | Criterio | Tareas | Casos |
 |---|---|---|
 | CRUD organización/proveedor y bajas lógicas | T18–T19 | PT-I3-01, PT-I3-13 |
+| Lectura org por Responsable/Admin; escritura org solo Admin; alta global con permiso explícito | T18 | PT-I3-01, PT-I3-12 |
+| Responsable gestiona proveedores/configuración; Administración consulta sin modificar | T19–T20 | PT-I3-01, PT-I3-04, PT-I3-12 |
 | Proveedor opcional en presentación y legado I1/I2 | T19–T20 (T19 previo a la asociación en T20) | PT-I3-02, PT-I3-04, PT-I3-14 |
 | Umbral saldo < mínimo; exclusiones | T20, T25, T26 | PT-I3-03, PT-I3-11 |
 | Objetivo mayor; presentación activa/compatible | T20 | PT-I3-04 |

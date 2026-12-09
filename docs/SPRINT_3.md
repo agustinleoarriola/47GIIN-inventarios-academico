@@ -25,9 +25,9 @@ La propuesta se revisó al detallar criterios, integración, controles transacci
 ## Historias de usuario
 
 ### HU-I3-01 — Gestión de organización y proveedores
-Como responsable de barra, quiero consultar y mantener los datos generales de mi organización y sus proveedores ficticios para disponer de información consistente en el abastecimiento interno.
+Como usuario autorizado, quiero consultar los datos de mi organización y gestionar los proveedores que utiliza el equipo para disponer de información consistente en el abastecimiento interno.
 
-Criterios: CRUD de los datos previstos; baja lógica cuando haya referencias históricas; autorización de servidor y aislamiento por organización; proveedor opcional en cada presentación comercial; compatibilidad con datos existentes; sin precios, compras, facturación ni recepción.
+Criterios: Responsable y Administración pueden consultar los datos de su propia organización; solo Administración, con membresía activa en esa organización, puede editarlos o desactivarlos; el alta de una organización exige el permiso global explícito `organization.create` (Django: `access.create_organization`), que no se deriva de una membresía. Crear una organización no crea membresías ni asigna perfiles. Responsable puede gestionar proveedores; Administración puede consultarlos sin modificarlos. Las bajas son lógicas cuando existan referencias históricas; autorización server-side y aislamiento organizativo; proveedor opcional en cada presentación comercial; compatibilidad con datos existentes; sin precios, compras, facturación ni recepción.
 
 ### HU-I3-02 — Umbrales y generación de solicitudes
 Como responsable de barra, quiero configurar mínimos, objetivos y presentaciones de reposición para que se propongan cantidades coherentes cuando el stock caiga bajo mínimo.
@@ -105,6 +105,12 @@ Son pruebas planificadas, aún no ejecutadas. Registrar para cada ejecución fec
 ## Definition of Done propuesta
 
 Cada tarea o historia solo podrá marcarse Done cuando todos sus criterios de aceptación obligatorios estén verificados y documentados; si queda uno pendiente, deberá permanecer abierta/en el estado de trabajo o revisión correspondiente, y la historia no podrá cerrarse. Compatibilidad I1/I2 y migraciones comprobadas; aislamiento y permisos server-side; validación dimensional y Decimal/NUMERIC; solicitud tras consumo confirmado bajo atomicidad, idempotencia y concurrencia PostgreSQL; fronteras y redondeo de paquetes; estados y auditoría con aprobación inmutable y alertas trazables; informes/indicador consistentes y sin efectos; suite completa y checks reales; GitHub Actions con PostgreSQL 17.12; ER, roles, trazabilidad, README y evidencias actualizados; solo datos ficticios y horas efectivas observadas. Las issues quedan abiertas y en Todo hasta aceptación. Esta planificación no inicia implementación ni cierra los PB completos.
+
+## Registro de revisión independiente de la planificación (09/12/2026)
+
+La revisión solicitó precisar la lectura y escritura por perfil sobre organización, proveedores y configuraciones de reposición, hacer explícita la autorización global de alta de organizaciones y conservar la regla de alertas internas ante necesidades posteriores a solicitudes aprobadas. Se incorporaron estas decisiones en la matriz de roles y en HU-I3-01; se documentó que `organization.create` se materializará en Django como `access.create_organization`, asignado explícitamente y nunca inferido de una membresía. HU-I3-03 y las reglas de T22/T23 mantienen que una necesidad adicional posterior a una aprobación genera una alerta interna trazable, sin alterar la solicitud aprobada ni crear automáticamente otra solicitud. También se conserva la definición de Done reforzada y la separación de permisos de lectura/escritura.
+
+La revisión es documental y no equivale a aprobación docente. La línea base 10–23/12/2026, las cinco historias, once tareas y 38 horas permanecen intactas. La documentación se integra mediante la PR #36; el desarrollo de T18 comienza después de esta integración y conserva su fecha efectiva de inicio.
 
 ## Riesgos y seguimiento diario
 

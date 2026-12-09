@@ -9,6 +9,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 - [Sprint 3 — planificación formalizada para revisión](docs/SPRINT_3.md)
 - [Sprint 3 · Planificación (GitHub Projects)](https://github.com/users/agustinleoarriola/projects/1/views/5)
 - [Trazabilidad y casos de aceptación previstos de I3](docs/TRAZABILIDAD_Y_CALIDAD_I3.md)
+- [Registro de revisión de la planificación de I3](docs/REVISION_PLANIFICACION_I3.md)
 - [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)
 - [Vista I1 — núcleo candidato](https://github.com/users/agustinleoarriola/projects/1/views/2)
