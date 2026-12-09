@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/evidence-i1.yml'
+      - 'apps/**'
   workflow_dispatch:
 
 permissions:

@@ -27,8 +27,12 @@ Los códigos estables siguen siendo identificadores internos y las cantidades, u
 
 El seed de inventario escribe para nuevas cargas una etiqueta neutra de actor. No modifica filas históricas de movimientos: el historial de inventario es inmutable y no se cambian actores, referencias, saldos ni cantidades. La etiqueta histórica de la carga automatizada no se muestra en las pantallas actuales de la aplicación.
 
-## Verificación prevista y límites
+## Verificación y límites
 
-Se amplió la regresión del seeding para cubrir la migración de etiquetas antiguas, la conservación de identificadores y relaciones, la idempotencia y la ausencia de cambios en movimientos/saldos. La respuesta del catálogo comprueba también que las etiquetas retiradas no aparecen en la interfaz. La documentación técnica puede seguir indicando que los datos son sintéticos; esa aclaración no se presenta como texto de interfaz.
+Se amplió la regresión del seeding para cubrir la migración de etiquetas antiguas, la conservación de identificadores y relaciones, la idempotencia y la ausencia de cambios en movimientos/saldos. La respuesta del catálogo y la pantalla protegida comprueban que las etiquetas retiradas no aparecen en la interfaz. La documentación técnica puede seguir indicando que los datos son sintéticos; esa aclaración no se presenta como texto de interfaz.
+
+En GitHub Actions, la ejecución **Verificación I1 PostgreSQL**, run [48389688096](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48389688096), pasó sobre PostgreSQL 17.12: 115/115 pruebas en 6,984 s, `manage.py check` sin incidencias, comprobación de migraciones sin cambios y respuesta HTTP 200 del servidor. La primera ejecución detectó fallos en expectativas de pruebas y en fixtures visibles; se corrigieron en la misma rama y la ejecución indicada corresponde al commit de seguimiento. La ejecución Playwright [48389281539](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48389281539) también terminó correctamente; el flujo se ajustó para ejecutarse en futuras modificaciones de `apps/**`.
+
+No se ejecutaron pruebas localmente: el entorno de trabajo no dispone de Docker ni de `pgserver`. La validación completa de PostgreSQL se acredita con el run remoto indicado, no como una ejecución de esta sesión local.
 
 Esta actuación no equivale a completar T27 ni a iniciar las funcionalidades de I3. No se editaron el Product Backlog, las fechas, las estimaciones, las capturas o los informes históricos de I1/I2. Los resultados de la suite se registrarán después de ejecutarla en esta rama.
