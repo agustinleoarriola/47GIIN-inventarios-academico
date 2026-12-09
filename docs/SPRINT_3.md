@@ -1,6 +1,6 @@
 # Sprint 3 — Planificación de la Iteración 3
 
-**Estado:** planificación formalizada para revisión independiente. Las decisiones funcionales y las estimaciones han sido aceptadas por el estudiante; no se presenta como aprobación docente.  
+**Estado:** planificación revisada e integrada en `main` mediante PR #36 (merge `68c0d1e`). Las decisiones funcionales y las estimaciones fueron aceptadas por el estudiante; no se presenta como aprobación docente. T18 comenzó en una rama independiente el 09/12/2026.  
 **Línea base:** 10/12/2026–23/12/2026 (se conserva).  
 **Previsión:** 38 horas académicas; no son horas efectivamente trabajadas.  
 **Vista:** [Sprint 3 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/5).  
@@ -123,4 +123,4 @@ La revisión es documental y no equivale a aprobación docente. La línea base 1
 | Aprobación e historial | Eventos auditables; solicitudes aprobadas inmutables. |
 | Datos incompletos en informes | Excluir inactivos/configuración inválida y fijar columnas/filtros. |
 
-Cada día se reflejará en Projects solo progreso respaldado; registrar bloqueos/decisiones con fecha y horas solo si se midieron. La revisión de la propuesta no implica aprobación docente ni inicio de implementación.
+Cada día se reflejará en Projects solo progreso respaldado; registrar bloqueos/decisiones con fecha y horas solo si se midieron. La revisión documental no implica aprobación docente. El inicio efectivo de T18 el 09/12/2026 se registra como hecho y no modifica la línea base 10–23/12/2026.
