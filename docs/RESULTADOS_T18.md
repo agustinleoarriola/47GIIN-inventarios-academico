@@ -41,7 +41,7 @@ Entorno de trabajo: Python 3.12.14 en `.venv`; Django 5.2.19; psycopg 3.3.9. Doc
 | `python -m compileall -q apps config` | Correcto. |
 | `python manage.py test --verbosity 1` local | Django descubrió 122 pruebas (115 previas + 7 nuevas), pero no llegó a ejecutarlas: conexión PostgreSQL rechazada en `127.0.0.1:5432` al crear la base de pruebas. |
 | GitHub Actions — PostgreSQL 17.12 | [Run 48405410903](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48405410903), commit `cd6a0c21e6ea9f618e92d1a702ddb106c57194ee`: workflow completo satisfactorio; pasos de instalación, configuración, migraciones, Django check, verificación de migraciones, suite de pruebas, arranque y HTTP login terminaron correctamente. La ejecución cubre las 122 pruebas descubiertas. |
-| Capturas visuales I1 | [Run 48405410841](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48405410841): pendiente al momento de actualizar este documento; no forma parte de la aceptación funcional T18. |
+| Capturas visuales I1 | [Run 48405410841](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48405410841): satisfactorio; valida los flujos visuales previos de I1 y no constituye una prueba específica de la UI de organización de T18. |
 
 Comandos reproducibles usados (requieren PostgreSQL accesible):
 
