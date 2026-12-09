@@ -77,3 +77,30 @@ La segunda ejecución, sobre el commit [`a937149`](https://github.com/agustinleo
 En el entorno de esta sesión no se ejecutó PostgreSQL localmente: el `.venv` contiene un enlace al intérprete `/home/agent/...` que no existe; `psql` y Docker tampoco están disponibles. `python3 -m compileall -q apps config` y `git diff --check` sí finalizaron correctamente. Por tanto, el resultado PostgreSQL citado procede exclusivamente de Actions, no de una ejecución local ni de una interfaz visual en navegador. La verificación específica de UI se realizó mediante el cliente HTTP automatizado de Django.
 
 Limitación conocida: las defensas de `Organization.code` cubren `save()`, `QuerySet.update()` y `bulk_update()` ordinarios; SQL directo y vías que evitan esos métodos pueden eludirlas. La prueba de migración usa filas representativas de I1/I2 en la base temporal de CI, no una copia de la instalación personal del estudiante. T18 permanece In Progress y pendiente de revisión/aceptación; no cambia la estimación de 3 h, el inicio efectivo 09/12/2026 ni la línea base 10–23/12/2026.
+
+## Validación personal local comunicada por el estudiante — 06/12/2026
+
+El estudiante informó que reprodujo la instalación de T18 en macOS, en una carpeta y base de datos independientes de su demostración I2. Según los resultados comunicados, sobre el commit `c0f116b` ejecutó **126/126 pruebas en 7,824 s**, aplicó migraciones, completó Django check sin incidencias y comprobó que no había migraciones pendientes. También informó que los seeds finalizaron y que el stock inicial era 2.000 ml de concentrado y 500 ml de esencia. Estos resultados son una validación personal del estudiante; no proceden de esta ejecución del agente y no se extrapolan a los flujos Playwright siguientes.
+
+## Validación funcional autónoma del agente — GitHub Actions
+
+La ejecución [Actions run 48424675947](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48424675947) completó con éxito sobre **PostgreSQL 17.12**, Chromium headless mediante **Playwright 1.63.0**, en el commit [`4a47866`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/4a47866f54906d35226810b8ade5c94d3aeddb09). La base y las cuentas se crearon dentro del job aislado; las contraseñas de demostración se conservaron en memoria y no se publicaron. El job volvió a ejecutar **126/126 pruebas en 8,129 s**, las migraciones, Django check, makemigrations check, el arranque Django y la respuesta HTTP 200 de login.
+
+El flujo Playwright pasó 10 escenarios automatizados y generó nueve capturas PNG auténticas más `RESULTADOS_T18_E2E.json` y el registro del servidor:
+
+| Escenario | Resultado observado |
+|---|---|
+| Responsable consulta lista y detalle propios | HTTP 200; no ve controles de edición o desactivación; GET/POST de edición denegados con HTTP 403 y sin alterar el nombre. |
+| Administración consulta y edita su organización | La edición visible se guardó y el detalle mostró el nuevo nombre. |
+| Bartender | HTTP 403 al abrir la gestión de organizaciones. |
+| Alta con permiso global directo | Cuenta sin membresía llega al formulario después del login y crea la organización; el sistema no crea membresía ni perfil automáticamente. |
+| Permiso procedente de grupo y superusuario | Sin asignación directa, no aparece el enlace y la ruta de alta devuelve HTTP 403. |
+| Administración de otro tenant | GET de detalle/edición y POST de edición ajenos devuelven HTTP 404; el nombre de la organización objetivo no se altera. |
+| Desactivación lógica | Se desactiva la organización de prueba; membresía, materia prima, receta, ingrediente y movimiento siguen persistidos; saldo antes/después: 500.000000 ml. |
+| Regresión de catálogo y stock I1/I2 | Catálogo renderizado por Chromium; saldos permanecen en 2000.000000 ml y 500.000000 ml. |
+
+Las capturas están en el artefacto [evidencias-t18-41](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48424675947), disponible hasta el **09/03/2027**. Incluye `01_responsable_lista.png`, `02_responsable_consulta_solo_lectura.png`, `03_administracion_edicion_propia.png`, `04_bartender_denegado.png`, `05_alta_con_permiso_individual_sin_membresia.png`, `06_admin_de_otra_organizacion_denegado.png`, `07_baja_logica_y_relaciones_conservadas.png`, `08_regresion_catalogo_i1_i2.png` y `09_permiso_de_grupo_no_habilita_alta.png`.
+
+Los intentos preliminares de automatización no se cuentan como validaciones: el primer workflow independiente no creó jobs; después se ajustó el soporte del navegador al runner y se corrigieron el `sys.path` y la ejecución ORM fuera del bucle de Playwright. El run final indicado arriba es el que pasó y publicó el artefacto.
+
+La validación del agente usa una base nueva con registros semilla y entidades de tenant creadas únicamente para probar T18; no lee ni modifica la base local del estudiante. Los resultados personales de macOS se mantienen separados de esta ejecución CI. La PR #38 y la issue #25 permanecen abiertas; T18 y HU-I3-01 siguen In Progress hasta la revisión final.

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/verify-i1.yml'
       - '.github/scripts/t18_browser_evidence.py'
+      - 'docs/RESULTADOS_T18.md'
       - 'apps/**'
       - 'config/**'
       - 'compose.yaml'
