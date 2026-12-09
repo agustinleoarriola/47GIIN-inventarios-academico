@@ -30,7 +30,7 @@ La tarea no implementa CRUD de proveedores, datos de reposición, alta/asignaci�
 | No borrar físicamente; conservar referencias | Métodos delete de instancia/QuerySet bloqueados; desactivación lógica | Pruebas de referencias a membership, catálogo, receta e inventario | Verificado en suite Actions |
 | Compatibilidad de I1/I2 | Migración de permiso; datos y relaciones existentes sin alteración | Migraciones y suite completa sobre base temporal nueva | Verificado en suite Actions; instalaciones existentes no alteradas |
 
-## Comprobaciones de esta sesión
+## Comprobaciones de la implementación original (09/12/2026)
 
 Entorno de trabajo: Python 3.12.14 en `.venv`; Django 5.2.19; psycopg 3.3.9. Docker y `psql` no están instalados. Se instaló pgserver 0.1.4, pero el entorno restringe la creación de sockets Unix requerida por el servidor, por lo que no se pudo iniciar PostgreSQL.
 
@@ -60,16 +60,20 @@ python manage.py test --verbosity 2
 
 Las vistas restringen consultas y escrituras ordinarias en el servidor. `Organization.code` no puede cambiarse mediante `save()`, `QuerySet.update()` ni `bulk_update()` ordinarios; borrar físicamente tampoco está permitido por las operaciones ORM habituales. No se afirma protección frente a SQL directo, `bulk_create`, acceso administrativo privilegiado u otras vías que eviten estos métodos de Python.
 
-## Revisión correctiva previa a la aceptación — pendiente de Actions
+## Revisión correctiva previa a la aceptación (09/12/2026)
 
 El 09/12/2026 se incorporaron regresiones a raíz de la revisión independiente de la PR #38:
 
 - El alta requiere una asignación directa e individual de `access.create_organization` en `user_permissions`. La pertenencia a una organización, el perfil Administración, un grupo con ese permiso y el estado de superusuario por sí solos no autorizan la acción. La interfaz oculta el enlace y la ruta deniega GET/POST sin la asignación directa.
 - Se verifica la estabilidad de `Organization.code` en `save()`, `QuerySet.update()` y `bulk_update()`; la prueba confirma que el valor persistido no cambia.
 - Se agregaron casos de aislamiento para Administración de otra organización, GET y POST directos, membresías inactivas y organización inactiva.
-- Una prueba `TransactionTestCase` crea datos relacionados de I1/I2, revierte únicamente la migración de metadatos de permiso de `access.0002` a `access.0001`, vuelve a migrar y compara identificadores, asociaciones y cantidades de organización, membresía, materia prima, receta, ingrediente y movimiento.
+- Una prueba `TestCase` crea datos relacionados de I1/I2, revierte únicamente la migración de metadatos de permiso de `access.0002` a `access.0001`, vuelve a migrar y compara identificadores, asociaciones y cantidades de organización, membresía, materia prima, receta, ingrediente y movimiento.
 - Las pruebas HTTP también comprueban que una cuenta autorizada sin membresía llega al formulario después del login, puede abrirlo y no recibe una membresía automáticamente.
 
-En esta sesión no se ejecutó PostgreSQL localmente: el `.venv` presente contiene un enlace al intérprete `/home/agent/...` que no existe en este entorno; tampoco está disponible `psql` ni Docker. `python3 -m compileall -q apps config` y `git diff --check` finalizaron correctamente. La ejecución completa de PostgreSQL y la validación HTTP reproducible quedan pendientes del workflow de GitHub Actions disparado por el commit correctivo. No se atribuye aquí un resultado de pruebas todavía no observado.
+La primera ejecución correctiva de Actions, [run 48412047100](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48412047100), descubrió dos expectativas HTTP equivocadas porque la fixture no usaba el código reservado `i1-demo`, y un error de limpieza causado por el trigger de inmutabilidad de movimientos. No se modificó ni debilitó el trigger: se corrigió la fixture y se aisló la prueba de migración dentro de `TestCase`, de modo que la transacción de prueba revierte sus cambios sin ejecutar un borrado del historial.
 
-Limitación conocida: las defensas de `Organization.code` son para operaciones ORM documentadas; SQL directo puede eludirlas. La compatibilidad de datos existentes se verifica por la prueba de migración, pero esta prueba no sustituye una copia/restauración de una instalación personal de producción.
+La segunda ejecución, sobre el commit [`a937149`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/a937149a5e51e7df5de29d2e73981f952f683ed3), pasó satisfactoriamente en PostgreSQL **17.12**: [Actions run 48412460782](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48412460782). Se ejecutaron **126/126 pruebas en 6,576 s**; se aplicó `access.0002_organization_create_permission`, `manage.py check` no detectó incidencias, `makemigrations --check --dry-run` indicó que no había cambios pendientes, y el servidor respondió HTTP 200 en login. El test de migración y las comprobaciones HTTP de listado/formulario forman parte de las 126 pruebas. La ejecución cubre la instalación limpia de CI; la prueba de migración conserva y compara los datos representativos descritos arriba.
+
+En el entorno de esta sesión no se ejecutó PostgreSQL localmente: el `.venv` contiene un enlace al intérprete `/home/agent/...` que no existe; `psql` y Docker tampoco están disponibles. `python3 -m compileall -q apps config` y `git diff --check` sí finalizaron correctamente. Por tanto, el resultado PostgreSQL citado procede exclusivamente de Actions, no de una ejecución local ni de una interfaz visual en navegador. La verificación específica de UI se realizó mediante el cliente HTTP automatizado de Django.
+
+Limitación conocida: las defensas de `Organization.code` cubren `save()`, `QuerySet.update()` y `bulk_update()` ordinarios; SQL directo y vías que evitan esos métodos pueden eludirlas. La prueba de migración usa filas representativas de I1/I2 en la base temporal de CI, no una copia de la instalación personal del estudiante. T18 permanece In Progress y pendiente de revisión/aceptación; no cambia la estimación de 3 h, el inicio efectivo 09/12/2026 ni la línea base 10–23/12/2026.
