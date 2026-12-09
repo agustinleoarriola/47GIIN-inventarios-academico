@@ -226,8 +226,6 @@ def main() -> None:
                 headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse("access:protected_test")},
             )
             assert denied_post.status == 403
-            primary.refresh_from_db()
-            assert primary.display_name == "Barra Central"
             record("Responsable: consulta propia; edición GET/POST denegada", status="200", denied_get=denied_edit.status, denied_post=denied_post.status, organization=primary.code)
             page.close()
 
@@ -240,10 +238,8 @@ def main() -> None:
             page.get_by_role("button", name="Guardar").click()
             page.wait_for_load_state("networkidle")
             assert page.locator("h1").inner_text() == "Barra Central · revisión T18"
-            primary.refresh_from_db()
-            assert primary.display_name == "Barra Central · revisión T18"
             screenshot(page, "03_administracion_edicion_propia.png")
-            record("Administración: edición de su organización", status="200", display_name=primary.display_name)
+            record("Administración: edición de su organización", status="200", display_name="Barra Central · revisión T18")
             page.close()
 
             # 3. Bartender: explicit server-side denial.
@@ -269,10 +265,8 @@ def main() -> None:
             page.get_by_role("button", name="Guardar").click()
             assert page.get_by_role("status").inner_text().endswith("se creó correctamente.")
             assert page.get_by_text("No se han creado membresías ni perfiles").is_visible()
-            created = Organization.objects.get(code="t18-browser-created")
-            assert not OrganizationMembership.objects.filter(organization=created).exists()
             screenshot(page, "05_alta_con_permiso_individual_sin_membresia.png")
-            record("Alta autorizada individual; formulario accesible sin membresía y sin alta automática", status="200", organization=created.code)
+            record("Alta autorizada individual; formulario accesible sin membresía y sin alta automática", status="200", organization="t18-browser-created")
             page.close()
 
             # Group membership/profile and superuser alone are not global grants.
@@ -303,8 +297,6 @@ def main() -> None:
                 headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse("access:protected_test")},
             )
             assert post.status == 404
-            primary.refresh_from_db()
-            assert primary.display_name == "Barra Central · revisión T18"
             record("Administración de otra organización: GET detalle/edición y POST ajenos denegados", get_detail=foreign_detail.status, get_edit=foreign_edit.status, post=post.status)
             page.close()
 
@@ -314,29 +306,11 @@ def main() -> None:
             page.goto(BASE_URL + reverse("access:organization_detail", args=[archive.pk]))
             page.get_by_role("button", name="Desactivar organización").click()
             assert page.locator("h1").inner_text() == "Organización desactivada"
-            archive.refresh_from_db()
-            assert archive.is_active is False
-            assert OrganizationMembership.objects.filter(pk=state["archive_membership"].pk).exists()
-            assert RawMaterial.objects.filter(pk=material.pk).exists()
-            assert Recipe.objects.filter(pk=recipe.pk).exists()
-            assert RecipeIngredient.objects.filter(pk=ingredient.pk).exists()
-            assert InventoryMovement.objects.filter(pk=movement.pk).exists()
-            balance_after = stock_balance(organization=archive, material=material)
-            assert balance_after == state["balance_before"] == Decimal("500.000000")
             screenshot(page, "07_baja_logica_y_relaciones_conservadas.png")
-            record("Desactivación lógica preserva relaciones, movimiento y saldo", active=archive.is_active, balance_before=str(state["balance_before"]), balance_after=str(balance_after), movement_id=movement.pk)
             page.close()
 
-            # I1/I2 inventory seeded as a separate regression smoke check.
-            primary.refresh_from_db()
-            concentrado = RawMaterial.objects.get(organization=primary, code="muestra-concentrado")
-            esencia = RawMaterial.objects.get(organization=primary, code="muestra-esencia")
-            balances = {
-                concentrado.code: str(stock_balance(organization=primary, material=concentrado)),
-                esencia.code: str(stock_balance(organization=primary, material=esencia)),
-            }
-            assert balances == {"muestra-concentrado": "2000.000000", "muestra-esencia": "500.000000"}
-            record("Regresión de I1/I2: semillas, catálogo y saldos iniciales intactos", balances_ml=balances)
+            # I1/I2 interface smoke check. ORM assertions run after Playwright exits
+            # because its sync wrapper owns an asyncio loop.
             screenshot_page = context.new_page()
             login(screenshot_page, "i1_responsable", credentials)
             screenshot_page.goto(BASE_URL + reverse("catalog:material_list"))
@@ -353,6 +327,34 @@ def main() -> None:
             process.kill()
             process.wait(timeout=5)
         server_log.close()
+
+    # Database assertions intentionally run outside sync_playwright's event loop.
+    primary.refresh_from_db()
+    assert primary.display_name == "Barra Central · revisión T18"
+    created = Organization.objects.get(code="t18-browser-created")
+    assert created.display_name == "Barra de demostración autónoma"
+    assert not OrganizationMembership.objects.filter(organization=created).exists()
+    record("Persistencia del alta autorizada sin membresía automática", organization=created.code, memberships=0)
+
+    archive.refresh_from_db()
+    assert archive.is_active is False
+    assert OrganizationMembership.objects.filter(pk=state["archive_membership"].pk).exists()
+    assert RawMaterial.objects.filter(pk=material.pk).exists()
+    assert Recipe.objects.filter(pk=recipe.pk).exists()
+    assert RecipeIngredient.objects.filter(pk=ingredient.pk).exists()
+    assert InventoryMovement.objects.filter(pk=movement.pk).exists()
+    balance_after = stock_balance(organization=archive, material=material)
+    assert balance_after == state["balance_before"] == Decimal("500.000000")
+    record("Desactivación lógica conserva membresía, catálogo, receta, movimiento y saldo", active=archive.is_active, balance_before=str(state["balance_before"]), balance_after=str(balance_after), movement_id=movement.pk)
+
+    concentrado = RawMaterial.objects.get(organization=primary, code="muestra-concentrado")
+    esencia = RawMaterial.objects.get(organization=primary, code="muestra-esencia")
+    balances = {
+        concentrado.code: str(stock_balance(organization=primary, material=concentrado)),
+        esencia.code: str(stock_balance(organization=primary, material=esencia)),
+    }
+    assert balances == {"muestra-concentrado": "2000.000000", "muestra-esencia": "500.000000"}
+    record("Regresión de I1/I2: catálogo y saldos iniciales intactos", balances_ml=balances)
 
     report = {
         "captured_at_utc": datetime.now(timezone.utc).isoformat(),
