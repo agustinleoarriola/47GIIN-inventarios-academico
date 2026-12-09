@@ -1,6 +1,6 @@
 # Trazabilidad y validación de I3
 
-**Estado:** matriz de planificación; casos previstos, no ejecutados.  
+**Estado:** matriz de seguimiento; T18 en desarrollo en `feature/t18-organization-crud`; PT-I3 previstos aún no ejecutados.
 **Línea base:** 10–23/12/2026. **Estimación revisada:** 38 h.  
 **Vista:** [Sprint 3 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/5).
 
@@ -23,7 +23,7 @@ Las dependencias son precedencia planificada, no dependencias automáticas de Gi
 | Criterio | Tareas | Casos |
 |---|---|---|
 | CRUD organización/proveedor y bajas lógicas | T18–T19 | PT-I3-01, PT-I3-13 |
-| Lectura org por Responsable/Admin; escritura org solo Admin; alta global con permiso explícito | T18 | PT-I3-01, PT-I3-12 |
+| Lectura org por Responsable/Admin; escritura org solo Admin; alta global `access.create_organization` explícita y sin membresía automática | T18 / [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25) | PT-I3-01, PT-I3-12 |
 | Responsable gestiona proveedores/configuración; Administración consulta sin modificar | T19–T20 | PT-I3-01, PT-I3-04, PT-I3-12 |
 | Proveedor opcional en presentación y legado I1/I2 | T19–T20 (T19 previo a la asociación en T20) | PT-I3-02, PT-I3-04, PT-I3-14 |
 | Umbral saldo < mínimo; exclusiones | T20, T25, T26 | PT-I3-03, PT-I3-11 |

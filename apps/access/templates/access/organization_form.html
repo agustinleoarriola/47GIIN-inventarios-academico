@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} — 47GIIN</title></head>
+<body><main>
+<h1>{{ title }}</h1>
+{% if created_organization %}
+  <p role="status">La organización {{ created_organization.display_name }} se creó correctamente.</p>
+  <p>No se han creado membresías ni perfiles. Un operador autorizado debe asignarlos por separado antes de permitir el acceso.</p>
+{% endif %}
+{% if organization %}<p>Código estable: {{ organization.code }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Guardar</button>
+</form>
+<p><a href="{% url 'access:organization_list' %}">Volver a organizaciones</a></p>
+</main></body></html>
