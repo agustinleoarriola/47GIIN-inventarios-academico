@@ -47,16 +47,71 @@ class CatalogTests(TestCase):
         )
 
     def test_pt_i1_06_seeded_catalog_persists_and_shows_exact_equivalences(self):
+        from io import StringIO
+
+        organization_id = self.organization.pk
+        memberships_before = list(OrganizationMembership.objects.filter(
+            organization=self.organization
+        ).order_by("pk").values_list("pk", "user_id", "profile", "is_active"))
+        call_command("seed_i1_demo", stdout=StringIO())
+        self.organization.refresh_from_db()
+        self.assertEqual(self.organization.pk, organization_id)
+        self.assertEqual(self.organization.display_name, "Barra Central")
+        memberships_after = set(OrganizationMembership.objects.filter(
+            organization=self.organization
+        ).values_list("pk", "user_id", "profile", "is_active"))
+        self.assertTrue(set(memberships_before).issubset(memberships_after))
+
         call_command("seed_i1_catalog")
+        legacy_syrup = RawMaterial.objects.create(
+            organization=self.organization,
+            code="demo-jarabe",
+            name="demo-jarabe",
+            base_unit=self.ml,
+        )
+        legacy_syrup_id = legacy_syrup.pk
+        materials_before = dict(RawMaterial.objects.filter(organization=self.organization).values_list("code", "pk"))
+        presentations_before = list(CommercialPresentation.objects.filter(
+            material__organization=self.organization
+        ).order_by("pk").values_list("code", "pk", "material_id", "package_quantity", "package_unit_id"))
+        # Simula una base de demostración creada con las etiquetas anteriores.
+        RawMaterial.objects.filter(organization=self.organization, code="muestra-concentrado").update(
+            name="Concentrado ficticio de muestra"
+        )
+        RawMaterial.objects.filter(organization=self.organization, code="muestra-esencia").update(
+            name="Esencia ficticia de muestra"
+        )
+        CommercialPresentation.objects.filter(material__organization=self.organization, code="presentacion-070").update(
+            name="Envase de muestra 0,7 L"
+        )
+        CommercialPresentation.objects.filter(material__organization=self.organization, code="presentacion-005").update(
+            name="Envase de muestra 0,05 L"
+        )
         call_command("seed_i1_catalog")
         self.client.force_login(self.responsable)
         response = self.client.get(reverse("catalog:material_list"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Concentrado ficticio de muestra")
+        self.assertContains(response, "Concentrado de cítricos")
         self.assertContains(response, "700,000000 ml")
-        self.assertContains(response, "Esencia ficticia de muestra")
+        self.assertContains(response, "Botella de 0,7 L")
+        self.assertContains(response, "Esencia de vainilla")
+        self.assertContains(response, "Frasco de 0,05 L")
         self.assertContains(response, "50,000000 ml")
-        self.assertEqual(RawMaterial.objects.filter(organization=self.organization).count(), 2)
+        self.assertContains(response, "Barra Central")
+        self.assertEqual(RawMaterial.objects.get(code="demo-jarabe").name, "Jarabe de vainilla")
+        self.assertEqual(RawMaterial.objects.get(code="demo-jarabe").pk, legacy_syrup_id)
+        self.assertNotContains(response, "fictici")
+        self.assertEqual(
+            dict(RawMaterial.objects.filter(organization=self.organization).values_list("code", "pk")),
+            materials_before,
+        )
+        self.assertEqual(
+            list(CommercialPresentation.objects.filter(material__organization=self.organization).order_by("pk").values_list(
+                "code", "pk", "material_id", "package_quantity", "package_unit_id",
+            )),
+            presentations_before,
+        )
+        self.assertEqual(RawMaterial.objects.filter(organization=self.organization).count(), 3)
         self.assertEqual(
             CommercialPresentation.objects.filter(material__organization=self.organization).count(), 2
         )
@@ -101,7 +156,7 @@ class CatalogTests(TestCase):
         response = self.client.get(reverse("catalog:material_list"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Registro de otra organización")
-        self.assertContains(response, "Concentrado ficticio de muestra")
+        self.assertContains(response, "Concentrado de cítricos")
 
     def test_presentation_rejects_incompatible_dimensions(self):
         material = RawMaterial.objects.create(
@@ -138,12 +193,12 @@ class CatalogTests(TestCase):
         self.client.force_login(self.responsable)
         response = self.client.post(
             reverse("catalog:material_create"),
-            {"code": "sirope-demo", "name": "Sirope ficticio", "base_unit": "ml"},
+            {"code": "sirope-demo", "name": "Sirope de agave", "base_unit": "ml"},
         )
         material = RawMaterial.objects.get(code="sirope-demo")
         self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
         self.assertEqual(material.organization, self.organization)
-        self.assertContains(self.client.get(reverse("catalog:material_list")), "Sirope ficticio")
+        self.assertContains(self.client.get(reverse("catalog:material_list")), "Sirope de agave")
         self.assertContains(self.client.get(reverse("catalog:material_detail", args=[material.pk])), "Unidad base")
 
     def test_material_code_is_unique_per_organization(self):

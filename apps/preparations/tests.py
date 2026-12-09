@@ -302,13 +302,52 @@ class PreparationTests(TestCase):
             RawMaterial.objects.create(
                 organization=self.org, code=code, name=name, base_unit=self.ml,
             )
+        # El seed de catálogo también actualiza etiquetas heredadas sin crear
+        # nuevas materias primas ni presentaciones duplicadas.
+        call_command("seed_i1_catalog", verbosity=0)
+        material_ids = dict(RawMaterial.objects.filter(organization=self.org).values_list("code", "pk"))
+        call_command("seed_i2_initial_stock", verbosity=0)
+        history_before = list(InventoryMovement.objects.filter(organization=self.org).order_by("pk").values_list(
+            "pk", "raw_material_id", "quantity", "unit_id", "movement_type", "source_reference", "actor_label",
+        ))
+        demo_materials = list(RawMaterial.objects.filter(
+            organization=self.org, code__in=("muestra-concentrado", "muestra-esencia"),
+        ).order_by("code"))
+        demo_balances_before = {
+            material.code: stock_balance(organization=self.org, material=material)
+            for material in demo_materials
+        }
         before = (InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water))
         call_command("seed_i2_demo", verbosity=0)
         recipe = Recipe.objects.get(organization=self.org, code="demo-cocktail-i2")
+        recipe_id = recipe.pk
+        ingredient_ids = set(recipe.ingredients.values_list("pk", flat=True))
+        recipe.name = "Cóctel académico ficticio"
+        recipe.save(update_fields=["name"])
+        # Volver a etiquetas heredadas comprueba la actualización in situ en
+        # una base ya utilizada; las claves y referencias de inventario no cambian.
+        RawMaterial.objects.filter(organization=self.org, code="muestra-concentrado").update(
+            name="Concentrado ficticio de muestra"
+        )
+        RawMaterial.objects.filter(organization=self.org, code="muestra-esencia").update(
+            name="Esencia ficticia de muestra"
+        )
+        call_command("seed_i1_catalog", verbosity=0)
+        call_command("seed_i2_demo", verbosity=0)
+        recipe.refresh_from_db()
+        self.assertEqual(recipe.pk, recipe_id)
+        self.assertEqual(recipe.name, "Cóctel de la casa")
+        self.assertEqual(set(recipe.ingredients.values_list("pk", flat=True)), ingredient_ids)
+        self.assertEqual(
+            dict(RawMaterial.objects.filter(organization=self.org).values_list("code", "pk")),
+            material_ids,
+        )
         first_ingredients = list(recipe.ingredients.order_by("raw_material__code").values_list(
             "raw_material__code", "quantity", "unit_id", "is_active",
         ))
         call_command("seed_i2_demo", verbosity=0)
+        recipe.refresh_from_db()
+        self.assertEqual(recipe.name, "Cóctel de la casa")
         self.assertEqual(recipe.ingredients.count(), 2)
         self.assertEqual(list(recipe.ingredients.order_by("raw_material__code").values_list(
             "raw_material__code", "quantity", "unit_id", "is_active",
@@ -316,6 +355,19 @@ class PreparationTests(TestCase):
         self.assertEqual(
             (InventoryMovement.objects.count(), stock_balance(organization=self.org, material=self.water)),
             before,
+        )
+        self.assertEqual(
+            list(InventoryMovement.objects.filter(organization=self.org).order_by("pk").values_list(
+                "pk", "raw_material_id", "quantity", "unit_id", "movement_type", "source_reference", "actor_label",
+            )),
+            history_before,
+        )
+        demo_materials_after = list(RawMaterial.objects.filter(
+            organization=self.org, code__in=("muestra-concentrado", "muestra-esencia"),
+        ).order_by("code"))
+        self.assertEqual(
+            {material.code: stock_balance(organization=self.org, material=material) for material in demo_materials_after},
+            demo_balances_before,
         )
 
     def test_one_preparation_cannot_consume_the_same_recipe_line_twice(self):

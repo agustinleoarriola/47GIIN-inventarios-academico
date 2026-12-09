@@ -5,6 +5,7 @@ Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingenierí
 **Metodología:** Single Scrum. T11–T17 fueron aceptadas dentro de sus alcances e integradas en `main`. T17 se integró mediante PR #24 en el merge commit `1c67001`; la validación posintegración pasó 115/115 en PostgreSQL 17.12 con [Actions run 47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031). El estudiante cerró funcionalmente I2 el 06/12/2026; las historias HU-I2-01, HU-I2-02 y HU-I2-03 están Done dentro del alcance implementado. I3 no se ha iniciado. Los resultados y límites se documentan en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md).
 
 ## Seguimiento
+- [Corrección de etiquetas de interfaz derivada de observación docente (T27)](docs/OBSERVACION_DOCENTE_UI_I3.md)
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
 - [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)

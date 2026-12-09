@@ -9,7 +9,7 @@ from apps.inventory.services import stock_balance
 
 
 class Command(BaseCommand):
-    help = "Consulta los saldos ficticios de I2 sin modificar el inventario."
+    help = "Consulta los saldos de demostración de I2 sin modificar el inventario."
 
     DEMO_CODES = ("muestra-concentrado", "muestra-esencia")
 
@@ -20,7 +20,7 @@ class Command(BaseCommand):
                 is_active=True,
             )
         except Organization.DoesNotExist as exc:
-            raise CommandError("No existe la organización ficticia; ejecute seed_i1_demo.") from exc
+            raise CommandError("No existe la organización de demostración; ejecute seed_i1_demo.") from exc
 
         materials = list(RawMaterial.objects.filter(
             organization=organization,

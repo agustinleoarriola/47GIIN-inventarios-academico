@@ -93,7 +93,7 @@ jobs:
                   login(page,username)
                   assert page.get_by_text("Pantalla de prueba protegida").is_visible()
                   shot(page, prefix + "_acceso_" + username + ".png")
-                  page.get_by_role("link", name="Consultar catálogo ficticio").click()
+                  page.get_by_role("link", name="Consultar catálogo de materias primas").click()
                   assert page.locator("tbody tr").count() == 2
                   assert "700,000000" in page.locator("tbody").inner_text() or "700.000000" in page.locator("tbody").inner_text()
                   assert "50,000000" in page.locator("tbody").inner_text() or "50.000000" in page.locator("tbody").inner_text()

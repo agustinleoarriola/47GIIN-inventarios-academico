@@ -1,4 +1,4 @@
-"""Carga una receta y composición enteramente ficticias para la demo de I2."""
+"""Carga una receta y su composición para la demostración de I2."""
 from decimal import Decimal
 
 from django.conf import settings
@@ -12,7 +12,7 @@ from apps.units.models import Unit
 
 
 class Command(BaseCommand):
-    help = "Carga de forma idempotente una receta académica ficticia de I2."
+    help = "Carga de forma idempotente la receta académica de demostración de I2."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -37,7 +37,7 @@ class Command(BaseCommand):
         required = {"muestra-concentrado", "muestra-esencia"}
         if set(materials) != required:
             raise CommandError(
-                "Faltan materias primas ficticias; ejecute seed_i1_catalog antes de seed_i2_demo."
+                "Faltan materias primas de demostración; ejecute seed_i1_catalog antes de seed_i2_demo."
             )
         if any(material.base_unit_id != unit.pk for material in materials.values()):
             raise CommandError("Las materias primas de demostración deben mantener ml como unidad base.")
@@ -45,10 +45,13 @@ class Command(BaseCommand):
         recipe, _ = Recipe.objects.get_or_create(
             organization=organization,
             code="demo-cocktail-i2",
-            defaults={"name": "Cóctel académico ficticio"},
+            defaults={"name": "Cóctel de la casa"},
         )
-        if recipe.name != "Cóctel académico ficticio" or not recipe.is_active:
-            raise CommandError("La receta demo existe con datos diferentes o está inactiva; no se modificó.")
+        if recipe.name not in {"Cóctel académico ficticio", "Cóctel de la casa"} or not recipe.is_active:
+            raise CommandError("La receta de demostración existe con datos diferentes o está inactiva; no se modificó.")
+        if recipe.name != "Cóctel de la casa":
+            recipe.name = "Cóctel de la casa"
+            recipe.save(update_fields=["name"])
 
         ingredients = (
             ("muestra-concentrado", Decimal("70.000000")),
@@ -66,9 +69,9 @@ class Command(BaseCommand):
                 or ingredient.unit_id != unit.pk
             ):
                 raise CommandError(
-                    f"El ingrediente ficticio {material_code} existe con datos distintos; no se modificó."
+                    f"El ingrediente {material_code} existe con datos distintos; no se modificó."
                 )
 
         self.stdout.write(self.style.SUCCESS(
-            "Receta ficticia I2 lista; no se crearon movimientos ni se modificaron existencias."
+            "Receta de demostración I2 lista; no se crearon movimientos ni se modificaron existencias."
         ))

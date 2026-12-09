@@ -6,8 +6,8 @@
 <p>Sesión iniciada como <strong>{{ request.user.get_username }}</strong>.</p>
 <p>Organización: {{ membership.organization.display_name }}</p>
 <p>Perfil autorizado: {{ membership.get_profile_display }}</p>
-<p><a href="{% url 'catalog:material_list' %}">Consultar catálogo ficticio</a></p>
-<p><a href="{% url 'recipes:recipe_list' %}">Consultar recetas ficticias</a></p>
+<p><a href="{% url 'catalog:material_list' %}">Consultar catálogo de materias primas</a></p>
+<p><a href="{% url 'recipes:recipe_list' %}">Consultar recetas</a></p>
 {% if membership.profile == "bartender" %}<p><a href="{% url 'preparations:create' %}">Registrar preparación</a></p>{% endif %}
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
 </main></body></html>

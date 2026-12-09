@@ -7,7 +7,7 @@
 </head>
 <body>
 <main>
-  <h1>Materias primas ficticias</h1>
+  <h1>Materias primas</h1>
   <p>Organización: {{ request.organization_membership.organization.display_name }}</p>
   <p><a href="{% url 'access:protected_test' %}">Volver a la pantalla protegida</a></p>
   {% if can_manage %}<p><a href="{% url 'catalog:material_create' %}">Dar de alta materia prima</a></p>{% endif %}
@@ -31,7 +31,7 @@
       {% endfor %}
     </tbody>
   </table>
-  {% else %}<p>No hay materias primas ficticias activas para esta organización.</p>{% endif %}
+  {% else %}<p>No hay materias primas activas para esta organización.</p>{% endif %}
 </main>
 </body>
 </html>

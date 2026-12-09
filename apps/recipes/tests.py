@@ -312,16 +312,19 @@ class RecipeCrudTests(TestCase):
         )
 
     def create_recipe(self, code="receta-ui"):
-        return Recipe.objects.create(organization=self.org, code=code, name="Receta ficticia")
+        return Recipe.objects.create(organization=self.org, code=code, name="Receta de la casa")
 
     def test_responsable_can_create_read_edit_and_soft_delete_recipe(self):
         self.client.force_login(self.responsable)
-        create = self.client.post(reverse("recipes:recipe_create"), {"code": "gimlet-ficticio", "name": "Gimlet ficticio"})
-        recipe = Recipe.objects.get(code="gimlet-ficticio")
+        create = self.client.post(reverse("recipes:recipe_create"), {"code": "gimlet-clasico", "name": "Gimlet clásico"})
+        recipe = Recipe.objects.get(code="gimlet-clasico")
         self.assertRedirects(create, reverse("recipes:recipe_detail", args=[recipe.pk]))
-        self.assertContains(self.client.get(reverse("recipes:recipe_list")), "Gimlet ficticio")
-        self.assertContains(self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk])), "Gimlet ficticio")
-        edit = self.client.post(reverse("recipes:recipe_update", args=[recipe.pk]), {"code": "gimlet-ficticio", "name": "Gimlet actualizado"})
+        recipe_list = self.client.get(reverse("recipes:recipe_list"))
+        self.assertContains(recipe_list, "Recetas")
+        self.assertContains(recipe_list, "Gimlet clásico")
+        self.assertNotContains(recipe_list, "fictici")
+        self.assertContains(self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk])), "Gimlet clásico")
+        edit = self.client.post(reverse("recipes:recipe_update", args=[recipe.pk]), {"code": "gimlet-clasico", "name": "Gimlet actualizado"})
         self.assertRedirects(edit, reverse("recipes:recipe_detail", args=[recipe.pk]))
         recipe.refresh_from_db()
         self.assertEqual(recipe.name, "Gimlet actualizado")

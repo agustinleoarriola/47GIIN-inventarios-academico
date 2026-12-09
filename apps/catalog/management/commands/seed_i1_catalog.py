@@ -1,4 +1,4 @@
-"""Carga idempotente de productos y presentaciones estrictamente ficticios."""
+"""Carga idempotente de materias primas y presentaciones de demostración."""
 from decimal import Decimal
 
 from django.conf import settings
@@ -12,7 +12,7 @@ from apps.catalog.models import CommercialPresentation, RawMaterial
 
 
 class Command(BaseCommand):
-    help = "Carga dos materias primas ficticias para la consulta de I1."
+    help = "Carga dos materias primas para la consulta de I1."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -28,10 +28,10 @@ class Command(BaseCommand):
             ) from exc
 
         samples = (
-            ("muestra-concentrado", "Concentrado ficticio de muestra", "presentacion-070", "Envase de muestra 0,7 L", Decimal("0.7")),
-            ("muestra-esencia", "Esencia ficticia de muestra", "presentacion-005", "Envase de muestra 0,05 L", Decimal("0.05")),
+            ("muestra-concentrado", "Concentrado de cítricos", "Concentrado ficticio de muestra", "presentacion-070", "Botella de 0,7 L", "Envase de muestra 0,7 L", Decimal("0.7")),
+            ("muestra-esencia", "Esencia de vainilla", "Esencia ficticia de muestra", "presentacion-005", "Frasco de 0,05 L", "Envase de muestra 0,05 L", Decimal("0.05")),
         )
-        for material_code, material_name, presentation_code, presentation_name, quantity in samples:
+        for material_code, material_name, old_material_name, presentation_code, presentation_name, old_presentation_name, quantity in samples:
             material, _ = RawMaterial.objects.get_or_create(
                 organization=organization,
                 code=material_code,
@@ -47,8 +47,31 @@ class Command(BaseCommand):
                     "is_active": True,
                 },
             )
-            if material.base_unit_id != ml.pk or presentation.package_quantity != quantity or presentation.package_unit_id != liter.pk:
+            if (
+                material.base_unit_id != ml.pk
+                or presentation.package_quantity != quantity
+                or presentation.package_unit_id != liter.pk
+            ):
                 raise CommandError(
-                    f"El registro ficticio {material_code}/{presentation_code} existe con datos distintos; no se sobrescribió."
+                    f"El registro {material_code}/{presentation_code} existe con datos distintos; no se sobrescribió."
                 )
-        self.stdout.write(self.style.SUCCESS("Catálogo ficticio I1 listo (dos registros idempotentes)."))
+            if material.name not in {old_material_name, material_name}:
+                raise CommandError(f"La materia prima {material_code} tiene un nombre personalizado; no se modificó.")
+            if presentation.name not in {old_presentation_name, presentation_name}:
+                raise CommandError(f"La presentación {presentation_code} tiene un nombre personalizado; no se modificó.")
+            if material.name != material_name:
+                material.name = material_name
+                material.save(update_fields=["name"])
+            if presentation.name != presentation_name:
+                presentation.name = presentation_name
+                presentation.save(update_fields=["name"])
+
+        # Este producto se creó manualmente durante la demostración de I2. Si
+        # sigue con su etiqueta técnica original, actualizar solo su nombre.
+        # No se crea ni se altera ningún saldo, presentación o referencia.
+        jarabe = RawMaterial.objects.filter(organization=organization, code="demo-jarabe").first()
+        if jarabe and jarabe.name in {"demo-jarabe", "Jarabe de vainilla"} and jarabe.name != "Jarabe de vainilla":
+            jarabe.name = "Jarabe de vainilla"
+            jarabe.save(update_fields=["name"])
+
+        self.stdout.write(self.style.SUCCESS("Catálogo de I1 listo (dos registros idempotentes)."))
