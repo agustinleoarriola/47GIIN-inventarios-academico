@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TransactionTestCase
+from django.test import TestCase
 
 from apps.catalog.models import RawMaterial
 from apps.inventory.models import InventoryMovement
@@ -14,9 +14,7 @@ from apps.units.models import Unit
 from .models import Organization, OrganizationMembership
 
 
-class T18MigrationCompatibilityTests(TransactionTestCase):
-    reset_sequences = True
-
+class T18MigrationCompatibilityTests(TestCase):
     def test_permission_metadata_migration_preserves_existing_i1_i2_rows(self):
         organization = Organization.objects.create(
             code="migration-i1-i2", display_name="Organización previa a T18"
@@ -74,13 +72,9 @@ class T18MigrationCompatibilityTests(TransactionTestCase):
         access_before_t18 = [("access", "0001_initial")]
         targets = [node for node in executor.loader.graph.leaf_nodes() if node[0] != "access"]
         targets.extend(access_before_t18)
-        try:
-            executor.migrate(targets)
-            MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
-        finally:
-            # Keep the test database at the current graph even if an assertion fails.
-            latest = MigrationExecutor(connection)
-            latest.migrate(latest.loader.graph.leaf_nodes())
+        executor.migrate(targets)
+        latest = MigrationExecutor(connection)
+        latest.migrate(latest.loader.graph.leaf_nodes())
 
         organization.refresh_from_db()
         membership.refresh_from_db()

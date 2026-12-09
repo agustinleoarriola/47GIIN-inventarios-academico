@@ -19,7 +19,7 @@ class OrganizationCrudTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         User = get_user_model()
-        cls.organization = Organization.objects.create(code="central", display_name="Barra Central")
+        cls.organization = Organization.objects.create(code="i1-demo", display_name="Barra Central")
         cls.other_organization = Organization.objects.create(code="norte", display_name="Barra Norte")
         cls.users = {}
         for role, profile in (
@@ -69,7 +69,7 @@ class OrganizationCrudTests(TestCase):
                 self.assertNotContains(response, "Barra Norte")
                 detail = self.client.get(reverse("access:organization_detail", args=[self.organization.pk]))
                 self.assertEqual(detail.status_code, 200)
-                self.assertContains(detail, "central")
+                self.assertContains(detail, "i1-demo")
                 self.client.logout()
 
     def test_bartender_and_anonymous_cannot_read_organization_management(self):
@@ -307,5 +307,5 @@ class OrganizationCrudTests(TestCase):
         with self.assertRaises(ValidationError):
             Organization.objects.bulk_update([self.organization], ["code"])
         self.organization.refresh_from_db()
-        self.assertEqual(self.organization.code, "central")
+        self.assertEqual(self.organization.code, "i1-demo")
         self.assertTrue(RawMaterial.objects.filter(pk=self.material.pk).exists())
