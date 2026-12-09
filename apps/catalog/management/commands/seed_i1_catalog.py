@@ -70,7 +70,8 @@ class Command(BaseCommand):
         # sigue con su etiqueta técnica original, actualizar solo su nombre.
         # No se crea ni se altera ningún saldo, presentación o referencia.
         jarabe = RawMaterial.objects.filter(organization=organization, code="demo-jarabe").first()
-        if jarabe and jarabe.name in {"demo-jarabe", "Jarabe de vainilla"} and jarabe.name != "Jarabe de vainilla":
+        legacy_syrup_names = {"demo-jarabe", "Jarabe ficticio de prueba", "Jarabe de vainilla"}
+        if jarabe and jarabe.name in legacy_syrup_names and jarabe.name != "Jarabe de vainilla":
             jarabe.name = "Jarabe de vainilla"
             jarabe.save(update_fields=["name"])
 

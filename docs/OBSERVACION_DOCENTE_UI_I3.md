@@ -45,4 +45,4 @@ En GitHub Actions, la ejecución **Verificación I1 PostgreSQL**, run [483896880
 
 No se ejecutaron pruebas localmente: el entorno de trabajo no dispone de Docker ni de `pgserver`. La validación completa de PostgreSQL se acredita con el run remoto indicado, no como una ejecución de esta sesión local.
 
-Esta actuación no equivale a completar T27 ni a iniciar las funcionalidades de I3. No se editaron el Product Backlog, las fechas, las estimaciones, las capturas o los informes históricos de I1/I2. Los resultados de la suite se registrarán después de ejecutarla en esta rama.
+Esta actuación no equivale a completar T27 ni a iniciar las funcionalidades de I3. No se editaron el Product Backlog, las fechas, las estimaciones, las capturas o los informes históricos de I1/I2.
