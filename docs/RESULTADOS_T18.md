@@ -78,13 +78,13 @@ En el entorno de esta sesión no se ejecutó PostgreSQL localmente: el `.venv` c
 
 Limitación conocida: las defensas de `Organization.code` cubren `save()`, `QuerySet.update()` y `bulk_update()` ordinarios; SQL directo y vías que evitan esos métodos pueden eludirlas. La prueba de migración usa filas representativas de I1/I2 en la base temporal de CI, no una copia de la instalación personal del estudiante. T18 permanece In Progress y pendiente de revisión/aceptación; no cambia la estimación de 3 h, el inicio efectivo 09/12/2026 ni la línea base 10–23/12/2026.
 
-## Validación personal local comunicada por el estudiante — 06/12/2026
+## Validación personal local comunicada por el estudiante — 09/12/2026
 
 El estudiante informó que reprodujo la instalación de T18 en macOS, en una carpeta y base de datos independientes de su demostración I2. Según los resultados comunicados, sobre el commit `c0f116b` ejecutó **126/126 pruebas en 7,824 s**, aplicó migraciones, completó Django check sin incidencias y comprobó que no había migraciones pendientes. También informó que los seeds finalizaron y que el stock inicial era 2.000 ml de concentrado y 500 ml de esencia. Estos resultados son una validación personal del estudiante; no proceden de esta ejecución del agente y no se extrapolan a los flujos Playwright siguientes.
 
 ## Validación funcional autónoma del agente — GitHub Actions
 
-La ejecución [Actions run 48424675947](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48424675947) completó con éxito sobre **PostgreSQL 17.12**, Chromium headless mediante **Playwright 1.63.0**, en el commit [`4a47866`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/4a47866f54906d35226810b8ade5c94d3aeddb09). La base y las cuentas se crearon dentro del job aislado; las contraseñas de demostración se conservaron en memoria y no se publicaron. El job volvió a ejecutar **126/126 pruebas en 8,129 s**, las migraciones, Django check, makemigrations check, el arranque Django y la respuesta HTTP 200 de login.
+La ejecución [Actions run 48425160250](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48425160250) completó con éxito sobre **PostgreSQL 17.12**, Chromium headless mediante **Playwright 1.63.0**, en el commit [`3e78ba0`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/3e78ba02d68656fa0a9863ca886c9bfe1f75ce43). La base y las cuentas se crearon dentro del job aislado; las contraseñas de demostración se conservaron en memoria y no se publicaron. El job volvió a ejecutar **126/126 pruebas en 10,060 segundos**, las migraciones, Django check, makemigrations check, el arranque Django y la respuesta HTTP 200 de login.
 
 El flujo Playwright pasó 10 escenarios automatizados y generó nueve capturas PNG auténticas más `RESULTADOS_T18_E2E.json` y el registro del servidor:
 
@@ -99,8 +99,12 @@ El flujo Playwright pasó 10 escenarios automatizados y generó nueve capturas P
 | Desactivación lógica | Se desactiva la organización de prueba; membresía, materia prima, receta, ingrediente y movimiento siguen persistidos; saldo antes/después: 500.000000 ml. |
 | Regresión de catálogo y stock I1/I2 | Catálogo renderizado por Chromium; saldos permanecen en 2000.000000 ml y 500.000000 ml. |
 
-Las capturas están en el artefacto [evidencias-t18-41](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48424675947), disponible hasta el **09/03/2027**. Incluye `01_responsable_lista.png`, `02_responsable_consulta_solo_lectura.png`, `03_administracion_edicion_propia.png`, `04_bartender_denegado.png`, `05_alta_con_permiso_individual_sin_membresia.png`, `06_admin_de_otra_organizacion_denegado.png`, `07_baja_logica_y_relaciones_conservadas.png`, `08_regresion_catalogo_i1_i2.png` y `09_permiso_de_grupo_no_habilita_alta.png`.
+Las capturas están en el artefacto [evidencias-t18-42](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48425160250/artifacts/16344871571), disponible hasta el **09/03/2027**. Incluye `01_responsable_lista.png`, `02_responsable_consulta_solo_lectura.png`, `03_administracion_edicion_propia.png`, `04_bartender_denegado.png`, `05_alta_con_permiso_individual_sin_membresia.png`, `06_admin_de_otra_organizacion_denegado.png`, `07_baja_logica_y_relaciones_conservadas.png`, `08_regresion_catalogo_i1_i2.png` y `09_permiso_de_grupo_no_habilita_alta.png`.
 
 Los intentos preliminares de automatización no se cuentan como validaciones: el primer workflow independiente no creó jobs; después se ajustó el soporte del navegador al runner y se corrigieron el `sys.path` y la ejecución ORM fuera del bucle de Playwright. El run final indicado arriba es el que pasó y publicó el artefacto.
 
 La validación del agente usa una base nueva con registros semilla y entidades de tenant creadas únicamente para probar T18; no lee ni modifica la base local del estudiante. Los resultados personales de macOS se mantienen separados de esta ejecución CI. La PR #38 y la issue #25 permanecen abiertas; T18 y HU-I3-01 siguen In Progress hasta la revisión final.
+
+## Validación del parche local para python:S3752
+
+El run 48425160250 corresponde a la versión anterior al parche que limita el listado y el detalle a GET y HEAD. Sobre el parche pasaron las 11 pruebas de organización con SQLite en memoria, con los disparadores exclusivos de PostgreSQL omitidos durante esa ejecución. Quedan pendientes la suite integrada I1/I2 en PostgreSQL, los escenarios Playwright sobre el parche y un nuevo análisis de SonarQube para comprobar el Quality Gate.

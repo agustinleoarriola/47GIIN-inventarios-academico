@@ -4,7 +4,7 @@ from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from .authorization import require_organization_profiles
 from .forms import OrganizationCreateForm, OrganizationUpdateForm
@@ -80,6 +80,7 @@ def _require_profile(membership, *profiles):
 
 
 @login_required
+@require_safe
 def organization_list(request):
     memberships = OrganizationMembership.objects.select_related("organization").filter(
         user=request.user,
@@ -101,6 +102,7 @@ def organization_list(request):
 
 
 @login_required
+@require_safe
 def organization_detail(request, organization_id):
     membership = _membership_for_organization(request, organization_id)
     _require_profile(membership, *READ_PROFILES)

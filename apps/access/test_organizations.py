@@ -72,6 +72,23 @@ class OrganizationCrudTests(TestCase):
                 self.assertContains(detail, "i1-demo")
                 self.client.logout()
 
+    def test_read_routes_support_head_and_reject_other_methods(self):
+        self.client.force_login(self.users["responsable"])
+        urls = (
+            reverse("access:organization_list"),
+            reverse("access:organization_detail", args=[self.organization.pk]),
+        )
+        for url in urls:
+            with self.subTest(url=url, method="HEAD"):
+                response = self.client.head(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.content, b"")
+            for method in ("POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE"):
+                with self.subTest(url=url, method=method):
+                    response = self.client.generic(method, url)
+                    self.assertEqual(response.status_code, 405)
+                    self.assertEqual(set(response.headers["Allow"].split(", ")), {"GET", "HEAD"})
+
     def test_bartender_and_anonymous_cannot_read_organization_management(self):
         self.client.force_login(self.users["bartender"])
         self.assertEqual(self.client.get(reverse("access:organization_list")).status_code, 403)
