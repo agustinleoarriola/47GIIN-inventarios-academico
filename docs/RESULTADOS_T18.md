@@ -5,7 +5,7 @@
 **Inicio efectivo registrado:** 09/12/2026, después de integrar la planificación mediante PR #36.  
 **Línea base conservada:** 10–23/12/2026. El inicio efectivo del trabajo se registra con su fecha real; no modifica la línea base.  
 **Rama:** `feature/t18-organization-crud`.  
-**Estado:** implementación en curso y pendiente de revisión independiente; issue abierta. No se declara T18 Done.
+**Estado:** implementación en curso, con verificación automatizada satisfactoria en Actions; pendiente de revisión y aceptación independiente. Issue abierta, estado de Projects In Progress. No se declara T18 Done.
 
 ## Alcance implementado
 
@@ -22,13 +22,13 @@ La tarea no implementa CRUD de proveedores, datos de reposición, alta/asignaci�
 
 | Criterio | Implementación | Evidencia automatizada | Estado |
 |---|---|---|---|
-| Reutilizar Organization y mantener identificador técnico | Modelo existente; edición solo del nombre visible | Prueba de estabilidad del código y relaciones | Implementado; ejecución pendiente |
-| Listar y consultar solo organizaciones autorizadas | Membresía activa, organización activa, perfiles Responsable/Administración | Pruebas de listado/detalle y aislamiento | Implementado; ejecución pendiente |
-| Editar/desactivar solo como Administración de esa organización | Comprobación en servidor y POST | Pruebas Responsable denegado, Admin permitido y membresía inactiva denegada | Implementado; ejecución pendiente |
-| Alta mediante autorización global explícita | Permiso de modelo `access.create_organization` | Prueba de denegación sin permiso y alta sin membresía automática | Implementado; ejecución pendiente |
-| No crear acceso automáticamente | Sin escritura en OrganizationMembership en alta | Aserciones de membresías ausentes | Implementado; ejecución pendiente |
-| No borrar físicamente; conservar referencias | Métodos delete de instancia/QuerySet bloqueados; desactivación lógica | Pruebas de referencias a membership, catálogo, receta e inventario | Implementado; ejecución pendiente |
-| Compatibilidad de I1/I2 | Migración únicamente de opciones de permiso; sin cambio de tablas/datos | Migración nueva y suite completa | Pendiente de PostgreSQL/GitHub Actions |
+| Reutilizar Organization y mantener identificador técnico | Modelo existente; edición solo del nombre visible | Prueba de estabilidad del código y relaciones | Verificado en suite Actions |
+| Listar y consultar solo organizaciones autorizadas | Membresía activa, organización activa, perfiles Responsable/Administración | Pruebas de listado/detalle y aislamiento | Verificado en suite Actions |
+| Editar/desactivar solo como Administración de esa organización | Comprobación en servidor y POST | Pruebas Responsable denegado, Admin permitido y membresía inactiva denegada | Verificado en suite Actions |
+| Alta mediante autorización global explícita | Permiso de modelo `access.create_organization` | Prueba de denegación sin permiso y alta sin membresía automática | Verificado en suite Actions |
+| No crear acceso automáticamente | Sin escritura en OrganizationMembership en alta | Aserciones de membresías ausentes | Verificado en suite Actions |
+| No borrar físicamente; conservar referencias | Métodos delete de instancia/QuerySet bloqueados; desactivación lógica | Pruebas de referencias a membership, catálogo, receta e inventario | Verificado en suite Actions |
+| Compatibilidad de I1/I2 | Migración de permiso; datos y relaciones existentes sin alteración | Migraciones y suite completa sobre base temporal nueva | Verificado en suite Actions; instalaciones existentes no alteradas |
 
 ## Comprobaciones de esta sesión
 
@@ -39,8 +39,9 @@ Entorno de trabajo: Python 3.12.14 en `.venv`; Django 5.2.19; psycopg 3.3.9. Doc
 | `python manage.py check` | 0 incidencias. |
 | `python manage.py makemigrations --check --dry-run` | Sin cambios de migración pendientes; Django avisó que no pudo comprobar el historial aplicado porque no había servidor PostgreSQL. |
 | `python -m compileall -q apps config` | Correcto. |
-| `python manage.py test --verbosity 1` | Django descubrió 122 pruebas (115 previas + 7 nuevas), pero no llegó a ejecutarlas: conexión PostgreSQL rechazada en `127.0.0.1:5432` al crear la base de pruebas. No se afirma que hayan pasado. |
-| Migración/base PostgreSQL y suite | Pendiente de GitHub Actions con PostgreSQL 17.12. |
+| `python manage.py test --verbosity 1` local | Django descubrió 122 pruebas (115 previas + 7 nuevas), pero no llegó a ejecutarlas: conexión PostgreSQL rechazada en `127.0.0.1:5432` al crear la base de pruebas. |
+| GitHub Actions — PostgreSQL 17.12 | [Run 48405410903](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48405410903), commit `cd6a0c21e6ea9f618e92d1a702ddb106c57194ee`: workflow completo satisfactorio; pasos de instalación, configuración, migraciones, Django check, verificación de migraciones, suite de pruebas, arranque y HTTP login terminaron correctamente. La ejecución cubre las 122 pruebas descubiertas. |
+| Capturas visuales I1 | [Run 48405410841](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48405410841): pendiente al momento de actualizar este documento; no forma parte de la aceptación funcional T18. |
 
 Comandos reproducibles usados (requieren PostgreSQL accesible):
 
@@ -51,9 +52,9 @@ python manage.py makemigrations --check --dry-run
 python manage.py test --verbosity 2
 ~~~
 
-**Commit de implementación:** se completa tras crear el commit de rama.  
-**Pull Request:** se enlaza cuando GitHub la cree.  
-**Resultados de Actions:** pendientes; se añadirán con el identificador real del workflow.
+**Commit de implementación:** [`cd6a0c2`](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/cd6a0c21e6ea9f618e92d1a702ddb106c57194ee).  
+**Pull Request:** [#38 — T18 gestión de organización](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/38), abierta para revisión técnica.  
+**Resultados de Actions:** ejecución verificada arriba. La aceptación personal/técnica y el cierre de T18 siguen pendientes.
 
 ## Límites de protección
 
