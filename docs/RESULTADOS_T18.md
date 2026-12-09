@@ -107,4 +107,13 @@ La validación del agente usa una base nueva con registros semilla y entidades d
 
 ## Validación del parche local para python:S3752
 
-El run 48425160250 corresponde a la versión anterior al parche que limita el listado y el detalle a GET y HEAD. Sobre el parche pasaron las 11 pruebas de organización con SQLite en memoria, con los disparadores exclusivos de PostgreSQL omitidos durante esa ejecución. Quedan pendientes la suite integrada I1/I2 en PostgreSQL, los escenarios Playwright sobre el parche y un nuevo análisis de SonarQube para comprobar el Quality Gate.
+El run 48425160250 corresponde a la versión anterior al parche que limita el listado y el detalle a GET y HEAD. Sobre el parche pasaron las 11 pruebas de organización con SQLite en memoria, con los disparadores exclusivos de PostgreSQL omitidos durante esa ejecución.
+
+
+## Validación integrada posterior al parche GET/HEAD
+
+En el commit `17b62e2`, el [primer run del parche](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48432034353) pasó 127 pruebas en 7,621 segundos sobre PostgreSQL 17.12. La instalación de Chromium se detuvo por paquetes de fuentes ausentes en Ubuntu 26.04. El [flujo visual I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48432034639) terminó correctamente.
+
+El commit `b4855d1` fijó Ubuntu 24.04 en la validación integrada, la misma imagen utilizada por el flujo visual I1. El [run 48432239548](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48432239548) pasó las **127 pruebas en 9,505 segundos** sobre PostgreSQL 17.12. Playwright completó los **10 escenarios** y generó **9 capturas**. El [artefacto evidencias-t18-44](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48432239548/artifacts/16348460301) incluye las capturas, el informe JSON y el registro del servidor.
+
+El [análisis SonarQube de la PR sobre b4855d1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/148761881520) informó **Quality Gate passed**. Las dos anotaciones python:S3752 quedaron resueltas. Quedan nueve anotaciones en el código nuevo: una de accesibilidad en el formulario, una por la ruta de plantilla repetida en la vista y siete en el guion Playwright (cuatro literales repetidos, un nombre de variable y dos excepciones redundantes).
