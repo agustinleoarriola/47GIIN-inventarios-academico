@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/verify-i1.yml'
+      - '.github/scripts/t18_browser_evidence.py'
       - 'apps/**'
       - 'config/**'
       - 'compose.yaml'
