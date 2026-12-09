@@ -1,4 +1,4 @@
-"""Formularios del catálogo; el responsable solo edita datos ficticios."""
+"""Formularios del catálogo; el responsable solo edita datos de su organización."""
 from decimal import Decimal
 
 from django import forms

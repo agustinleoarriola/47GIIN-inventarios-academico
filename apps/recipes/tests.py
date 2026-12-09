@@ -284,7 +284,7 @@ class RecipeModelTests(TestCase):
 class RecipeCrudTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.org = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.org = Organization.objects.create(code="i1-demo", display_name="Barra Central")
         cls.other_org = Organization.objects.create(code="recipe-other-ui", display_name="Otra organización ficticia")
         cls.ml = Unit.objects.get(code="ml")
         cls.liter = Unit.objects.get(code="L")
@@ -312,16 +312,19 @@ class RecipeCrudTests(TestCase):
         )
 
     def create_recipe(self, code="receta-ui"):
-        return Recipe.objects.create(organization=self.org, code=code, name="Receta ficticia")
+        return Recipe.objects.create(organization=self.org, code=code, name="Receta de la casa")
 
     def test_responsable_can_create_read_edit_and_soft_delete_recipe(self):
         self.client.force_login(self.responsable)
-        create = self.client.post(reverse("recipes:recipe_create"), {"code": "gimlet-ficticio", "name": "Gimlet ficticio"})
-        recipe = Recipe.objects.get(code="gimlet-ficticio")
+        create = self.client.post(reverse("recipes:recipe_create"), {"code": "gimlet-clasico", "name": "Gimlet clásico"})
+        recipe = Recipe.objects.get(code="gimlet-clasico")
         self.assertRedirects(create, reverse("recipes:recipe_detail", args=[recipe.pk]))
-        self.assertContains(self.client.get(reverse("recipes:recipe_list")), "Gimlet ficticio")
-        self.assertContains(self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk])), "Gimlet ficticio")
-        edit = self.client.post(reverse("recipes:recipe_update", args=[recipe.pk]), {"code": "gimlet-ficticio", "name": "Gimlet actualizado"})
+        recipe_list = self.client.get(reverse("recipes:recipe_list"))
+        self.assertContains(recipe_list, "Recetas")
+        self.assertContains(recipe_list, "Gimlet clásico")
+        self.assertNotContains(recipe_list, "fictici")
+        self.assertContains(self.client.get(reverse("recipes:recipe_detail", args=[recipe.pk])), "Gimlet clásico")
+        edit = self.client.post(reverse("recipes:recipe_update", args=[recipe.pk]), {"code": "gimlet-clasico", "name": "Gimlet actualizado"})
         self.assertRedirects(edit, reverse("recipes:recipe_detail", args=[recipe.pk]))
         recipe.refresh_from_db()
         self.assertEqual(recipe.name, "Gimlet actualizado")
@@ -451,7 +454,7 @@ class RecipeCrudTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Recipe.objects.filter(organization=self.org, code="ocupado").count(), 1)
         recipe.refresh_from_db()
-        self.assertEqual(recipe.name, "Receta ficticia")
+        self.assertEqual(recipe.name, "Receta de la casa")
 
     def test_foreign_recipe_ids_are_hidden_and_foreign_material_is_rejected(self):
         foreign_recipe = Recipe.objects.create(organization=self.other_org, code="foreign-recipe", name="Receta privada")

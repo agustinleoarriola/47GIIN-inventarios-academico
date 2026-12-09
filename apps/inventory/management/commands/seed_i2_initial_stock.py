@@ -1,4 +1,4 @@
-"""Carga un stock inicial ficticio, repetible y protegido frente a duplicados."""
+"""Carga un stock inicial de demostración, repetible y protegido frente a duplicados."""
 from decimal import Decimal
 
 from django.conf import settings
@@ -12,7 +12,7 @@ from apps.inventory.models import InventoryMovement
 
 
 class Command(BaseCommand):
-    help = "Registra movimientos iniciales ficticios de forma idempotente para i1-demo."
+    help = "Registra movimientos iniciales de forma idempotente para i1-demo."
 
     def add_arguments(self, parser):
         parser.add_argument("--organization-code", default=settings.I1_DEMO_ORGANIZATION_CODE)
@@ -21,7 +21,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         code = options["organization_code"]
         if code != settings.I1_DEMO_ORGANIZATION_CODE:
-            raise CommandError("La carga ficticia solo se permite para la organización académica de demostración configurada.")
+            raise CommandError("La carga solo se permite para la organización de demostración configurada.")
         try:
             organization = Organization.objects.get(code=code, is_active=True)
         except Organization.DoesNotExist as exc:
@@ -37,7 +37,7 @@ class Command(BaseCommand):
                     organization=organization, code=material_code, is_active=True
                 )
             except RawMaterial.DoesNotExist as exc:
-                raise CommandError(f"Falta la materia prima ficticia activa {material_code}; ejecute seed_i1_catalog.") from exc
+                raise CommandError(f"Falta la materia prima activa {material_code}; ejecute seed_i1_catalog.") from exc
             movement, created = InventoryMovement.objects.get_or_create(
                 organization=organization,
                 source_reference=reference,
@@ -47,7 +47,7 @@ class Command(BaseCommand):
                     "unit_id": material.base_unit_id,
                     "movement_type": InventoryMovement.MovementType.INITIAL,
                     "actor": None,
-                    "actor_label": "Carga inicial ficticia (comando de gestión)",
+                    "actor_label": "Carga inicial (comando de gestión)",
                 },
             )
             if not created and (
@@ -59,4 +59,4 @@ class Command(BaseCommand):
                 raise CommandError(f"La referencia {reference} ya existe con datos diferentes; no se modificó.")
             self.stdout.write(f"{'Creado' if created else 'Ya existía'} {reference}: {quantity} {material.base_unit_id}.")
 
-        self.stdout.write(self.style.SUCCESS("Carga inicial ficticia verificada; no se duplicaron referencias existentes."))
+        self.stdout.write(self.style.SUCCESS("Carga inicial verificada; no se duplicaron referencias existentes."))

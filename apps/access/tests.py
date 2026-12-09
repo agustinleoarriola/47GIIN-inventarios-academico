@@ -11,7 +11,7 @@ from .models import Organization, OrganizationMembership
 class AccessAcceptanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.organization = Organization.objects.create(code="i1-demo", display_name="Organización ficticia")
+        cls.organization = Organization.objects.create(code="i1-demo", display_name="Barra Central")
         cls.passwords = {}
         cls.users = {}
         profiles = {
@@ -45,7 +45,11 @@ class AccessAcceptanceTests(TestCase):
         for role in ("responsable", "administracion"):
             with self.subTest(profile=role):
                 self.client.force_login(self.users[role])
-                self.assertEqual(self.client.get(reverse("access:protected_test")).status_code, 200)
+                response = self.client.get(reverse("access:protected_test"))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Consultar catálogo de materias primas")
+                self.assertContains(response, "Consultar recetas")
+                self.assertNotContains(response, "fictici")
                 self.client.logout()
 
     def test_logout_ends_the_authenticated_session(self):

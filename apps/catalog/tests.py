@@ -7,6 +7,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.access.models import Organization, OrganizationMembership
+from apps.inventory.models import InventoryMovement
+from apps.inventory.services import stock_balance
 from apps.units.models import Unit
 
 from .models import CommercialPresentation, RawMaterial
@@ -47,18 +49,128 @@ class CatalogTests(TestCase):
         )
 
     def test_pt_i1_06_seeded_catalog_persists_and_shows_exact_equivalences(self):
+        from io import StringIO
+
+        organization_id = self.organization.pk
+        memberships_before = list(OrganizationMembership.objects.filter(
+            organization=self.organization
+        ).order_by("pk").values_list("pk", "user_id", "profile", "is_active"))
+        call_command("seed_i1_demo", stdout=StringIO())
+        self.organization.refresh_from_db()
+        self.assertEqual(self.organization.pk, organization_id)
+        self.assertEqual(self.organization.display_name, "Barra Central")
+        memberships_after = set(OrganizationMembership.objects.filter(
+            organization=self.organization
+        ).values_list("pk", "user_id", "profile", "is_active"))
+        self.assertTrue(set(memberships_before).issubset(memberships_after))
+
         call_command("seed_i1_catalog")
+        legacy_syrup = RawMaterial.objects.create(
+            organization=self.organization,
+            code="demo-jarabe",
+            name="Jarabe ficticio de prueba",
+            base_unit=self.ml,
+            is_active=True,
+        )
+        legacy_syrup_id = legacy_syrup.pk
+        syrup_presentation = CommercialPresentation.objects.create(
+            material=legacy_syrup,
+            code="jarabe-050",
+            name="Botella de jarabe de 0,5 L",
+            package_quantity=Decimal("0.5"),
+            package_unit=self.liter,
+            is_active=True,
+        )
+        syrup_presentation_id = syrup_presentation.pk
+        syrup_movement = InventoryMovement.objects.create(
+            organization=self.organization,
+            raw_material=legacy_syrup,
+            quantity=Decimal("750.000000"),
+            unit=self.ml,
+            movement_type=InventoryMovement.MovementType.INITIAL,
+            actor=None,
+            actor_label="Carga inicial",
+            source_reference="t14-initial:demo-jarabe:v1",
+        )
+        syrup_movement_snapshot = list(InventoryMovement.objects.filter(pk=syrup_movement.pk).values_list(
+            "pk", "organization_id", "raw_material_id", "quantity", "unit_id",
+            "movement_type", "source_reference", "actor_label",
+        ))
+        syrup_balance_before = stock_balance(organization=self.organization, material=legacy_syrup)
+        materials_before = dict(RawMaterial.objects.filter(organization=self.organization).values_list("code", "pk"))
+        presentations_before = list(CommercialPresentation.objects.filter(
+            material__organization=self.organization
+        ).order_by("pk").values_list("code", "pk", "material_id", "package_quantity", "package_unit_id"))
+        # Simula una base de demostración creada con las etiquetas anteriores.
+        RawMaterial.objects.filter(organization=self.organization, code="muestra-concentrado").update(
+            name="Concentrado ficticio de muestra"
+        )
+        RawMaterial.objects.filter(organization=self.organization, code="muestra-esencia").update(
+            name="Esencia ficticia de muestra"
+        )
+        CommercialPresentation.objects.filter(material__organization=self.organization, code="presentacion-070").update(
+            name="Envase de muestra 0,7 L"
+        )
+        CommercialPresentation.objects.filter(material__organization=self.organization, code="presentacion-005").update(
+            name="Envase de muestra 0,05 L"
+        )
         call_command("seed_i1_catalog")
         self.client.force_login(self.responsable)
         response = self.client.get(reverse("catalog:material_list"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Concentrado ficticio de muestra")
+        self.assertContains(response, "Concentrado de cítricos")
         self.assertContains(response, "700,000000 ml")
-        self.assertContains(response, "Esencia ficticia de muestra")
+        self.assertContains(response, "Botella de 0,7 L")
+        self.assertContains(response, "Esencia de vainilla")
+        self.assertContains(response, "Frasco de 0,05 L")
         self.assertContains(response, "50,000000 ml")
-        self.assertEqual(RawMaterial.objects.filter(organization=self.organization).count(), 2)
+        self.assertContains(response, "Barra Central")
+        self.assertEqual(RawMaterial.objects.get(code="demo-jarabe").name, "Jarabe de vainilla")
+        self.assertEqual(RawMaterial.objects.get(code="demo-jarabe").pk, legacy_syrup_id)
+        renamed_syrup = RawMaterial.objects.get(pk=legacy_syrup_id)
+        self.assertTrue(renamed_syrup.is_active)
+        self.assertEqual(renamed_syrup.base_unit_id, self.ml.pk)
+        syrup_presentation.refresh_from_db()
+        self.assertEqual(syrup_presentation.pk, syrup_presentation_id)
+        self.assertEqual(syrup_presentation.material_id, legacy_syrup_id)
+        self.assertEqual(syrup_presentation.package_quantity, Decimal("0.5"))
+        self.assertEqual(syrup_presentation.package_unit_id, self.liter.pk)
+        self.assertTrue(syrup_presentation.is_active)
         self.assertEqual(
-            CommercialPresentation.objects.filter(material__organization=self.organization).count(), 2
+            list(InventoryMovement.objects.filter(pk=syrup_movement.pk).values_list(
+                "pk", "organization_id", "raw_material_id", "quantity", "unit_id",
+                "movement_type", "source_reference", "actor_label",
+            )),
+            syrup_movement_snapshot,
+        )
+        self.assertEqual(stock_balance(organization=self.organization, material=renamed_syrup), syrup_balance_before)
+
+        # La etiqueta técnica anterior también se actualiza; un nombre personalizado
+        # posterior se conserva y no se sobrescribe en ejecuciones repetidas.
+        renamed_syrup.name = "demo-jarabe"
+        renamed_syrup.save(update_fields=["name"])
+        call_command("seed_i1_catalog", stdout=StringIO())
+        renamed_syrup.refresh_from_db()
+        self.assertEqual(renamed_syrup.name, "Jarabe de vainilla")
+        renamed_syrup.name = "Sirope propio del estudiante"
+        renamed_syrup.save(update_fields=["name"])
+        call_command("seed_i1_catalog", stdout=StringIO())
+        renamed_syrup.refresh_from_db()
+        self.assertEqual(renamed_syrup.name, "Sirope propio del estudiante")
+        self.assertNotContains(response, "fictici")
+        self.assertEqual(
+            dict(RawMaterial.objects.filter(organization=self.organization).values_list("code", "pk")),
+            materials_before,
+        )
+        self.assertEqual(
+            list(CommercialPresentation.objects.filter(material__organization=self.organization).order_by("pk").values_list(
+                "code", "pk", "material_id", "package_quantity", "package_unit_id", "is_active",
+            )),
+            [(*row, True) for row in presentations_before],
+        )
+        self.assertEqual(RawMaterial.objects.filter(organization=self.organization).count(), 3)
+        self.assertEqual(
+            CommercialPresentation.objects.filter(material__organization=self.organization).count(), 3
         )
 
     def test_administration_can_consult_catalog(self):
@@ -101,7 +213,7 @@ class CatalogTests(TestCase):
         response = self.client.get(reverse("catalog:material_list"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Registro de otra organización")
-        self.assertContains(response, "Concentrado ficticio de muestra")
+        self.assertContains(response, "Concentrado de cítricos")
 
     def test_presentation_rejects_incompatible_dimensions(self):
         material = RawMaterial.objects.create(
@@ -138,12 +250,12 @@ class CatalogTests(TestCase):
         self.client.force_login(self.responsable)
         response = self.client.post(
             reverse("catalog:material_create"),
-            {"code": "sirope-demo", "name": "Sirope ficticio", "base_unit": "ml"},
+            {"code": "sirope-demo", "name": "Sirope de agave", "base_unit": "ml"},
         )
         material = RawMaterial.objects.get(code="sirope-demo")
         self.assertRedirects(response, reverse("catalog:material_detail", args=[material.pk]))
         self.assertEqual(material.organization, self.organization)
-        self.assertContains(self.client.get(reverse("catalog:material_list")), "Sirope ficticio")
+        self.assertContains(self.client.get(reverse("catalog:material_list")), "Sirope de agave")
         self.assertContains(self.client.get(reverse("catalog:material_detail", args=[material.pk])), "Unidad base")
 
     def test_material_code_is_unique_per_organization(self):

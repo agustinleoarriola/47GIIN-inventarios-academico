@@ -1,4 +1,4 @@
-"""Submodelo de consulta de materias primas ficticias para I1."""
+"""Submodelo de consulta de materias primas para I1."""
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError

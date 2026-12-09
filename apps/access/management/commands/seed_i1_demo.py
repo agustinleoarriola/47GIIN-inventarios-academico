@@ -1,4 +1,4 @@
-"""Crea cuentas ficticias idempotentes para probar los perfiles de I1."""
+"""Prepara una organización y cuentas de demostración para los perfiles de I1."""
 import secrets
 
 from django.contrib.auth import get_user_model
@@ -9,7 +9,7 @@ from apps.access.models import Organization, OrganizationMembership
 
 
 class Command(BaseCommand):
-    help = "Crea una organización, tres cuentas y sus membresías ficticias de I1."
+    help = "Prepara una organización, tres cuentas y sus membresías de I1."
 
     def add_arguments(self, parser):
         parser.add_argument("--organization-code", default="i1-demo")
@@ -18,10 +18,22 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         User = get_user_model()
         code = options["organization_code"]
-        organization, _ = Organization.objects.get_or_create(
+        organization, created = Organization.objects.get_or_create(
             code=code,
-            defaults={"display_name": "Organización académica de demostración"},
+            defaults={"display_name": "Barra Central"},
         )
+        known_demo_names = {
+            "Organización académica de demostración",
+            "Organización ficticia",
+            "Barra Central",
+        }
+        if not created and organization.display_name != "Barra Central":
+            if organization.display_name not in known_demo_names:
+                raise CommandError(
+                    f"La organización {code} tiene un nombre personalizado; no se modificó."
+                )
+            organization.display_name = "Barra Central"
+            organization.save(update_fields=["display_name"])
         created_credentials = []
         demo_users = (
             ("i1_bartender", OrganizationMembership.Profile.BARTENDER),
@@ -36,7 +48,7 @@ class Command(BaseCommand):
                 user.save(update_fields=["password"])
                 created_credentials.append((username, password))
             elif not user.is_active:
-                raise CommandError(f"La cuenta ficticia {username} existe desactivada; no se reactivó automáticamente.")
+                raise CommandError(f"La cuenta de demostración {username} existe desactivada; no se reactivó automáticamente.")
             membership, membership_created = OrganizationMembership.objects.get_or_create(
                 organization=organization, user=user, defaults={"profile": profile, "is_active": True}
             )
