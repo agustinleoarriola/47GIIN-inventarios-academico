@@ -46,3 +46,9 @@ En GitHub Actions, la ejecución **Verificación I1 PostgreSQL**, run [483896880
 No se ejecutaron pruebas localmente: el entorno de trabajo no dispone de Docker ni de `pgserver`. La validación completa de PostgreSQL se acredita con el run remoto indicado, no como una ejecución de esta sesión local.
 
 Esta actuación no equivale a completar T27 ni a iniciar las funcionalidades de I3. No se editaron el Product Backlog, las fechas, las estimaciones, las capturas o los informes históricos de I1/I2.
+
+## Ajuste tras revisión independiente de la PR #37
+
+Se incorporó la etiqueta heredada exacta `Jarabe ficticio de prueba` al conjunto de nombres antiguos aceptados para `demo-jarabe`. La regresión comprueba además la etiqueta previa `demo-jarabe`, conserva la clave, organización, unidad base, estado, presentación y sus cantidades, y verifica que el movimiento y el saldo no cambian. Una etiqueta personalizada posterior queda intacta.
+
+La nueva ejecución de **Verificación I1 PostgreSQL**, run [48397000163](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48397000163), pasó sobre PostgreSQL 17.12: 115/115 pruebas en 6,397 s, Django check sin incidencias, sin migraciones pendientes y respuesta HTTP 200. La comprobación de interfaz Playwright del mismo commit pasó en el run [48397000306](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48397000306).
