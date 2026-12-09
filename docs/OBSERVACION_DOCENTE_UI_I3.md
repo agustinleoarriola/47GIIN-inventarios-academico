@@ -25,6 +25,16 @@ Los códigos estables siguen siendo identificadores internos y las cantidades, u
 
 `seed_i1_demo`, `seed_i1_catalog` y `seed_i2_demo` actualizan en sitio los nombres de sus registros reconocidos. La operación conserva las claves primarias y foráneas, así como las presentaciones e ingredientes existentes. Los seeds verifican antes las propiedades funcionales que deben permanecer estables y se pueden ejecutar repetidamente. `seed_i1_catalog` también renombra el producto `demo-jarabe` solo si aún tiene la etiqueta técnica `demo-jarabe`; no crea ese producto si falta.
 
+En una instalación local existente, después de actualizar el código y activar el entorno del proyecto, ejecutar en este orden:
+
+```bash
+python manage.py seed_i1_demo
+python manage.py seed_i1_catalog
+python manage.py seed_i2_demo
+```
+
+No hace falta volver a cargar el stock inicial para cambiar estas etiquetas.
+
 El seed de inventario escribe para nuevas cargas una etiqueta neutra de actor. No modifica filas históricas de movimientos: el historial de inventario es inmutable y no se cambian actores, referencias, saldos ni cantidades. La etiqueta histórica de la carga automatizada no se muestra en las pantallas actuales de la aplicación.
 
 ## Verificación y límites
