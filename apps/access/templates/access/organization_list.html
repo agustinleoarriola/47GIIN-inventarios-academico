@@ -7,6 +7,6 @@
 <ul>{% for organization in organizations %}
   <li><a href="{% url 'access:organization_detail' organization.pk %}">{{ organization.display_name }}</a> ({{ organization.code }})</li>
 {% endfor %}</ul>
-{% if perms.access.create_organization %}<p><a href="{% url 'access:organization_create' %}">Dar de alta organización</a></p>{% endif %}
+{% if can_create_organization %}<p><a href="{% url 'access:organization_create' %}">Dar de alta organización</a></p>{% endif %}
 <p><a href="{% url 'access:protected_test' %}">Volver</a></p>
 </main></body></html>

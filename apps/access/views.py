@@ -1,7 +1,9 @@
 """Vistas de acceso y gestión de organización de T18."""
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .authorization import require_organization_profiles
@@ -9,12 +11,50 @@ from .forms import OrganizationCreateForm, OrganizationUpdateForm
 from .models import Organization, OrganizationMembership
 
 
+def has_explicit_organization_create_permission(user):
+    """Only a direct user-permission assignment grants the global capability.
+
+    Django's has_perm() also grants permissions through groups and to
+    superusers, so it is intentionally not used for this platform-level action.
+    """
+    if not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
+        return False
+    return user.user_permissions.filter(
+        content_type__app_label="access",
+        codename="create_organization",
+    ).exists()
+
+
+class ProjectLoginView(LoginView):
+    """Route explicitly authorized platform users without memberships to T18 creation."""
+
+    def get_default_redirect_url(self):
+        has_active_membership = OrganizationMembership.objects.filter(
+            user=self.request.user,
+            is_active=True,
+            organization__is_active=True,
+        ).exists()
+        if (
+            not has_active_membership
+            and has_explicit_organization_create_permission(self.request.user)
+        ):
+            return reverse("access:organization_create")
+        return super().get_default_redirect_url()
+
+
 @require_organization_profiles(
     OrganizationMembership.Profile.RESPONSABLE,
     OrganizationMembership.Profile.ADMINISTRACION,
 )
 def protected_test(request):
-    return render(request, "access/protected_test.html", {"membership": request.organization_membership})
+    return render(
+        request,
+        "access/protected_test.html",
+        {
+            "membership": request.organization_membership,
+            "can_create_organization": has_explicit_organization_create_permission(request.user),
+        },
+    )
 
 
 READ_PROFILES = {
@@ -50,7 +90,14 @@ def organization_list(request):
     organizations = [membership.organization for membership in memberships]
     if not organizations:
         raise PermissionDenied
-    return render(request, "access/organization_list.html", {"organizations": organizations})
+    return render(
+        request,
+        "access/organization_list.html",
+        {
+            "organizations": organizations,
+            "can_create_organization": has_explicit_organization_create_permission(request.user),
+        },
+    )
 
 
 @login_required
@@ -66,8 +113,15 @@ def organization_detail(request, organization_id):
 
 
 @login_required
-@permission_required("access.create_organization", raise_exception=True)
 def organization_create(request):
+    if not has_explicit_organization_create_permission(request.user):
+        raise PermissionDenied
+    has_readable_organization = OrganizationMembership.objects.filter(
+        user=request.user,
+        is_active=True,
+        organization__is_active=True,
+        profile__in=READ_PROFILES,
+    ).exists()
     form = OrganizationCreateForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         organization = form.save(commit=False)
@@ -77,10 +131,22 @@ def organization_create(request):
         return render(
             request,
             "access/organization_form.html",
-            {"form": OrganizationCreateForm(), "title": "Alta de organización",
-             "created_organization": organization},
+            {
+                "form": OrganizationCreateForm(),
+                "title": "Alta de organización",
+                "created_organization": organization,
+                "can_access_organization_list": has_readable_organization,
+            },
         )
-    return render(request, "access/organization_form.html", {"form": form, "title": "Alta de organización"})
+    return render(
+        request,
+        "access/organization_form.html",
+        {
+            "form": form,
+            "title": "Alta de organización",
+            "can_access_organization_list": has_readable_organization,
+        },
+    )
 
 
 @login_required

@@ -12,5 +12,10 @@
   {{ form.as_p }}
   <button type="submit">Guardar</button>
 </form>
-<p><a href="{% url 'access:organization_list' %}">Volver a organizaciones</a></p>
+{% if can_access_organization_list %}
+  <p><a href="{% url 'access:organization_list' %}">Volver a organizaciones</a></p>
+{% else %}
+  <p>Esta cuenta no tiene una membresía activa. La creación no asigna perfiles ni acceso; cierre la sesión para terminar.</p>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+{% endif %}
 </main></body></html>

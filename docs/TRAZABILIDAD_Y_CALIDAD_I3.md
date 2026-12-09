@@ -1,6 +1,6 @@
 # Trazabilidad y validación de I3
 
-**Estado:** matriz de seguimiento; T18 en desarrollo en `feature/t18-organization-crud`; PT-I3 previstos aún no ejecutados.
+**Estado:** matriz de seguimiento; T18 en desarrollo en `feature/t18-organization-crud`; PT-I3-01 parcialmente cubierto por sus regresiones T18, los demás casos I3 siguen previstos.
 **Línea base:** 10–23/12/2026. **Estimación revisada:** 38 h.  
 **Vista:** [Sprint 3 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/5).
 
@@ -37,6 +37,7 @@ Las dependencias son precedencia planificada, no dependencias automáticas de Gi
 | Informe e indicador consistentes | T25–T26 | PT-I3-11 |
 | Aislamiento y autorización server-side | T18–T27 | PT-I3-01, 04, 09–12 |
 | Historial ante bajas lógicas | T18–T23 | PT-I3-01, 08, 13 |
+| T18: permiso directo de alta, ORM estable, aislamiento, acceso del creador sin membresía y migración con datos I1/I2 | T18 / [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25) | `apps.access.test_organizations` y `apps.access.test_t18_migration_compatibility`; pendiente de ejecución PostgreSQL en el Actions correctivo |
 | Regresión, migraciones, Definition of Done y evidencias | T28 | PT-I3-02, 14 |
 
 ## Desviaciones documentadas respecto a la planificación tentativa

@@ -5,6 +5,25 @@ from django.db import models
 
 
 class OrganizationQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if "code" in kwargs:
+            raise ValidationError("El código de una organización es estable y no se puede actualizar masivamente.")
+        return super().update(**kwargs)
+
+    def bulk_update(self, objs, fields, batch_size=None):
+        objects = list(objs)
+        if "code" in fields:
+            persisted_codes = dict(
+                self.model.objects.filter(pk__in=[obj.pk for obj in objects if obj.pk])
+                .values_list("pk", "code")
+            )
+            if any(
+                obj.pk in persisted_codes and persisted_codes[obj.pk] != obj.code
+                for obj in objects
+            ):
+                raise ValidationError("El código de una organización es estable y no se puede actualizar masivamente.")
+        return super().bulk_update(objects, fields, batch_size=batch_size)
+
     def delete(self):
         raise ValidationError("Las organizaciones se desactivan; no se pueden borrar físicamente.")
 

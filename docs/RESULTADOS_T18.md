@@ -58,4 +58,18 @@ python manage.py test --verbosity 2
 
 ## Límites de protección
 
-Las vistas restringen consultas y escrituras ordinarias en el servidor. La protección ORM impide `Organization.delete()` y `OrganizationQuerySet.delete()`, pero SQL directo o una operación masiva que evite los métodos del modelo puede eludir validaciones de Python. El acceso a base de datos debe limitarse a la aplicación; una futura capa de base de datos puede reforzar prohibiciones si PB-021 o una revisión lo exige.
+Las vistas restringen consultas y escrituras ordinarias en el servidor. `Organization.code` no puede cambiarse mediante `save()`, `QuerySet.update()` ni `bulk_update()` ordinarios; borrar físicamente tampoco está permitido por las operaciones ORM habituales. No se afirma protección frente a SQL directo, `bulk_create`, acceso administrativo privilegiado u otras vías que eviten estos métodos de Python.
+
+## Revisión correctiva previa a la aceptación — pendiente de Actions
+
+El 09/12/2026 se incorporaron regresiones a raíz de la revisión independiente de la PR #38:
+
+- El alta requiere una asignación directa e individual de `access.create_organization` en `user_permissions`. La pertenencia a una organización, el perfil Administración, un grupo con ese permiso y el estado de superusuario por sí solos no autorizan la acción. La interfaz oculta el enlace y la ruta deniega GET/POST sin la asignación directa.
+- Se verifica la estabilidad de `Organization.code` en `save()`, `QuerySet.update()` y `bulk_update()`; la prueba confirma que el valor persistido no cambia.
+- Se agregaron casos de aislamiento para Administración de otra organización, GET y POST directos, membresías inactivas y organización inactiva.
+- Una prueba `TransactionTestCase` crea datos relacionados de I1/I2, revierte únicamente la migración de metadatos de permiso de `access.0002` a `access.0001`, vuelve a migrar y compara identificadores, asociaciones y cantidades de organización, membresía, materia prima, receta, ingrediente y movimiento.
+- Las pruebas HTTP también comprueban que una cuenta autorizada sin membresía llega al formulario después del login, puede abrirlo y no recibe una membresía automáticamente.
+
+En esta sesión no se ejecutó PostgreSQL localmente: el `.venv` presente contiene un enlace al intérprete `/home/agent/...` que no existe en este entorno; tampoco está disponible `psql` ni Docker. `python3 -m compileall -q apps config` y `git diff --check` finalizaron correctamente. La ejecución completa de PostgreSQL y la validación HTTP reproducible quedan pendientes del workflow de GitHub Actions disparado por el commit correctivo. No se atribuye aquí un resultado de pruebas todavía no observado.
+
+Limitación conocida: las defensas de `Organization.code` son para operaciones ORM documentadas; SQL directo puede eludirlas. La compatibilidad de datos existentes se verifica por la prueba de migración, pero esta prueba no sustituye una copia/restauración de una instalación personal de producción.

@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -84,22 +84,48 @@ class OrganizationCrudTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response["Location"])
 
-    def test_cross_organization_urls_and_posts_are_not_disclosed(self):
-        self.client.force_login(self.users["responsable"])
-        detail = self.client.get(reverse("access:organization_detail", args=[self.other_organization.pk]))
+    def test_other_organization_administration_cannot_use_foreign_urls_or_posts(self):
+        self.client.force_login(self.other_admin)
+        own_detail = self.client.get(
+            reverse("access:organization_detail", args=[self.other_organization.pk])
+        )
+        self.assertEqual(own_detail.status_code, 200)
+        detail = self.client.get(reverse("access:organization_detail", args=[self.organization.pk]))
         self.assertEqual(detail.status_code, 404)
+        edit_form = self.client.get(reverse("access:organization_update", args=[self.organization.pk]))
+        self.assertEqual(edit_form.status_code, 404)
         update = self.client.post(
-            reverse("access:organization_update", args=[self.other_organization.pk]),
+            reverse("access:organization_update", args=[self.organization.pk]),
             {"display_name": "Alteración ajena"},
         )
         self.assertEqual(update.status_code, 404)
         deactivate = self.client.post(
-            reverse("access:organization_deactivate", args=[self.other_organization.pk])
+            reverse("access:organization_deactivate", args=[self.organization.pk])
         )
         self.assertEqual(deactivate.status_code, 404)
-        self.other_organization.refresh_from_db()
-        self.assertEqual(self.other_organization.display_name, "Barra Norte")
-        self.assertTrue(self.other_organization.is_active)
+        self.organization.refresh_from_db()
+        self.assertEqual(self.organization.display_name, "Barra Central")
+        self.assertTrue(self.organization.is_active)
+
+    def test_inactive_organization_cannot_be_listed_or_accessed_by_direct_get_or_post(self):
+        self.organization.is_active = False
+        self.organization.save(update_fields=["is_active"])
+        self.client.force_login(self.users["administracion"])
+        self.assertEqual(self.client.get(reverse("access:organization_list")).status_code, 403)
+        for route in ("organization_detail", "organization_update"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(f"access:{route}", args=[self.organization.pk]))
+                self.assertEqual(response.status_code, 404)
+        for route in ("organization_update", "organization_deactivate"):
+            with self.subTest(post_route=route):
+                response = self.client.post(
+                    reverse(f"access:{route}", args=[self.organization.pk]),
+                    {"display_name": "No se debe guardar"},
+                )
+                self.assertEqual(response.status_code, 404)
+        self.organization.refresh_from_db()
+        self.assertEqual(self.organization.display_name, "Barra Central")
+        self.assertFalse(self.organization.is_active)
 
     def test_only_active_administration_membership_can_update_or_deactivate(self):
         self.client.force_login(self.users["responsable"])
@@ -129,6 +155,12 @@ class OrganizationCrudTests(TestCase):
     def test_global_create_permission_is_explicit_and_never_derived_from_membership(self):
         admin = self.users["administracion"]
         self.client.force_login(admin)
+        protected = self.client.get(reverse("access:protected_test"))
+        self.assertEqual(protected.status_code, 200)
+        self.assertNotContains(protected, reverse("access:organization_create"))
+        organization_list = self.client.get(reverse("access:organization_list"))
+        self.assertEqual(organization_list.status_code, 200)
+        self.assertNotContains(organization_list, reverse("access:organization_create"))
         create_url = reverse("access:organization_create")
         self.assertEqual(self.client.get(create_url).status_code, 403)
         denied = self.client.post(
@@ -141,6 +173,8 @@ class OrganizationCrudTests(TestCase):
         )
         admin.user_permissions.add(permission)
         self.client.force_login(admin)
+        protected = self.client.get(reverse("access:protected_test"))
+        self.assertContains(protected, reverse("access:organization_create"))
         response = self.client.post(
             create_url, {"code": "nueva-organizacion", "display_name": "Barra del Puerto"}
         )
@@ -152,6 +186,84 @@ class OrganizationCrudTests(TestCase):
         self.assertEqual(
             self.client.get(reverse("access:organization_detail", args=[created.pk])).status_code,
             404,
+        )
+
+    def test_group_permission_or_superuser_status_alone_does_not_grant_create(self):
+        permission = Permission.objects.get(
+            content_type__app_label="access", codename="create_organization"
+        )
+        group = Group.objects.create(name="t18-create-org")
+        group.permissions.add(permission)
+        group_user = get_user_model().objects.create_user(
+            username="t18_group_only", password="test-password-only"
+        )
+        group_user.groups.add(group)
+        OrganizationMembership.objects.create(
+            organization=self.organization,
+            user=group_user,
+            profile=OrganizationMembership.Profile.ADMINISTRACION,
+        )
+        self.assertTrue(group_user.has_perm("access.create_organization"))
+        self.client.force_login(group_user)
+        create_url = reverse("access:organization_create")
+        self.assertNotContains(
+            self.client.get(reverse("access:protected_test")), create_url
+        )
+        self.assertEqual(self.client.get(create_url).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                create_url, {"code": "grupo-no-valido", "display_name": "No autorizada"}
+            ).status_code,
+            403,
+        )
+        self.assertFalse(Organization.objects.filter(code="grupo-no-valido").exists())
+
+        superuser = get_user_model().objects.create_superuser(
+            username="t18_superuser_only", email="t18@example.invalid", password="test-password-only"
+        )
+        OrganizationMembership.objects.create(
+            organization=self.organization,
+            user=superuser,
+            profile=OrganizationMembership.Profile.ADMINISTRACION,
+        )
+        self.assertTrue(superuser.has_perm("access.create_organization"))
+        self.client.force_login(superuser)
+        self.assertNotContains(
+            self.client.get(reverse("access:protected_test")), create_url
+        )
+        self.assertEqual(self.client.get(create_url).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                create_url, {"code": "superuser-no-valido", "display_name": "No autorizada"}
+            ).status_code,
+            403,
+        )
+        self.assertFalse(Organization.objects.filter(code="superuser-no-valido").exists())
+
+    def test_explicit_creator_without_membership_is_routed_to_creation_form_after_login(self):
+        creator = get_user_model().objects.create_user(
+            username="t18_creator_no_membership", password="test-password-only"
+        )
+        permission = Permission.objects.get(
+            content_type__app_label="access", codename="create_organization"
+        )
+        creator.user_permissions.add(permission)
+        self.assertFalse(
+            OrganizationMembership.objects.filter(user=creator, is_active=True).exists()
+        )
+        response = self.client.post(
+            reverse("login"),
+            {"username": "t18_creator_no_membership", "password": "test-password-only"},
+        )
+        create_url = reverse("access:organization_create")
+        self.assertRedirects(response, create_url, fetch_redirect_response=False)
+        form_page = self.client.get(create_url)
+        self.assertEqual(form_page.status_code, 200)
+        self.assertContains(form_page, "Alta de organización")
+        self.assertContains(form_page, "Esta cuenta no tiene una membresía activa")
+        self.assertNotContains(form_page, reverse("access:organization_list"))
+        self.assertFalse(
+            OrganizationMembership.objects.filter(user=creator, is_active=True).exists()
         )
 
     def test_deactivation_preserves_membership_catalog_recipe_and_inventory_history(self):
@@ -188,6 +300,12 @@ class OrganizationCrudTests(TestCase):
         self.organization.code = "renamed-code"
         with self.assertRaises(ValidationError):
             self.organization.save()
+        with self.assertRaises(ValidationError):
+            Organization.objects.filter(pk=self.organization.pk).update(code="update-masivo")
+        self.organization.refresh_from_db()
+        self.organization.code = "bulk-update"
+        with self.assertRaises(ValidationError):
+            Organization.objects.bulk_update([self.organization], ["code"])
         self.organization.refresh_from_db()
         self.assertEqual(self.organization.code, "central")
         self.assertTrue(RawMaterial.objects.filter(pk=self.material.pk).exists())
