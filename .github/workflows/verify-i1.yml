@@ -66,7 +66,7 @@ jobs:
       - name: Instalar Chromium para Playwright
         run: |
           .venv/bin/python -m pip install playwright==1.56.0
-          .venv/bin/python -m playwright install --with-deps chromium
+          .venv/bin/python -m playwright install chromium
       - name: Flujos T18 en navegador y capturas reales
         env:
           T18_EVIDENCE_DIR: evidencias-t18
