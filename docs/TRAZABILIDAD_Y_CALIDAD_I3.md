@@ -1,0 +1,50 @@
+# Trazabilidad y validación de I3
+
+**Estado:** matriz de planificación; casos previstos, no ejecutados.  
+**Línea base:** 10–23/12/2026. **Estimación revisada:** 38 h.  
+**Vista:** [Sprint 3 · Planificación](https://github.com/users/agustinleoarriola/projects/1/views/5).
+
+## Historias, tareas y Product Backlog
+
+| Historia | Tareas / issues | PB | Estimación |
+|---|---|---|---:|
+| HU-I3-01 — Organización y proveedores | T18 / [#25](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/25), T19 / [#26](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/26) | PB-021, PB-023 | 7 h |
+| HU-I3-02 — Umbrales y solicitudes automáticas | T20 / [#27](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/27), T21 / [#28](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/28), T22 / [#29](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/29) | PB-025, PB-011, PB-033 | 12 h |
+| HU-I3-03 — Actualización y revisión | T23 / [#30](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/30) | PB-034, PB-035, PB-036 | 5 h |
+| HU-I3-04 — Informes | T24 / [#31](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/31), T25 / [#32](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/32) | PB-037, PB-038, PB-015 | 6 h |
+| HU-I3-05 — Indicador | T26 / [#33](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/33) | PB-039, PB-015 | 1 h |
+| Común — Integración/verificación | T27 / [#34](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/34), T28 / [#35](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/35) | PB-017, PB-021, PB-023, PB-025, PB-033–PB-039, PB-044, PB-047 | 7 h |
+| **Total** | **11 tareas** | | **38 h** |
+
+Las dependencias son precedencia planificada, no dependencias automáticas de GitHub.
+
+## Matriz de criterios y casos
+
+| Criterio | Tareas | Casos |
+|---|---|---|
+| CRUD organización/proveedor y bajas lógicas | T18–T19 | PT-I3-01, PT-I3-13 |
+| Lectura org por Responsable/Admin; escritura org solo Admin; alta global con permiso explícito | T18 | PT-I3-01, PT-I3-12 |
+| Responsable gestiona proveedores/configuración; Administración consulta sin modificar | T19–T20 | PT-I3-01, PT-I3-04, PT-I3-12 |
+| Proveedor opcional en presentación y legado I1/I2 | T19–T20 (T19 previo a la asociación en T20) | PT-I3-02, PT-I3-04, PT-I3-14 |
+| Umbral saldo < mínimo; exclusiones | T20, T25, T26 | PT-I3-03, PT-I3-11 |
+| Objetivo mayor; presentación activa/compatible | T20 | PT-I3-04 |
+| Decimal y redondeo superior por paquete | T20, T22 | PT-I3-05 |
+| Solo consumo confirmado; atomicidad y rollback | T21–T22 | PT-I3-06 |
+| Una Pendiente, idempotencia, concurrencia | T21–T22 | PT-I3-07 |
+| Actualización Pendiente e historial | T23 | PT-I3-08 |
+| Estados/permisos, aprobación inmutable, alerta sin nueva solicitud automática | T23 | PT-I3-09 |
+| Informe de movimientos: filtros/columnas/periodo | T24 | PT-I3-10 |
+| Informe e indicador consistentes | T25–T26 | PT-I3-11 |
+| Aislamiento y autorización server-side | T18–T27 | PT-I3-01, 04, 09–12 |
+| Historial ante bajas lógicas | T18–T23 | PT-I3-01, 08, 13 |
+| Regresión, migraciones, Definition of Done y evidencias | T28 | PT-I3-02, 14 |
+
+## Desviaciones documentadas respecto a la planificación tentativa
+
+No se edita ni reestima ningún PB original. El backlog conserva sus 48 elementos. La planificación tentativa v0.6 ubicaba PB-021 en I1 núcleo candidato y PB-023/PB-025 en la reserva de I1; ahora se proponen para I3. PB-011 figuraba en I2 por validar y se incorpora a I3. La especificación funcional pendiente de PB-015 se incluye expresamente en T24–T26. Esta es una reasignación de trabajo propuesta para la iteración, no una modificación del alcance aprobado ni una declaración de PB completo.
+
+Las 11 tareas vinculan trabajo a PB existente; no crean copias de las 48 entradas. Estimaciones previas de I1/I2 y fechas históricas permanecen intactas.
+
+## Estado de aceptación
+
+PT-I3-01–PT-I3-14 están previstos y aún no ejecutados. Documentar ejecución futura con fecha, commit, entorno, comandos, resultado real e incidencia. Ninguna tarea o historia puede marcarse Done mientras conserve criterios obligatorios pendientes. Las 38 h son estimaciones, no esfuerzo realizado. Véase [Definition of Done y límites](SPRINT_3.md#definition-of-done-propuesta).

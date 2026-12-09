@@ -2,11 +2,15 @@
 
 Repositorio de desarrollo para la asignatura **47GIIN — Proyecto de Ingeniería del Software (VIU)**. Proyecto académico de gestión de inventarios, recetas y abastecimiento. Se trabaja únicamente con datos ficticios.
 
-**Metodología:** Single Scrum. T11–T17 fueron aceptadas dentro de sus alcances e integradas en `main`. T17 se integró mediante PR #24 en el merge commit `1c67001`; la validación posintegración pasó 115/115 en PostgreSQL 17.12 con [Actions run 47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031). El estudiante cerró funcionalmente I2 el 06/12/2026; las historias HU-I2-01, HU-I2-02 y HU-I2-03 están Done dentro del alcance implementado. I3 no se ha iniciado. Los resultados y límites se documentan en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md).
+**Metodología:** Single Scrum. T11–T17 fueron aceptadas dentro de sus alcances e integradas en `main`. T17 se integró mediante PR #24 en el merge commit `1c67001`; la validación posintegración pasó 115/115 en PostgreSQL 17.12 con [Actions run 47644612031](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/47644612031). El estudiante cerró funcionalmente I2 el 06/12/2026; las historias HU-I2-01, HU-I2-02 y HU-I2-03 están Done dentro del alcance implementado. I3 está formalizada para revisión independiente; su implementación aún no ha comenzado. Los resultados y límites se documentan en [RESULTADOS_I2.md](docs/RESULTADOS_I2.md).
 
 ## Seguimiento
 - [Corrección de etiquetas de interfaz derivada de observación docente (T27)](docs/OBSERVACION_DOCENTE_UI_I3.md)
 - [Sprint 2 — planificación propuesta y pruebas previstas](docs/SPRINT_2.md)
+- [Sprint 3 — planificación formalizada para revisión](docs/SPRINT_3.md)
+- [Sprint 3 · Planificación (GitHub Projects)](https://github.com/users/agustinleoarriola/projects/1/views/5)
+- [Trazabilidad y casos de aceptación previstos de I3](docs/TRAZABILIDAD_Y_CALIDAD_I3.md)
+- [Registro de revisión de la planificación de I3](docs/REVISION_PLANIFICACION_I3.md)
 - [Evaluación docente y retrospectiva de I1](docs/RETROSPECTIVA_I1.md)
 - [Product Backlog aprobado (48 elementos)](https://github.com/users/agustinleoarriola/projects/1/views/1)
 - [Vista I1 — núcleo candidato](https://github.com/users/agustinleoarriola/projects/1/views/2)
