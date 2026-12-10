@@ -1,9 +1,11 @@
-name: Verificación I1 PostgreSQL
+name: Validación integrada I1/I2 y T18
 
 on:
   push:
     paths:
       - '.github/workflows/verify-i1.yml'
+      - '.github/scripts/t18_browser_evidence.py'
+      - 'docs/RESULTADOS_T18.md'
       - 'apps/**'
       - 'config/**'
       - 'compose.yaml'
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   verificacion:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +65,26 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null --write-out 'HTTP %{http_code}\n' http://127.0.0.1:8000/accounts/login/
+      - name: Instalar Chromium para Playwright
+        run: |
+          .venv/bin/python -m pip install playwright==1.63.0
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Flujos T18 en navegador y capturas reales
+        env:
+          T18_EVIDENCE_DIR: evidencias-t18
+          GITHUB_COMMIT: ${{ github.sha }}
+        run: |
+          set -a
+          source .env
+          set +a
+          .venv/bin/python .github/scripts/t18_browser_evidence.py
+      - name: Publicar capturas y resultados T18
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-t18-${{ github.run_number }}
+          path: evidencias-t18/*
+          if-no-files-found: error
+          retention-days: 90
       - name: Limpieza de entorno temporal
         if: always()
         run: docker compose down -v
