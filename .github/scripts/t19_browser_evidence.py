@@ -20,6 +20,9 @@ from apps.access.models import Organization, OrganizationMembership
 from apps.catalog.models import Supplier
 
 
+EDITED_NAME = "Huerta del Río"
+
+
 def main():
     output = Path("evidencias-t19")
     output.mkdir(exist_ok=True)
@@ -58,15 +61,15 @@ def main():
                     expect(page.get_by_role("heading", name="Huerta de Abril")).to_be_visible()
                     page.screenshot(path=output / "01-alta.png")
                     page.get_by_role("link", name="Editar proveedor").click()
-                    page.get_by_label("Nombre").fill("Huerta del Río")
+                    page.get_by_label("Nombre").fill(EDITED_NAME)
                     page.get_by_role("button", name="Guardar").click()
-                    expect(page.get_by_role("heading", name="Huerta del Río")).to_be_visible()
+                    expect(page.get_by_role("heading", name=EDITED_NAME)).to_be_visible()
                     page.get_by_role("button", name="Desactivar proveedor").click()
                     expect(page.get_by_text("Inactivo", exact=True)).to_be_visible()
                     page.screenshot(path=output / "02-baja-logica.png")
                 else:
                     expect(create).to_have_count(0)
-                    page.get_by_role("link", name="Huerta del Río").click()
+                    page.get_by_role("link", name=EDITED_NAME).click()
                     expect(page.get_by_text("Inactivo", exact=True)).to_be_visible()
                     expect(page.get_by_role("button", name="Desactivar proveedor")).to_have_count(0)
                     page.screenshot(path=output / "03-consulta-administracion.png")
