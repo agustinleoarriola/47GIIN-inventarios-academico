@@ -2,11 +2,11 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_safe
 
-from .authorization import require_organization_profiles
+from .authorization import membership_for_organization, require_organization_profiles, require_profile
 from .forms import OrganizationCreateForm, OrganizationUpdateForm
 from .models import Organization, OrganizationMembership
 
@@ -63,22 +63,6 @@ READ_PROFILES = {
 }
 
 
-def _membership_for_organization(request, organization_id):
-    """Resolve only an active organization reached through this user's membership."""
-    return get_object_or_404(
-        OrganizationMembership.objects.select_related("organization"),
-        user=request.user,
-        is_active=True,
-        organization__is_active=True,
-        organization_id=organization_id,
-    )
-
-
-def _require_profile(membership, *profiles):
-    if membership.profile not in profiles:
-        raise PermissionDenied
-
-
 @login_required
 @require_safe
 def organization_list(request):
@@ -104,8 +88,8 @@ def organization_list(request):
 @login_required
 @require_safe
 def organization_detail(request, organization_id):
-    membership = _membership_for_organization(request, organization_id)
-    _require_profile(membership, *READ_PROFILES)
+    membership = membership_for_organization(request, organization_id)
+    require_profile(membership, *READ_PROFILES)
     return render(
         request,
         "access/organization_detail.html",
@@ -153,8 +137,8 @@ def organization_create(request):
 
 @login_required
 def organization_update(request, organization_id):
-    membership = _membership_for_organization(request, organization_id)
-    _require_profile(membership, OrganizationMembership.Profile.ADMINISTRACION)
+    membership = membership_for_organization(request, organization_id)
+    require_profile(membership, OrganizationMembership.Profile.ADMINISTRACION)
     organization = membership.organization
     form = OrganizationUpdateForm(request.POST or None, instance=organization)
     if request.method == "POST" and form.is_valid():
@@ -170,8 +154,8 @@ def organization_update(request, organization_id):
 @login_required
 @require_POST
 def organization_deactivate(request, organization_id):
-    membership = _membership_for_organization(request, organization_id)
-    _require_profile(membership, OrganizationMembership.Profile.ADMINISTRACION)
+    membership = membership_for_organization(request, organization_id)
+    require_profile(membership, OrganizationMembership.Profile.ADMINISTRACION)
     organization = membership.organization
     organization.is_active = False
     organization.save(update_fields=["is_active"])

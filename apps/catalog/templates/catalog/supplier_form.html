@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Datos del proveedor</title></head>
+<body><main>
+<h1>{% if form.instance.pk %}Editar proveedor{% else %}Dar de alta proveedor{% endif %}</h1>
+<p>Organización: {{ organization }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar</button></form>
+<p><a href="{% url 'catalog:supplier_list' organization.pk %}">Volver a proveedores</a></p>
+</main></body></html>

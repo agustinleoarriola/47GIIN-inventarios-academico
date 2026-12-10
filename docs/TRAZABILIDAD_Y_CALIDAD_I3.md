@@ -49,3 +49,13 @@ Las 11 tareas vinculan trabajo a PB existente; no crean copias de las 48 entrada
 ## Estado de aceptación
 
 PT-I3-01–PT-I3-14 están previstos y aún no ejecutados. Documentar ejecución futura con fecha, commit, entorno, comandos, resultado real e incidencia. Ninguna tarea o historia puede marcarse Done mientras conserve criterios obligatorios pendientes. Las 38 h son estimaciones, no esfuerzo realizado. Véase [Definition of Done y límites](SPRINT_3.md#definition-of-done-propuesta).
+
+## Cobertura parcial de T19 · PB-023
+
+| Caso | Alcance de T19 | Pendiente |
+|---|---|---|
+| PT-I3-01 | Alta, listado, consulta, edición y baja lógica del proveedor. | Asociación a presentación en T20. |
+| PT-I3-12 | Comprobación del perfil, membresía, organización y pertenencia en rutas directas y formularios de proveedores. | Autorización en configuración y procesos posteriores. |
+| PT-I3-13 | Identidad, código y fila del proveedor conservados tras desactivar. | Referencias reales desde presentaciones y solicitudes cuando existan. |
+
+La ejecución y sus referencias se recogen en [Resultados T19](RESULTADOS_T19.md).

@@ -5,6 +5,7 @@
 <h1>{{ organization.display_name }}</h1>
 <dl><dt>Código</dt><dd>{{ organization.code }}</dd><dt>Estado</dt><dd>Activa</dd></dl>
 <p>Tu perfil: {{ membership.get_profile_display }}. Esta consulta corresponde a una membresía activa.</p>
+<p><a href="{% url 'catalog:supplier_list' organization.pk %}">Consultar proveedores</a></p>
 {% if can_manage %}
   <p><a href="{% url 'access:organization_update' organization.pk %}">Editar datos generales</a></p>
   <form method="post" action="{% url 'access:organization_deactivate' organization.pk %}">{% csrf_token %}<button type="submit">Desactivar organización</button></form>
