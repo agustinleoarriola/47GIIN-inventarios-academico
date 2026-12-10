@@ -1,6 +1,7 @@
 """Autorización basada en la membresía activa de cada organización."""
 from functools import wraps
 
+from django.shortcuts import get_object_or_404
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -34,3 +35,18 @@ def require_organization_profiles(*profiles):
 
     return decorate
 
+
+def membership_for_organization(request, organization_id):
+    """Resolve only an active organization reached through this user's membership."""
+    return get_object_or_404(
+        OrganizationMembership.objects.select_related("organization"),
+        user=request.user,
+        is_active=True,
+        organization__is_active=True,
+        organization_id=organization_id,
+    )
+
+
+def require_profile(membership, *profiles):
+    if membership.profile not in profiles:
+        raise PermissionDenied

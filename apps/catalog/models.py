@@ -138,3 +138,28 @@ class CommercialPresentation(models.Model):
 
     def __str__(self):
         return f"{self.name} — {self.material.name}"
+
+
+class SupplierQuerySet(models.QuerySet):
+    def delete(self):
+        raise ValidationError("Los proveedores se desactivan para conservar su historial.")
+
+
+class Supplier(models.Model):
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="suppliers")
+    code = models.SlugField(max_length=64)
+    name = models.CharField(max_length=120)
+    is_active = models.BooleanField(default=True)
+    objects = SupplierQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("name", "code")
+        constraints = [
+            models.UniqueConstraint(fields=("organization", "code"), name="uniq_supplier_code_org")
+        ]
+
+    def delete(self, *args, **kwargs):
+        return type(self).objects.filter(pk=self.pk).delete()
+
+    def __str__(self):
+        return self.name

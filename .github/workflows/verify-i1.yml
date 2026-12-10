@@ -1,10 +1,11 @@
-name: Validación integrada I1/I2 y T18
+name: Validación integrada I1/I2, T18 y T19
 
 on:
   push:
     paths:
       - '.github/workflows/verify-i1.yml'
       - '.github/scripts/t18_browser_evidence.py'
+      - '.github/scripts/t19_browser_evidence.py'
       - 'docs/RESULTADOS_T18.md'
       - 'apps/**'
       - 'config/**'
@@ -83,6 +84,24 @@ jobs:
         with:
           name: evidencias-t18-${{ github.run_number }}
           path: evidencias-t18/*
+          if-no-files-found: error
+          retention-days: 90
+      - name: Proveedores en Chromium
+        shell: bash
+        run: |
+          set -a
+          source .env
+          set +a
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/t19-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          .venv/bin/python .github/scripts/t19_browser_evidence.py
+      - name: Publicar evidencias T19
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-t19-${{ github.run_number }}
+          path: evidencias-t19/*
           if-no-files-found: error
           retention-days: 90
       - name: Limpieza de entorno temporal

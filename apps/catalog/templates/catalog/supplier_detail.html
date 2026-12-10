@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Detalle del proveedor</title></head>
+<body><main>
+<h1>{{ supplier.name }}</h1>
+<dl><dt>Código</dt><dd>{{ supplier.code }}</dd><dt>Organización</dt><dd>{{ supplier.organization }}</dd><dt>Estado</dt><dd>{{ supplier.is_active|yesno:"Activo,Inactivo" }}</dd></dl>
+{% if can_manage and supplier.is_active %}
+<p><a href="{% url 'catalog:supplier_update' supplier.organization_id supplier.pk %}">Editar proveedor</a></p>
+<form method="post" action="{% url 'catalog:supplier_deactivate' supplier.organization_id supplier.pk %}">{% csrf_token %}<button>Desactivar proveedor</button></form>
+{% endif %}
+<p><a href="{% url 'catalog:supplier_list' supplier.organization_id %}">Volver a proveedores</a></p>
+</main></body></html>

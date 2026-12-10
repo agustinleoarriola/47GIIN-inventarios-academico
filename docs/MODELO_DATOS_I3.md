@@ -19,3 +19,9 @@ erDiagram
 T18 permite editar el nombre visible, conserva el código como identificador estable para no romper la configuración y las relaciones de I1/I2, y desactiva lógicamente mediante `is_active=False`. La interfaz y el modelo rechazan borrado físico por las rutas ORM ordinarias. Operaciones ORM masivas distintas de `delete()` y SQL directo pueden omitir reglas de `save()`; se documentan como límite de la protección de aplicación.
 
 La creación autorizada de una organización no inserta `OrganizationMembership`, no asigna perfiles y no concede acceso a su creador. La asignación de membresías requiere un flujo separado, fuera del alcance de T18.
+
+## Proveedores (T19)
+
+Cada proveedor tiene un identificador estable de base de datos, organización obligatoria, código, nombre y estado de actividad. La restricción de unicidad compuesta por organización y código reserva el código incluso después de la baja. Organizaciones distintas pueden reutilizarlo. La clave foránea protege a la organización frente a borrados en cascada. El borrado ordinario de una instancia o conjunto de proveedores está bloqueado. La desactivación conserva el identificador, nombre y código para la consulta histórica.
+
+La migración añade una tabla vacía y conserva las presentaciones existentes. T20 deberá impedir asignar proveedores inactivos a nuevas presentaciones, comprobar que ambos registros pertenecen a la misma organización y conservar las referencias anteriores a una baja.
