@@ -61,7 +61,7 @@ def main():
         page.get_by_role("button", name=SAVE).click()
         expect(page.get_by_text("Estado de reposición: Configurada")).to_be_visible()
         page.get_by_role("link", name="Cambiar proveedor", exact=False).click()
-        page.get_by_label("Proveedor", exact=True).select_option(str(supplier.pk))
+        page.get_by_role("combobox", name="Proveedor").select_option(str(supplier.pk))
         page.get_by_role("button", name="Guardar proveedor").click()
         expect(page.get_by_text(supplier.name, exact=False)).to_be_visible()
         page.screenshot(path=OUTPUT/"02-configuracion.png")
