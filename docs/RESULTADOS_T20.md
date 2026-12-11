@@ -50,3 +50,9 @@ Agustín confirmó la ejecución #53 y revisó `4003e7472161d80710e46b952851a309
 Los recorridos Playwright T18, T19 y T20 finalizaron correctamente. El [artefacto evidencias-t20-56](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48783545069/artifacts/16522119143) conserva cuatro capturas y el JSON del commit probado. SHA-256 del archivo: `c562c765280fa4b3400de489f376303fe8f416347e488b7dcfe82c042c5dba36`. La [validación visual I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48783544997) también pasó.
 
 [SonarCloud del commit probado](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/149978156849): Quality Gate aprobado, cero incidencias nuevas y cero Security Hotspots. SonarCloud indica 0,0 % de cobertura de código nuevo. La PR sigue pendiente de aceptación independiente final.
+
+## Aceptación técnica independiente · 11/12/2026
+
+Agustín Arriola revisó `c2ec94851acacc185fa6d9d966102e56e8b1cf78` y aceptó técnicamente T20. Confirmó 144/144 pruebas en PostgreSQL 17.12 (134 de regresión y diez de T20) en 10,712 segundos, Playwright T18–T20 satisfactorio y Quality Gate aprobado con cero incidencias nuevas y cero Security Hotspots. El único cambio posterior al commit probado `5021c500712682a6e315692e21203f222e239661` fue este informe. Quedaron resueltas las observaciones sobre estabilidad organizativa, operaciones masivas, relaciones inversas y estado de reposición.
+
+HU-I3-01 completa sus criterios mediante organizaciones (T18), proveedores (T19) y asociación opcional proveedor–presentación con conservación histórica (T20). HU-I3-02 continúa en curso por T21 y T22. La aceptación se limita a los criterios verificados del incremento. Se mantienen los límites del ORM y las mejoras previstas para T27/T28.
