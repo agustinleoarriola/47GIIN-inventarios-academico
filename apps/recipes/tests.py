@@ -217,7 +217,8 @@ class RecipeModelTests(TestCase):
 
     def test_stale_cached_organization_cannot_bypass_tenant_validation(self):
         stale_material = RawMaterial.objects.get(pk=self.material.pk)
-        RawMaterial.objects.filter(pk=self.material.pk).update(organization=self.other_org)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        RawMaterial._base_manager.filter(pk=self.material.pk).update(organization=self.other_org)
         with self.assertRaises(ValidationError):
             RecipeIngredient.objects.create(
                 recipe=self.recipe,

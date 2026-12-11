@@ -21,7 +21,12 @@ class CatalogQuerySet(models.QuerySet):
             raise ValidationError("Usa save() para modificar relaciones o magnitudes del catálogo.")
         return super().update(**kwargs)
 
-    def bulk_create(self, objs, **kwargs):
+    def bulk_update(self, objs, fields, batch_size=None):
+        if self.model.protected_update_fields.intersection(fields):
+            raise ValidationError("Usa save() para modificar relaciones o magnitudes del catálogo.")
+        return super().bulk_update(objs, fields, batch_size=batch_size)
+
+    def bulk_create(self, objs, *args, **kwargs):
         raise ValidationError("Usa create() para validar cada registro del catálogo.")
 
 
@@ -191,16 +196,8 @@ class CommercialPresentation(models.Model):
         super().clean()
         if not self.material_id or not self.package_unit_id:
             return
-        material = (
-            self.material
-            if "material" in self._state.fields_cache
-            else RawMaterial.objects.filter(pk=self.material_id).select_related("base_unit").first()
-        )
-        unit = (
-            self.package_unit
-            if "package_unit" in self._state.fields_cache
-            else Unit.objects.filter(pk=self.package_unit_id).first()
-        )
+        material = RawMaterial.objects.select_related("base_unit").filter(pk=self.material_id).first()
+        unit = Unit.objects.filter(pk=self.package_unit_id).first()
         # Missing foreign keys are reported by full_clean's field validation.
         if material is None or unit is None:
             return

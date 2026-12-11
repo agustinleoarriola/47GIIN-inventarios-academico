@@ -494,7 +494,8 @@ class CatalogTests(TestCase):
             package_unit=self.ml,
         )
         # Simulate a row persisted by the pre-fix version, bypassing model.save().
-        RawMaterial.objects.filter(pk=tiny.pk).update(base_unit=self.liter)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        RawMaterial._base_manager.filter(pk=tiny.pk).update(base_unit=self.liter)
 
         large = RawMaterial.objects.create(
             organization=self.organization, code="legado-rango", name="Cantidad histórica", base_unit=self.ml
@@ -506,7 +507,8 @@ class CatalogTests(TestCase):
             package_quantity=Decimal("0.7"),
             package_unit=self.liter,
         )
-        CommercialPresentation.objects.filter(pk=presentation.pk).update(
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        CommercialPresentation._base_manager.filter(pk=presentation.pk).update(
             package_quantity=Decimal("999999999999999999")
         )
 

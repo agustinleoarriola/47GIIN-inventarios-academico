@@ -105,7 +105,8 @@ class InventoryMovementTests(TestCase):
     def test_balance_lookup_rechecks_persisted_organization_not_stale_material_instance(self):
         material = RawMaterial.objects.get(pk=self.material.pk)
         self.make_movement()
-        RawMaterial.objects.filter(pk=material.pk).update(organization=self.other_org)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        RawMaterial._base_manager.filter(pk=material.pk).update(organization=self.other_org)
         with self.assertRaises(ValidationError):
             stock_balance(organization=self.org, material=material)
 
