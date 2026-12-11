@@ -31,3 +31,22 @@ El comando `.venv/bin/python .github/scripts/t20_browser_evidence.py` recorrió 
 [Artefacto original evidencias-t20-53](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48782044983/artifacts/16521527122), disponible en Actions hasta el 11/03/2027. Contiene cuatro capturas PNG y `resultados.json` con el commit. SHA-256 del ZIP: `a69618ecbaae46dab967eaeed13a34288ce2aa696b7eb2ffa209c314db305edb`.
 
 [SonarCloud, análisis del commit probado](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/149973048154): Quality Gate aprobado, cero incidencias nuevas, cero Security Hotspots y 0,0 % de duplicación en código nuevo. La cobertura publicada por Sonar es 0,0 % en código nuevo. Las mejoras históricas de accesibilidad y de mantenibilidad/configuración de cobertura siguen previstas para T27/T28.
+
+## Refuerzo tras la revisión independiente del 11/12/2026
+
+Agustín confirmó la ejecución #53 y revisó `4003e7472161d80710e46b952851a309b09259ca`. Solicitó reforzar la estabilidad organizativa y la clasificación de las configuraciones antes de aceptar la integración.
+
+| Operación | Protección comprobable |
+|---|---|
+| Guardado por instancia | La organización de un proveedor o materia persistidos es estable. También se conserva la unidad base de la materia y la materia propietaria de una presentación existente. En actualizaciones parciales se consultan y bloquean las filas persistidas para validar los campos que quedarán almacenados. |
+| Asociación del proveedor | La FK admite nulo. Una asignación nueva requiere proveedor activo de la organización de la materia. La baja posterior mantiene consultable la asociación previa. |
+| Escritura masiva | Los gestores público y base de los tres modelos rechazan `update` y `bulk_update` sobre relaciones o magnitudes protegidas y rechazan `bulk_create`, incluido el modo de actualización por conflicto. Para escribir esos campos se usa el guardado validado por instancia. Se permiten actualizaciones masivas ordinarias de campos como el nombre o la actividad. El gestor base aplica también las restricciones a las reasignaciones masivas desde relaciones inversas. |
+| Estado | Los tres valores nulos dan «Sin configurar». Solo una materia activa con umbrales completos y representables, mínimo no negativo, objetivo superior y presentación propia activa con equivalencia válida da «Configurada». Una configuración parcial, inválida o afectada por una baja da «Suspendida». El estado se evalúa sobre los valores de la instancia consultada. Un consumidor que retenga una instancia tras otra escritura debe recargarla. |
+
+**Límite de integridad.** Las claves foráneas, la unicidad y el CHECK de umbrales se aplican en PostgreSQL. Las reglas entre tablas, de actividad y de conversión se aplican en el ORM de los modelos en ejecución. SQL directo, gestores construidos expresamente sin estas validaciones y modelos históricos de migración requieren controles propios. Las pruebas de legado preparan así datos inconsistentes para seguir verificando su lectura y el aislamiento. La migración de este refuerzo registra los gestores base en el estado de Django y conserva los datos y las columnas.
+
+**Resultado del refuerzo.** El [run #56](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48783545069) verificó el commit `5021c500712682a6e315692e21203f222e239661` sobre PostgreSQL 17.12. Pasaron **144/144 pruebas en 10,712 segundos**, incluidas las 140 anteriores y cuatro nuevas. Se ejecutaron migraciones, chequeo de Django y detección de migraciones pendientes. La regresión incluye permisos por rol, aislamiento, saldos, movimientos, preparaciones, referencias históricas y asignación opcional del proveedor.
+
+Los recorridos Playwright T18, T19 y T20 finalizaron correctamente. El [artefacto evidencias-t20-56](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48783545069/artifacts/16522119143) conserva cuatro capturas y el JSON del commit probado. SHA-256 del archivo: `c562c765280fa4b3400de489f376303fe8f416347e488b7dcfe82c042c5dba36`. La [validación visual I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/48783544997) también pasó.
+
+[SonarCloud del commit probado](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/149978156849): Quality Gate aprobado, cero incidencias nuevas y cero Security Hotspots. SonarCloud indica 0,0 % de cobertura de código nuevo. La PR sigue pendiente de aceptación independiente final.
