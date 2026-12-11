@@ -12,7 +12,37 @@ from apps.units.exceptions import UnitConversionError
 from apps.units.services import convert_quantity
 
 
+class CatalogQuerySet(models.QuerySet):
+    """Los cambios de relaciones y magnitudes requieren validación por instancia."""
+
+    def update(self, **kwargs):
+        protected = self.model.protected_update_fields
+        if protected.intersection(kwargs):
+            raise ValidationError("Usa save() para modificar relaciones o magnitudes del catálogo.")
+        return super().update(**kwargs)
+
+    def bulk_create(self, objs, **kwargs):
+        raise ValidationError("Usa create() para validar cada registro del catálogo.")
+
+
+def lock_persisted(instance, update_fields, fields):
+    """Valida los valores que realmente quedarán escritos en una actualización parcial."""
+    if instance.pk is None:
+        return None
+    persisted = type(instance).objects.select_for_update().filter(pk=instance.pk).values(*fields).first()
+    if persisted is not None and update_fields is not None:
+        for field in fields:
+            if field not in update_fields and field.removesuffix("_id") not in update_fields:
+                setattr(instance, field, persisted[field])
+    return persisted
+
+
 class RawMaterial(models.Model):
+    objects = CatalogQuerySet.as_manager()
+    protected_update_fields = frozenset({
+        "organization", "organization_id", "base_unit", "base_unit_id", "minimum_stock",
+        "target_stock", "replenishment_presentation", "replenishment_presentation_id",
+    })
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="raw_materials"
     )
@@ -76,37 +106,41 @@ class RawMaterial(models.Model):
 
     @property
     def replenishment_status(self):
-        if self.replenishment_presentation_id is None:
+        values = (self.minimum_stock, self.target_stock, self.replenishment_presentation_id)
+        if all(value is None for value in values):
             return "Sin configurar"
-        if not self.is_active:
+        if not self.is_active or any(value is None for value in values):
             return "Suspendida"
         try:
+            minimum, target = (
+                self._meta.get_field(field).clean(getattr(self, field), self)
+                for field in ("minimum_stock", "target_stock")
+            )
+            if minimum < 0 or target <= minimum:
+                return "Suspendida"
             self.validate_presentation()
         except ValidationError:
             return "Suspendida"
         return "Configurada"
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
-        # A model-level check prevents ORM writes from bypassing the form's unit filter.
-        # Organization is the tenant boundary: moving a persisted material would
-        # invalidate references from recipes and other organization-scoped data.
-        if self.pk:
-            persisted = (
-                type(self).objects.filter(pk=self.pk)
-                .values("organization_id", "base_unit_id")
-                .first()
-            )
-            if persisted is not None and persisted["organization_id"] != self.organization_id:
+        persisted = lock_persisted(self, kwargs.get("update_fields"), (
+            "organization_id", "base_unit_id", "minimum_stock", "target_stock",
+            "replenishment_presentation_id", "is_active",
+        ))
+        if persisted is not None:
+            if persisted["organization_id"] != self.organization_id:
                 raise ValidationError({
                     "organization": "No se puede cambiar la organización de una materia prima existente."
                 })
-            if persisted is not None and persisted["base_unit_id"] != self.base_unit_id:
+            if persisted["base_unit_id"] != self.base_unit_id:
                 raise ValidationError({
                     "base_unit": "No se puede cambiar la unidad base de una materia prima existente."
                 })
         if self.replenishment_presentation_id:
             values = ("minimum_stock", "target_stock", "replenishment_presentation_id")
-            previous = type(self).objects.filter(pk=self.pk).values_list(*values).first()
+            previous = tuple(persisted[field] for field in values) if persisted else None
             if previous != tuple(getattr(self, field) for field in values):
                 if not self.is_active:
                     raise ValidationError("La materia prima debe estar activa para configurar la reposición.")
@@ -119,6 +153,11 @@ class RawMaterial(models.Model):
 
 
 class CommercialPresentation(models.Model):
+    objects = CatalogQuerySet.as_manager()
+    protected_update_fields = frozenset({
+        "material", "material_id", "supplier", "supplier_id",
+        "package_quantity", "package_unit", "package_unit_id",
+    })
     material = models.ForeignKey(
         RawMaterial, on_delete=models.CASCADE, related_name="presentations"
     )
@@ -183,13 +222,17 @@ class CommercialPresentation(models.Model):
 
     @transaction.atomic
     def save(self, *args, **kwargs):
+        persisted = lock_persisted(self, kwargs.get("update_fields"), (
+            "material_id", "supplier_id", "package_quantity", "package_unit_id",
+        ))
+        if persisted and persisted["material_id"] != self.material_id:
+            raise ValidationError("No se puede trasladar una presentación existente a otra materia prima.")
         if self.supplier_id:
             supplier = Supplier.objects.select_for_update().get(pk=self.supplier_id)
-            historical = type(self).objects.filter(pk=self.pk, supplier=supplier, material_id=self.material_id).exists()
-            if supplier.organization_id != self.material.organization_id or (not historical and not supplier.is_active):
+            historical = persisted and persisted["supplier_id"] == self.supplier_id
+            same_org = RawMaterial.objects.filter(pk=self.material_id, organization_id=supplier.organization_id).exists()
+            if not same_org or (not historical and not supplier.is_active):
                 raise ValidationError("Selecciona un proveedor activo de la misma organización.")
-        if self.pk and self.configured_materials.exclude(pk=self.material_id).exists():
-            raise ValidationError("La presentación de reposición no puede trasladarse a otra materia prima.")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -197,12 +240,13 @@ class CommercialPresentation(models.Model):
         return f"{self.name} — {self.material.name}"
 
 
-class SupplierQuerySet(models.QuerySet):
+class SupplierQuerySet(CatalogQuerySet):
     def delete(self):
         raise ValidationError("Los proveedores se desactivan para conservar su historial.")
 
 
 class Supplier(models.Model):
+    protected_update_fields = frozenset({"organization", "organization_id"})
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="suppliers")
     code = models.SlugField(max_length=64)
     name = models.CharField(max_length=120)
@@ -214,6 +258,13 @@ class Supplier(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("organization", "code"), name="uniq_supplier_code_org")
         ]
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        persisted = lock_persisted(self, kwargs.get("update_fields"), ("organization_id",))
+        if persisted and persisted["organization_id"] != self.organization_id:
+            raise ValidationError("No se puede cambiar la organización de un proveedor existente.")
+        return super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         return type(self).objects.filter(pk=self.pk).delete()

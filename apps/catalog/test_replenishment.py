@@ -64,7 +64,7 @@ class ReplenishmentTests(TestCase):
                 self.material.refresh_from_db()
                 self.assertIsNone(self.material.minimum_stock)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            RawMaterial.objects.filter(pk=self.material.pk).update(minimum_stock=0)
+            RawMaterial._base_manager.filter(pk=self.material.pk).update(minimum_stock=0)
 
     def test_reject_foreign_inactive_and_incompatible_packages(self):
         other_material = RawMaterial.objects.create(organization=self.other, name="Zumo de pera", code="pera", base_unit_id="ml")
@@ -77,7 +77,8 @@ class ReplenishmentTests(TestCase):
             self.assertEqual(self.client.post(foreign_record, self.data).status_code, 404)
         Unit.objects.create(code="microvol", name="Unidad de prueba", dimension="volume", factor_to_base=Decimal("0.0000001"))
         for changes in ({"is_active":False}, {"is_active":True,"package_unit_id":"g"}, {"package_unit_id":"microvol","package_quantity":1}):
-            CommercialPresentation.objects.filter(pk=self.pack.pk).update(**changes)
+            # Simula datos heredados anteriores a las protecciones del gestor público.
+            CommercialPresentation._base_manager.filter(pk=self.pack.pk).update(**changes)
             self.assertTrue(self.client.post(self.url,self.data).context["form"].errors)
         self.material.refresh_from_db()
         self.assertIsNone(self.material.replenishment_presentation_id)
@@ -136,3 +137,59 @@ class ReplenishmentTests(TestCase):
         self.assertEqual(self.client.post(self.assignment,{"supplier":self.supplier.pk}).status_code,404)
         self.client.logout()
         self.assertEqual(self.client.get(self.url).status_code,302)
+
+    def test_supplier_cannot_move_after_assignment(self):
+        self.pack.supplier = self.supplier
+        self.pack.save(update_fields=["supplier"])
+        self.supplier.organization = self.other
+        with self.assertRaises(ValidationError):
+            self.supplier.save()
+        with self.assertRaises(ValidationError):
+            self.supplier.save(update_fields=["organization"])
+        with self.assertRaises(ValidationError):
+            Supplier.objects.filter(pk=self.supplier.pk).update(organization_id=self.other.pk)
+        with self.assertRaises(ValidationError):
+            Supplier.objects.bulk_update([self.supplier], ["organization"])
+        self.pack.refresh_from_db()
+        self.assertEqual(self.pack.supplier.organization_id, self.pack.material.organization_id)
+
+    def test_catalogue_bulk_and_instance_relationships(self):
+        other = RawMaterial.objects.create(organization=self.other, name="Zumo de pera",
+                                           code="pera", base_unit_id="ml")
+        self.pack.material = other
+        with self.assertRaises(ValidationError):
+            self.pack.save(update_fields=["material"])
+        for instance, field, value in (
+            (self.pack, "material", other), (self.pack, "supplier", self.foreign),
+            (self.pack, "package_quantity", Decimal("-1")),
+            (self.material, "organization", self.other), (self.material, "target_stock", Decimal("-1")),
+        ):
+            manager = type(instance).objects
+            with self.subTest(field=field):
+                setattr(instance, field, value)
+                with self.assertRaises(ValidationError):
+                    manager.filter(pk=instance.pk).update(**{field: value})
+                with self.assertRaises(ValidationError):
+                    manager.bulk_update([instance], [field])
+                with self.assertRaises(ValidationError):
+                    manager.bulk_create([instance], update_conflicts=True, update_fields=[field],
+                                        unique_fields=["pk"])
+        self.pack.refresh_from_db()
+        self.material.refresh_from_db()
+        self.assertEqual(self.pack.material_id, self.material.pk)
+        self.assertIsNone(self.pack.supplier_id)
+        self.assertIsNone(self.material.target_stock)
+
+    def test_status_requires_complete_representable_thresholds(self):
+        self.assertEqual(self.material.replenishment_status, "Sin configurar")
+        for minimum, target, pack in (
+            (None, Decimal("1"), self.pack), (Decimal("0"), None, self.pack),
+            (Decimal("0"), Decimal("1"), None), (Decimal("-1"), Decimal("1"), self.pack),
+            (Decimal("2"), Decimal("2"), self.pack), (Decimal("2"), Decimal("1"), self.pack),
+            (Decimal("0"), Decimal("0.0000001"), self.pack),
+        ):
+            with self.subTest(minimum=minimum, target=target, pack=pack):
+                self.material.minimum_stock = minimum
+                self.material.target_stock = target
+                self.material.replenishment_presentation = pack
+                self.assertEqual(self.material.replenishment_status, "Suspendida")
