@@ -6,6 +6,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, transaction
 from django.db.models import Sum
+from django.db.models import QuerySet
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
@@ -105,7 +106,8 @@ class InventoryMovementTests(TestCase):
     def test_balance_lookup_rechecks_persisted_organization_not_stale_material_instance(self):
         material = RawMaterial.objects.get(pk=self.material.pk)
         self.make_movement()
-        RawMaterial.objects.filter(pk=material.pk).update(organization=self.other_org)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        QuerySet(model=RawMaterial).filter(pk=material.pk).update(organization=self.other_org)
         with self.assertRaises(ValidationError):
             stock_balance(organization=self.org, material=material)
 

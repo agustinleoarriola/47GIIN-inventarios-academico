@@ -68,6 +68,9 @@ class T18MigrationCompatibilityTests(TestCase):
             ),
         }
 
+        # Resolve deferred FK checks on the fixture before altering its tables.
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         executor = MigrationExecutor(connection)
         access_before_t18 = [("access", "0001_initial")]
         targets = [node for node in executor.loader.graph.leaf_nodes() if node[0] != "access"]

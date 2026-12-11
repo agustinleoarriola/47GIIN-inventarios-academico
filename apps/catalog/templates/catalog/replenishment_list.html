@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reposición</title></head>
+<body><main><h1>Reposición</h1>
+<p>{{ organization.display_name }}</p>
+<ul>{% for material in materials %}<li><a href="{% url 'catalog:replenishment_detail' organization.pk material.pk %}">{{ material.name }}</a></li>{% empty %}<li>No hay materias primas.</li>{% endfor %}</ul>
+<a href="{% url 'access:organization_detail' organization.pk %}">Volver a la organización</a>
+</main></body></html>

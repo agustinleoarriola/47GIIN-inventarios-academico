@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reposición de {{ material.name }}</title></head>
+<body><main><h1>Reposición de {{ material.name }}</h1>
+<p>{{ material.organization }} · Unidad base: {{ material.base_unit.code }}</p>
+<p>Estado de reposición: {{ material.replenishment_status }}</p>
+{% if material.replenishment_presentation_id %}
+<dl><dt>Stock mínimo</dt><dd>{{ material.minimum_stock }} {{ material.base_unit.code }}</dd>
+<dt>Stock objetivo</dt><dd>{{ material.target_stock }} {{ material.base_unit.code }}</dd>
+<dt>Presentación de reposición</dt><dd>{{ material.replenishment_presentation }}</dd></dl>{% endif %}
+{% if can_manage %}<form method="post">{% csrf_token %}<p>Para retirar la configuración, deja vacíos los tres campos.</p>{{ form.as_p }}<button>Guardar configuración</button></form>{% endif %}
+<h2>Proveedores de las presentaciones</h2>
+<ul>{% for pack in presentations %}<li>{{ pack.name }} · {% if pack.supplier %}{{ pack.supplier.name }}{% if not pack.supplier.is_active %} (proveedor inactivo){% endif %}{% else %}Sin proveedor{% endif %}
+{% if can_manage and pack.is_active %}<a href="{% url 'catalog:assign_supplier' material.organization_id pack.pk %}">Cambiar proveedor de {{ pack.name }}</a>{% endif %}</li>{% empty %}<li>No hay presentaciones.</li>{% endfor %}</ul>
+<a href="{% url 'catalog:replenishment_list' material.organization_id %}">Volver a reposición</a>
+</main></body></html>

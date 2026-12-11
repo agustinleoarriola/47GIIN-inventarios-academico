@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.db.models import QuerySet
 from django.test import TestCase
 from django.urls import reverse
 
@@ -494,7 +495,8 @@ class CatalogTests(TestCase):
             package_unit=self.ml,
         )
         # Simulate a row persisted by the pre-fix version, bypassing model.save().
-        RawMaterial.objects.filter(pk=tiny.pk).update(base_unit=self.liter)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        QuerySet(model=RawMaterial).filter(pk=tiny.pk).update(base_unit=self.liter)
 
         large = RawMaterial.objects.create(
             organization=self.organization, code="legado-rango", name="Cantidad histórica", base_unit=self.ml
@@ -506,7 +508,8 @@ class CatalogTests(TestCase):
             package_quantity=Decimal("0.7"),
             package_unit=self.liter,
         )
-        CommercialPresentation.objects.filter(pk=presentation.pk).update(
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        QuerySet(model=CommercialPresentation).filter(pk=presentation.pk).update(
             package_quantity=Decimal("999999999999999999")
         )
 

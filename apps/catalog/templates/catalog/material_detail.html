@@ -21,6 +21,7 @@
       {% csrf_token %}<button type="submit">Dar de baja materia prima</button>
     </form>
   {% endif %}
+  <p><a href="{% url 'catalog:replenishment_detail' material.organization_id material.pk %}">Consultar reposición</a></p>
   <h2>Presentaciones comerciales</h2>
   {% if presentations %}
     <table>

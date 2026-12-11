@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import supplier_views
+from . import replenishment, supplier_views
 from .views import (
     material_create,
     material_deactivate,
@@ -14,6 +14,9 @@ from .views import (
 
 app_name = "catalog"
 urlpatterns = [
+    path("organizaciones/<int:organization_id>/reposicion/", replenishment.replenishment_list, name="replenishment_list"),
+    path("organizaciones/<int:organization_id>/reposicion/<int:pk>/", replenishment.replenishment_detail, name="replenishment_detail"),
+    path("organizaciones/<int:organization_id>/presentaciones/<int:pk>/proveedor/", replenishment.assign_supplier, name="assign_supplier"),
     path("organizaciones/<int:organization_id>/proveedores/", supplier_views.supplier_list, name="supplier_list"),
     path("organizaciones/<int:organization_id>/proveedores/alta/", supplier_views.supplier_form, name="supplier_create"),
     path("organizaciones/<int:organization_id>/proveedores/<int:pk>/", supplier_views.supplier_detail, name="supplier_detail"),

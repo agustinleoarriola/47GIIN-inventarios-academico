@@ -119,7 +119,8 @@ def material_update(request, material_id):
     )
     form = RawMaterialUpdateForm(request.POST or None, instance=material)
     if request.method == "POST" and form.is_valid():
-        material = form.save()
+        material = form.save(commit=False)
+        material.save(update_fields=form.Meta.fields)
         return redirect("catalog:material_detail", material_id=material.pk)
     return render(
         request,
@@ -171,7 +172,8 @@ def presentation_update(request, material_id, presentation_id):
         material=material,
     )
     if request.method == "POST" and form.is_valid():
-        form.save()
+        presentation = form.save(commit=False)
+        presentation.save(update_fields=form.Meta.fields)
         return redirect("catalog:material_detail", material_id=material.pk)
     return render(
         request,

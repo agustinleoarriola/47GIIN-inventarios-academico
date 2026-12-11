@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
+from django.db.models import QuerySet
 from django.test import TestCase
 from django.urls import reverse
 
@@ -217,7 +218,8 @@ class RecipeModelTests(TestCase):
 
     def test_stale_cached_organization_cannot_bypass_tenant_validation(self):
         stale_material = RawMaterial.objects.get(pk=self.material.pk)
-        RawMaterial.objects.filter(pk=self.material.pk).update(organization=self.other_org)
+        # Reproduce un estado histórico ajeno al gestor público del catálogo.
+        QuerySet(model=RawMaterial).filter(pk=self.material.pk).update(organization=self.other_org)
         with self.assertRaises(ValidationError):
             RecipeIngredient.objects.create(
                 recipe=self.recipe,
