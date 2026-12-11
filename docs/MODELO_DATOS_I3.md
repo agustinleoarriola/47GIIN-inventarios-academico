@@ -25,3 +25,11 @@ La creación autorizada de una organización no inserta `OrganizationMembership`
 Cada proveedor tiene un identificador estable de base de datos, organización obligatoria, código, nombre y estado de actividad. La restricción de unicidad compuesta por organización y código reserva el código incluso después de la baja. Organizaciones distintas pueden reutilizarlo. La clave foránea protege a la organización frente a borrados en cascada. El borrado ordinario de una instancia o conjunto de proveedores está bloqueado. La desactivación conserva el identificador, nombre y código para la consulta histórica.
 
 La migración añade una tabla vacía y conserva las presentaciones existentes. T20 deberá impedir asignar proveedores inactivos a nuevas presentaciones, comprobar que ambos registros pertenecen a la misma organización y conservar las referencias anteriores a una baja.
+
+## T20 · Configuración de reposición
+
+RawMaterial guarda mínimo y objetivo en unidad base como NUMERIC(24,6) y una FK protegida a CommercialPresentation. Una restricción CHECK exige tres valores nulos o una terna completa con mínimo ≥ 0 y objetivo > mínimo. La elección se limita a presentaciones activas de la propia materia y la equivalencia positiva se comprueba mediante convert_quantity, sin redondear.
+
+La baja lógica de la materia o presentación suspende la configuración y conserva sus valores. La consulta revalida la equivalencia, por lo que también muestra suspendida una conversión histórica incompatible. El responsable puede reemplazar la presentación o retirar los tres valores en una materia activa.
+
+CommercialPresentation.supplier es una FK opcional protegida. Una asignación nueva requiere proveedor activo de la misma organización. La baja del proveedor conserva la referencia y el detalle indica su estado. Las filas previas se migran sin configuración y sin proveedor. La configuración no escribe en el libro de movimientos ni en preparaciones.

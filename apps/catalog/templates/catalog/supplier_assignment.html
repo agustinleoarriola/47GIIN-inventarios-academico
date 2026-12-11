@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proveedor de {{ presentation.name }}</title></head>
+<body><main><h1>Proveedor de {{ presentation.name }}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar proveedor</button></form>
+<a href="{% url 'catalog:replenishment_detail' presentation.material.organization_id presentation.material_id %}">Volver a reposición</a>
+</main></body></html>

@@ -59,3 +59,15 @@ PT-I3-01–PT-I3-14 están previstos y aún no ejecutados. Documentar ejecución
 | PT-I3-13 | Identidad, código y fila del proveedor conservados tras desactivar. | Referencias reales desde presentaciones y solicitudes cuando existan. |
 
 La ejecución y sus referencias se recogen en [Resultados T19](RESULTADOS_T19.md).
+
+## T20 · PB-025 · HU-I3-02
+
+| Caso | Verificación de T20 | Límite |
+|---|---|---|
+| PT-I3-01 | Asignación opcional del proveedor propio activo y consulta de la referencia tras baja. | Complementa el CRUD aceptado en T18/T19. |
+| PT-I3-02 | Presentaciones heredadas con proveedor nulo, equivalencias conservadas. | Regresión integral del incremento pendiente. |
+| PT-I3-04 | Umbrales exactos, objetivo superior al mínimo y presentación activa propia compatible. | Generación y cálculo operativo corresponden a tareas posteriores. |
+| PT-I3-12 | Permisos, pertenencia, roles y POST directo de configuración. | Cobertura parcial de las rutas de I3. |
+| PT-I3-13 | Conservación de referencias tras bajas y suspensión de configuraciones. | Historial de solicitudes pendiente. |
+
+La evidencia y la evaluación de HU-I3-01 se registran en [Resultados T20](RESULTADOS_T20.md).
