@@ -19,7 +19,7 @@ class SupplierMigrationTests(TestCase):
         unit = Unit.objects.get(code="ml")
         material = old_material.objects.create(organization_id=org.pk, code="limon", name="Zumo de limón", base_unit_id=unit.pk)
         presentation = old_presentation.objects.create(
-            material=material, code="botella", name="Botella de limón", package_quantity=500, package_unit_id=unit.pk
+            material=material, code="botella", name="Botella de limón", package_quantity='0.5', package_unit_id='L'
         )
         with connection.cursor() as cursor:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")

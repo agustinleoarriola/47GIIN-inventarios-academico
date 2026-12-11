@@ -71,6 +71,10 @@ class ReplenishmentTests(TestCase):
         other_pack = CommercialPresentation.objects.create(material=other_material, name="Botella de pera",
                                                            code="botella", package_quantity=1, package_unit_id="ml")
         self.assertTrue(self.client.post(self.url, dict(self.data, replenishment_presentation=other_pack.pk)).context["form"].errors)
+        for route, pk in (("replenishment_detail", other_material.pk), ("assign_supplier", other_pack.pk)):
+            foreign_record = reverse("catalog:" + route, args=[self.org.pk, pk])
+            self.assertEqual(self.client.get(foreign_record).status_code, 404)
+            self.assertEqual(self.client.post(foreign_record, self.data).status_code, 404)
         Unit.objects.create(code="microvol", name="Unidad de prueba", dimension="volume", factor_to_base=Decimal("0.0000001"))
         for changes in ({"is_active":False}, {"is_active":True,"package_unit_id":"g"}, {"package_unit_id":"microvol","package_quantity":1}):
             CommercialPresentation.objects.filter(pk=self.pack.pk).update(**changes)
@@ -88,6 +92,8 @@ class ReplenishmentTests(TestCase):
             self.assertEqual(self.material.replenishment_status,"Suspendida")
             self.assertEqual(self.material.replenishment_presentation_id,self.pack.pk)
             self.assertContains(self.client.get(self.url),"Suspendida")
+            if instance == self.material:
+                self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
             instance.is_active = True
             instance.save(update_fields=["is_active"])
 
