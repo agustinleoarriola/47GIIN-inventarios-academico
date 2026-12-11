@@ -6,6 +6,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, transaction
 from django.db.models import Sum
+from django.db.models import QuerySet
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
@@ -106,7 +107,7 @@ class InventoryMovementTests(TestCase):
         material = RawMaterial.objects.get(pk=self.material.pk)
         self.make_movement()
         # Reproduce un estado histórico ajeno al gestor público del catálogo.
-        RawMaterial._base_manager.filter(pk=material.pk).update(organization=self.other_org)
+        QuerySet(model=RawMaterial).filter(pk=material.pk).update(organization=self.other_org)
         with self.assertRaises(ValidationError):
             stock_balance(organization=self.org, material=material)
 

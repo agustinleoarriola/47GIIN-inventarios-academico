@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import QuerySet
 from django.test import TestCase
 from django.urls import reverse
 
@@ -64,7 +65,7 @@ class ReplenishmentTests(TestCase):
                 self.material.refresh_from_db()
                 self.assertIsNone(self.material.minimum_stock)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            RawMaterial._base_manager.filter(pk=self.material.pk).update(minimum_stock=0)
+            QuerySet(model=RawMaterial).filter(pk=self.material.pk).update(minimum_stock=0)
 
     def test_reject_foreign_inactive_and_incompatible_packages(self):
         other_material = RawMaterial.objects.create(organization=self.other, name="Zumo de pera", code="pera", base_unit_id="ml")
@@ -78,7 +79,7 @@ class ReplenishmentTests(TestCase):
         Unit.objects.create(code="microvol", name="Unidad de prueba", dimension="volume", factor_to_base=Decimal("0.0000001"))
         for changes in ({"is_active":False}, {"is_active":True,"package_unit_id":"g"}, {"package_unit_id":"microvol","package_quantity":1}):
             # Simula datos heredados anteriores a las protecciones del gestor público.
-            CommercialPresentation._base_manager.filter(pk=self.pack.pk).update(**changes)
+            QuerySet(model=CommercialPresentation).filter(pk=self.pack.pk).update(**changes)
             self.assertTrue(self.client.post(self.url,self.data).context["form"].errors)
         self.material.refresh_from_db()
         self.assertIsNone(self.material.replenishment_presentation_id)
@@ -193,3 +194,17 @@ class ReplenishmentTests(TestCase):
                 self.material.target_stock = target
                 self.material.replenishment_presentation = pack
                 self.assertEqual(self.material.replenishment_status, "Suspendida")
+
+    def test_reverse_managers_cannot_reassign_catalogue_relationships(self):
+        for relation, record in (
+            (self.other.suppliers, self.supplier), (self.other.raw_materials, self.material),
+            (self.foreign.presentations, self.pack),
+        ):
+            with self.subTest(model=type(record).__name__), self.assertRaises(ValidationError):
+                relation.add(record)
+        self.supplier.refresh_from_db()
+        self.material.refresh_from_db()
+        self.pack.refresh_from_db()
+        self.assertEqual(self.supplier.organization_id, self.org.pk)
+        self.assertEqual(self.material.organization_id, self.org.pk)
+        self.assertIsNone(self.pack.supplier_id)

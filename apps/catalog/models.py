@@ -66,6 +66,7 @@ class RawMaterial(models.Model):
 
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ("name", "code")
         constraints = [
             models.UniqueConstraint(
@@ -179,6 +180,7 @@ class CommercialPresentation(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ("material__name", "name", "code")
         constraints = [
             models.UniqueConstraint(
@@ -251,6 +253,7 @@ class Supplier(models.Model):
     objects = SupplierQuerySet.as_manager()
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ("name", "code")
         constraints = [
             models.UniqueConstraint(fields=("organization", "code"), name="uniq_supplier_code_org")
