@@ -11,6 +11,7 @@ from apps.inventory.models import InventoryMovement
 from apps.inventory.services import stock_balance
 from apps.inventory.services import record_preparation_consumption
 from apps.recipes.models import Recipe, RecipeIngredient
+from apps.replenishment.automatic import evaluate_preparation
 from apps.units.models import Unit
 from apps.units.exceptions import UnitConversionError
 from apps.units.services import convert_quantity
@@ -132,6 +133,7 @@ def register_preparation(*, organization, recipe_id, produced_quantity, actor, i
             record_preparation_consumption(
                 preparation=preparation, ingredient=ingredient,
             )
+        evaluate_preparation(preparation, materials)
         request.preparation = preparation
         request.save(update_fields=["preparation"])
     finally:
