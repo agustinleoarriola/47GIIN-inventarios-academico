@@ -300,6 +300,8 @@ class InventoryMovementTransactionTests(TransactionTestCase):
             raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
         try:
             with connection.cursor() as cursor:
+                cursor.execute("ALTER TABLE replenishment_replenishmentrequest DISABLE TRIGGER request_no_truncate")
+                cursor.execute("ALTER TABLE replenishment_requestevent DISABLE TRIGGER event_no_truncate")
                 cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_immutable")
                 cursor.execute("ALTER TABLE inventory_inventorymovement DISABLE TRIGGER inventory_movement_no_truncate")
                 cursor.execute("ALTER TABLE preparations_preparation DISABLE TRIGGER preparation_immutable")
@@ -309,6 +311,8 @@ class InventoryMovementTransactionTests(TransactionTestCase):
             super()._fixture_teardown()
         finally:
             with connection.cursor() as cursor:
+                cursor.execute("ALTER TABLE replenishment_replenishmentrequest ENABLE TRIGGER request_no_truncate")
+                cursor.execute("ALTER TABLE replenishment_requestevent ENABLE TRIGGER event_no_truncate")
                 cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_immutable")
                 cursor.execute("ALTER TABLE inventory_inventorymovement ENABLE TRIGGER inventory_movement_no_truncate")
                 cursor.execute("ALTER TABLE preparations_preparation ENABLE TRIGGER preparation_immutable")

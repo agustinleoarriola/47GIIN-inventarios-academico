@@ -478,6 +478,8 @@ class PreparationConcurrencyTests(TransactionTestCase):
         if not connection.settings_dict["NAME"].startswith("test_"):
             raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
         tables = (
+            ("replenishment_replenishmentrequest", "request_no_truncate"),
+            ("replenishment_requestevent", "event_no_truncate"),
             ("inventory_inventorymovement", "inventory_movement_immutable", "inventory_movement_no_truncate"),
             ("preparations_preparation", "preparation_immutable", "preparation_no_truncate"),
             ("preparations_preparationconsumption", "preparation_consumption_immutable", "preparation_consumption_no_truncate"),
@@ -591,3 +593,41 @@ class PreparationConcurrencyTests(TransactionTestCase):
             1,
         )
         self.assertEqual(stock_balance(organization=self.org, material=shared), Decimal("0.000000"))
+
+    def test_concurrent_pending_replenishment_unique_index(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from django.db import IntegrityError, connections
+        from apps.catalog.models import CommercialPresentation
+        from apps.replenishment.models import ReplenishmentRequest
+        from apps.replenishment.services import create_request
+
+        pack = CommercialPresentation.objects.create(material=self.material, name="Jarra de agua", code="jarra",
+                                                     package_unit=self.ml, package_quantity=Decimal("500"))
+        source = register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk,
+                                      produced_quantity=1, idempotency_key=uuid.uuid4()).consumptions.get()
+        barrier = Barrier(2)
+
+        def submit():
+            db = connections["default"]
+            try:
+                with db.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    pid = cursor.fetchone()[0]
+                barrier.wait(timeout=15)
+                try:
+                    create_request(organization_id=self.org.pk, material_id=self.material.pk,
+                                   presentation_id=pack.pk, consumption_id=source.pk, actor=self.responsable,
+                                   quantity=Decimal("10"))
+                except IntegrityError as error:
+                    return pid, error.__cause__.diag.constraint_name
+                return pid, "created"
+            finally:
+                db.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(submit) for _ in range(2)]
+            results = [future.result(timeout=30) for future in futures]
+        self.assertEqual(len({pid for pid, outcome in results}), 2)
+        self.assertCountEqual([outcome for pid, outcome in results], ["created", "one_pending_request_per_material"])
+        self.assertEqual(ReplenishmentRequest.objects.get().events.count(), 1)

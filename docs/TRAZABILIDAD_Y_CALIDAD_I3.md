@@ -71,3 +71,15 @@ La ejecución y sus referencias se recogen en [Resultados T19](RESULTADOS_T19.md
 | PT-I3-13 | Conservación de referencias tras bajas y suspensión de configuraciones. | Historial de solicitudes pendiente. |
 
 La evidencia y la evaluación de HU-I3-01 se registran en [Resultados T20](RESULTADOS_T20.md).
+
+## T21 · PB-011 · HU-I3-02 y HU-I3-03
+
+| Caso | Cobertura parcial de T21 | Pendiente |
+|---|---|---|
+| PT-I3-07 | Unicidad de la Pendiente por organización y materia bajo dos transacciones concurrentes. | Generación tras consumo e idempotencia del flujo completo (T22). |
+| PT-I3-08 | Cambio explícito de cantidad con consumo y movimiento trazables, valores anteriores y nuevos y confirmación atómica. | Actualización operativa de la Pendiente (T22/T23). |
+| PT-I3-09 | Ambas transiciones terminales, actor y fecha; bloqueo de cambios y reaperturas. | Pantalla de revisión y tratamiento de necesidades posteriores (T23). |
+| PT-I3-12 | Autorización en servicios, pertenencia organizativa y separación del actor del consumo. | Navegación, consulta y revisión por perfil en el circuito integrado. |
+| PT-I3-13 | Instantánea de presentación, FK protegidas, eventos por versión y conservación de datos anteriores. | Seguimiento integrado de solicitudes y alertas posteriores. |
+
+La tarea compartida se estima una sola vez (3 h). Véanse las [evidencias T21](RESULTADOS_T21.md).
