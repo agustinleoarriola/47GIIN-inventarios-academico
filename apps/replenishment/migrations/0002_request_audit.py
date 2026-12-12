@@ -32,6 +32,11 @@ $$;
 CREATE TRIGGER guard_event BEFORE INSERT OR UPDATE OR DELETE ON replenishment_requestevent
 FOR EACH ROW EXECUTE FUNCTION replenishment_guard_event();
 
+CREATE TRIGGER request_no_truncate BEFORE TRUNCATE ON replenishment_replenishmentrequest
+FOR EACH STATEMENT EXECUTE FUNCTION preparation_history_immutable_fn();
+CREATE TRIGGER event_no_truncate BEFORE TRUNCATE ON replenishment_requestevent
+FOR EACH STATEMENT EXECUTE FUNCTION preparation_history_immutable_fn();
+
 CREATE FUNCTION replenishment_check_event() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     expected_kind text;
@@ -46,7 +51,7 @@ BEGIN
           AND e.new_quantity = NEW.suggested_quantity AND e.new_status = NEW.status
           AND e.previous_quantity IS NOT DISTINCT FROM OLD.suggested_quantity
           AND e.previous_status = COALESCE(OLD.status, '')
-          AND (expected_kind <> 'created' OR (e.actor_id = NEW.created_by_id AND e.occurred_at = NEW.created_at))
+          AND (expected_kind <> 'created' OR (e.authorship = NEW.authorship AND e.actor_id IS NOT DISTINCT FROM NEW.created_by_id AND e.occurred_at = NEW.created_at))
           AND (expected_kind <> 'review' OR (e.actor_id = NEW.reviewed_by_id AND e.occurred_at = NEW.reviewed_at))
           AND ((expected_kind = 'review' AND e.consumption_id IS NULL) OR EXISTS (
               SELECT 1 FROM preparations_preparationconsumption c
@@ -68,6 +73,8 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION replenishment_check_
 """
 
 REVERSE_SQL = """
+DROP TRIGGER request_no_truncate ON replenishment_replenishmentrequest;
+DROP TRIGGER event_no_truncate ON replenishment_requestevent;
 DROP TRIGGER request_has_event ON replenishment_replenishmentrequest;
 DROP TRIGGER guard_event ON replenishment_requestevent;
 DROP TRIGGER guard_request ON replenishment_replenishmentrequest;

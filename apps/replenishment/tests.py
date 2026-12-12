@@ -123,3 +123,43 @@ class RequestTests(TestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 cursor.execute("UPDATE replenishment_replenishmentrequest SET version=2, suggested_quantity=99 WHERE id=%s", [request.pk])
                 cursor.execute("SET CONSTRAINTS request_has_event IMMEDIATE")
+
+    def test_consumption_cannot_cross_organization_or_material(self):
+        for org in (self.org, self.other):
+            manager = self.manager
+            if org == self.other:
+                OrganizationMembership.objects.create(organization=org, user=manager, profile="responsable_barra")
+            material = RawMaterial.objects.create(organization=org, code="uva", name="Zumo de uva", base_unit_id="ml")
+            pack = CommercialPresentation.objects.create(material=material, code="botella", name="Botella de uva",
+                                                         package_unit_id="ml", package_quantity=Decimal("750"))
+            with self.assertRaises(ValidationError):
+                self.create(organization_id=org.pk, material_id=material.pk, presentation_id=pack.pk)
+        self.assertFalse(RequestEvent.objects.exists())
+
+    def test_installation_preserves_preexisting_consumption_and_configuration(self):
+        from django.db.migrations.executor import MigrationExecutor
+        from apps.catalog.models import Supplier
+        from apps.preparations.models import PreparationConsumption
+
+        supplier = Supplier.objects.create(organization=self.org, code="vega", name="Huerta de la Vega")
+        self.pack.supplier = supplier
+        self.pack.save(update_fields=["supplier"])
+        self.material.minimum_stock = Decimal("5")
+        self.material.target_stock = Decimal("20")
+        self.material.replenishment_presentation = self.pack
+        self.material.save()
+
+        def snapshot():
+            return [list(model.objects.order_by("pk").values()) for model in (
+                Organization, Supplier, RawMaterial, CommercialPresentation, PreparationConsumption, InventoryMovement,
+            )]
+
+        before = snapshot()
+        executor = MigrationExecutor(connection)
+        latest = executor.loader.graph.leaf_nodes()
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        executor.migrate([("replenishment", None)])
+        MigrationExecutor(connection).migrate(latest)
+        self.assertEqual(snapshot(), before)
+        self.assertFalse(ReplenishmentRequest.objects.exists())

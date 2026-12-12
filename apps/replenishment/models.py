@@ -11,6 +11,11 @@ def amount(**options):
     return ExactDecimalField(max_digits=24, decimal_places=6, **options)
 
 
+class Authorship(models.TextChoices):
+    USER = "user", "Usuario"
+    SYSTEM = "system", "Sistema de reposición"
+
+
 class Status(models.TextChoices):
     PENDING = "pending", "Pendiente"
     APPROVED = "approved", "Aprobada"
@@ -53,12 +58,15 @@ class ReplenishmentRequest(HistoricalRecord):
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
     origin_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    authorship = models.CharField(max_length=6, choices=Authorship.choices, default=Authorship.USER)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
     reviewed_at = models.DateTimeField(null=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
 
     class Meta(HistoricalRecord.Meta):
         constraints = [
+            models.CheckConstraint(condition=Q(authorship=Authorship.USER, created_by__isnull=False)
+                                   | Q(authorship=Authorship.SYSTEM, created_by__isnull=True), name="request_authorship"),
             models.UniqueConstraint(fields=("organization", "material"), condition=Q(status=Status.PENDING),
                                     name="one_pending_request_per_material"),
             models.CheckConstraint(condition=Q(suggested_quantity__gt=0, package_quantity__gt=0,
@@ -78,7 +86,8 @@ class RequestEvent(HistoricalRecord):
     version = models.PositiveIntegerField()
     request = models.ForeignKey(ReplenishmentRequest, on_delete=models.PROTECT, related_name="events")
     kind = models.CharField(max_length=8, choices=Kind.choices)
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    authorship = models.CharField(max_length=6, choices=Authorship.choices, default=Authorship.USER)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
     occurred_at = models.DateTimeField()
     consumption = models.ForeignKey("preparations.PreparationConsumption", on_delete=models.PROTECT, null=True)
     previous_quantity = amount(null=True)
@@ -89,6 +98,9 @@ class RequestEvent(HistoricalRecord):
     class Meta(HistoricalRecord.Meta):
         ordering = ("pk",)
         constraints = [
+            models.CheckConstraint(condition=Q(authorship=Authorship.USER, actor__isnull=False)
+                                   | Q(authorship=Authorship.SYSTEM, actor__isnull=True, kind__in=["created", "quantity"]),
+                                   name="request_event_authorship"),
             models.UniqueConstraint(fields=("request", "version"), name="unique_request_event_version"),
             models.UniqueConstraint(fields=("request", "consumption"), name="request_consumption_used_once"),
         ]

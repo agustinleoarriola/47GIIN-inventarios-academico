@@ -478,6 +478,8 @@ class PreparationConcurrencyTests(TransactionTestCase):
         if not connection.settings_dict["NAME"].startswith("test_"):
             raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
         tables = (
+            ("replenishment_replenishmentrequest", "request_no_truncate"),
+            ("replenishment_requestevent", "event_no_truncate"),
             ("inventory_inventorymovement", "inventory_movement_immutable", "inventory_movement_no_truncate"),
             ("preparations_preparation", "preparation_immutable", "preparation_no_truncate"),
             ("preparations_preparationconsumption", "preparation_consumption_immutable", "preparation_consumption_no_truncate"),
