@@ -163,3 +163,74 @@ class RequestTests(TestCase):
         MigrationExecutor(connection).migrate(latest)
         self.assertEqual(snapshot(), before)
         self.assertFalse(ReplenishmentRequest.objects.exists())
+
+    def insert_request_pair(self, **fields):
+        """Fixture al nivel de persistencia con el evento real de la primera versión."""
+        from django.db import models
+        source = self.sources[0]
+        values = dict(organization=self.org, material=self.material, presentation=self.pack,
+                      base_unit_id="ml", package_unit=self.pack.package_unit, presentation_code=self.pack.code,
+                      presentation_name=self.pack.name, package_quantity=self.pack.package_quantity,
+                      base_quantity_per_package=Decimal("500"), suggested_quantity=Decimal("20"),
+                      origin_at=source.preparation.occurred_at, authorship="system", created_by=None)
+        request = ReplenishmentRequest(**(values | fields))
+        models.Model.save(request, force_insert=True)
+        event = RequestEvent(request=request, version=1, kind=RequestEvent.Kind.CREATED, authorship=request.authorship,
+                             actor=request.created_by, occurred_at=request.created_at, consumption=source,
+                             new_quantity=request.suggested_quantity, new_status=request.status)
+        models.Model.save(event, force_insert=True)
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+        return request
+
+    def test_presentation_integrity_before_and_after_migration(self):
+        from django.db.migrations.executor import MigrationExecutor
+        material = RawMaterial.objects.create(organization=self.org, code="uva", name="Zumo de uva", base_unit_id="ml")
+        pack = CommercialPresentation.objects.create(material=material, code="jarra", name="Jarra de uva",
+                                                     package_unit_id="L", package_quantity=Decimal("0.5"))
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        MigrationExecutor(connection).migrate([("replenishment", "0002_request_audit")])
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+            request = self.insert_request_pair(presentation=pack, presentation_name=pack.name)
+            self.assertEqual(request.events.count(), 1)
+            transaction.set_rollback(True)
+        MigrationExecutor(connection).migrate([("replenishment", "0003_catalog_identity")])
+        with self.assertRaises(IntegrityError) as error, transaction.atomic():
+            self.insert_request_pair(presentation=pack, presentation_name=pack.name)
+        self.assertEqual(error.exception.__cause__.diag.constraint_name, "request_presentation_identity")
+
+    def test_material_organization_and_unit_identity(self):
+        for fields in ({"organization": self.other}, {"base_unit_id": "g"}):
+            with self.subTest(fields=fields), self.assertRaises(IntegrityError) as error, transaction.atomic():
+                self.insert_request_pair(**fields)
+            self.assertEqual(error.exception.__cause__.diag.constraint_name, "request_material_identity")
+        self.assertFalse(RequestEvent.objects.exists())
+
+    def test_system_authorship_creation_and_quantity(self):
+        from django.db import models
+        from django.utils import timezone
+        request = self.insert_request_pair()
+        request.version = 2
+        old_quantity = request.suggested_quantity
+        request.suggested_quantity = Decimal("25")
+        models.Model.save(request, update_fields=["version", "suggested_quantity"])
+        event = RequestEvent(request=request, version=2, kind=RequestEvent.Kind.QUANTITY, authorship="system",
+                             actor=None, occurred_at=timezone.now(), consumption=self.sources[1],
+                             previous_quantity=old_quantity, new_quantity=request.suggested_quantity,
+                             previous_status=request.status, new_status=request.status)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            event.actor = self.bartender
+            models.Model.save(event, force_insert=True)
+        event.actor = None
+        models.Model.save(event, force_insert=True)
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        self.assertEqual(list(request.events.values_list("authorship", "actor_id")), [("system", None)] * 2)
+        self.assertEqual(event.consumption.preparation.actor, self.bartender)
+        with self.assertRaises(PermissionDenied):
+            review_request(organization_id=self.org.pk, request_id=request.pk, status=Status.APPROVED,
+                           actor=self.bartender)
