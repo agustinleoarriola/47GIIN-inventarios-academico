@@ -104,3 +104,16 @@ class RequestEvent(HistoricalRecord):
             models.UniqueConstraint(fields=("request", "version"), name="unique_request_event_version"),
             models.UniqueConstraint(fields=("request", "consumption"), name="request_consumption_used_once"),
         ]
+
+
+class ReplenishmentAlert(HistoricalRecord):
+    """Necesidad adicional expresada en unidad base para revisión posterior."""
+    approved_request = models.ForeignKey(ReplenishmentRequest, on_delete=models.PROTECT, related_name="alerts")
+    consumption = models.OneToOneField("preparations.PreparationConsumption", on_delete=models.PROTECT)
+    additional_quantity = amount()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta(HistoricalRecord.Meta):
+        constraints = [
+            models.CheckConstraint(condition=Q(additional_quantity__gt=0), name="alert_positive_quantity"),
+        ]
