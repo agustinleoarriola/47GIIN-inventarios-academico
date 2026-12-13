@@ -117,3 +117,10 @@ class ReplenishmentAlert(HistoricalRecord):
         constraints = [
             models.CheckConstraint(condition=Q(additional_quantity__gt=0), name="alert_positive_quantity"),
         ]
+
+
+class AlertReview(HistoricalRecord):
+    alert = models.OneToOneField(ReplenishmentAlert, on_delete=models.PROTECT, related_name="review")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    reviewed_at = models.DateTimeField(auto_now_add=True)
+    separate_request = models.OneToOneField(ReplenishmentRequest, on_delete=models.PROTECT, null=True)

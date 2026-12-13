@@ -9,6 +9,7 @@ urlpatterns = [
     path("accounts/login/", ProjectLoginView.as_view(template_name="access/login.html"), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("acceso/", include("apps.access.urls")),
+    path("reposicion/", include("apps.replenishment.urls")),
     path("catalogo/", include("apps.catalog.urls")),
     path("recetas/", include("apps.recipes.urls")),
     path("preparaciones/", include("apps.preparations.urls")),
