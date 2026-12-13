@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solicitudes y alertas internas</title></head>
+<body><main><h1>Solicitudes y alertas internas</h1><p>{{ organization.display_name }}</p>
+{% for row in rows %}
+<section><h2>Solicitud {{ row.pk }} · {{ row.material.name }}</h2>
+<p>{{ row.get_status_display }} · {{ row.suggested_quantity }} {{ row.base_unit_id }} · {{ row.presentation_name }}</p>
+{% if manage and row.status == "pending" %}
+<form method="post" action="{% url 'replenishment:decide_request' organization.pk row.pk %}">{% csrf_token %}
+<button name="status" value="approved">Aprobar solicitud</button> <button name="status" value="rejected">Rechazar solicitud</button></form>{% endif %}
+<details><summary>Historial de la solicitud {{ row.pk }}</summary><ul>{% for event in row.events.all %}
+<li>{{ event.occurred_at }} · {{ event.get_kind_display }} · {{ event.actor|default:"Sistema" }} ·
+{{ event.previous_quantity|default_if_none:"—" }} → {{ event.new_quantity }} {{ row.base_unit_id }} · {{ event.get_new_status_display }}
+{% if event.consumption_id %} · Consumo {{ event.consumption_id }} · Movimiento {{ event.consumption.movement_id }}{% endif %}</li>{% endfor %}</ul></details>
+{% for alert in row.alerts.all %}<h3>Alerta {{ alert.pk }}</h3>
+<p>{{ alert.created_at }} · Necesidad adicional {{ alert.additional_quantity }} {{ row.base_unit_id }} · Consumo {{ alert.consumption_id }} · Movimiento {{ alert.consumption.movement_id }}</p>
+{% if alert.review %}<p>Revisada por {{ alert.review.reviewer }} el {{ alert.review.reviewed_at }}{% if alert.review.separate_request_id %} · Solicitud separada {{ alert.review.separate_request_id }}{% endif %}</p>
+{% elif manage %}<form method="post" action="{% url 'replenishment:decide_alert' organization.pk alert.pk %}">{% csrf_token %}
+<button name="decision" value="acknowledge">Revisar sin iniciar solicitud</button>
+<button name="decision" value="separate">Revisar e iniciar solicitud por la necesidad pendiente</button></form>
+{% else %}<p>Pendiente de revisión</p>{% endif %}
+{% endfor %}</section>{% empty %}<p>No hay solicitudes.</p>{% endfor %}
+<p><a href="{% url 'access:organization_detail' organization.pk %}">Volver a la organización</a></p>
+</main></body></html>
