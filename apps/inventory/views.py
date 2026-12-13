@@ -45,10 +45,19 @@ def movement_report(request, organization_id):
         except (TypeError, ValueError, OverflowError):
             errors.append(f"La fecha {label} no es válida.")
             return None
-    start = boundary(start_value, "inicial")
-    end = boundary(end_value, "final", inclusive_end=True)
-    if start and end and start > end:
+    start_date = None
+    end_date = None
+    try:
+        if start_value:
+            start_date = datetime.strptime(start_value, "%Y-%m-%d").date()
+        if end_value:
+            end_date = datetime.strptime(end_value, "%Y-%m-%d").date()
+    except (TypeError, ValueError, OverflowError):
+        errors.append("Una fecha no es válida.")
+    if start_date and end_date and start_date > end_date:
         errors.append("La fecha inicial no puede ser posterior a la final.")
+    start = boundary(start_value, "inicial") if start_date else None
+    end = boundary(end_value, "final", inclusive_end=True) if end_date else None
     if errors:
         return render(request, "inventory/movement_report.html", {
             "organization": member.organization, "materials": materials, "selected": selected,
