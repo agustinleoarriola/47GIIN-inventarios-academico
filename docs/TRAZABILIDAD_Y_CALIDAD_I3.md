@@ -83,3 +83,18 @@ La evidencia y la evaluación de HU-I3-01 se registran en [Resultados T20](RESUL
 | PT-I3-13 | Instantánea de presentación, FK protegidas, eventos por versión y conservación de datos anteriores. | Seguimiento integrado de solicitudes y alertas posteriores. |
 
 La tarea compartida se estima una sola vez (3 h). Véanse las [evidencias T21](RESULTADOS_T21.md).
+
+## T22 · PB-033 · HU-I3-02
+
+| Caso | Cobertura de este incremento |
+|---|---|
+| PT-I3-03 | Configuración válida y saldo estrictamente inferior; pruebas por encima, en el mínimo y una millonésima por debajo. |
+| PT-I3-05 | Conversión de litros a mililitros, múltiplos exactos y superiores, máximo representable y desbordamiento. |
+| PT-I3-06 | Solo el consumo confirmado evalúa; rechazo, movimiento independiente y rollback conjunto. |
+| PT-I3-07 | Replay idempotente y dos recetas concurrentes que comparten materia; una única Pendiente. |
+| PT-I3-08 | Recalcular y registrar el cambio real, manteniendo el envase histórico. Parcial para la gestión operativa de T23. |
+| PT-I3-09 | Cobertura parcial: aprobación conservada y alerta por déficit adicional. Revisión operativa pendiente de T23. |
+| PT-I3-12 | Cobertura parcial: SYSTEM se selecciona internamente y se mantienen los permisos de T21. Rutas futuras pendientes. |
+| PT-I3-13 | Cobertura parcial: consumo, movimiento, evento e instantánea identificables y alerta enlazada; circuito integral posterior pendiente. |
+
+[Ejecuciones, decisiones y evaluación de HU-I3-02](RESULTADOS_T22.md).

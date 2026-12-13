@@ -631,3 +631,23 @@ class PreparationConcurrencyTests(TransactionTestCase):
         self.assertEqual(len({pid for pid, outcome in results}), 2)
         self.assertCountEqual([outcome for pid, outcome in results], ["created", "one_pending_request_per_material"])
         self.assertEqual(ReplenishmentRequest.objects.get().events.count(), 1)
+
+    def test_concurrent_recipes_recalculate_one_pending_request(self):
+        from apps.catalog.models import CommercialPresentation
+        from apps.replenishment.models import ReplenishmentRequest
+        pack = CommercialPresentation.objects.create(material=self.material, name="Botella de agua", code="botella",
+                                                     package_unit=self.ml, package_quantity=Decimal("10"))
+        self.material.minimum_stock = Decimal("70")
+        self.material.target_stock = Decimal("100")
+        self.material.replenishment_presentation = pack
+        self.material.save()
+        InventoryMovement.objects.create(organization=self.org, raw_material=self.material, unit=self.ml,
+                                         quantity=Decimal("50"), movement_type="initial", actor=self.responsable,
+                                         actor_label="Carga de agua", source_reference="t22:concurrencia")
+        other = Recipe.objects.create(organization=self.org, code="agua", name="Agua fresca")
+        RecipeIngredient.objects.create(recipe=other, raw_material=self.material, unit=self.ml, quantity=Decimal("50"))
+        results = self._run_two_requests([uuid.uuid4(), uuid.uuid4()], recipe_ids=[self.recipe.pk, other.pk])
+        self.assertEqual([result[0] for result in results], ["ok", "ok"])
+        request = ReplenishmentRequest.objects.get()
+        self.assertEqual(request.suggested_quantity, Decimal("100"))
+        self.assertEqual(list(request.events.values_list("new_quantity", flat=True)), [Decimal("50"), Decimal("100")])
