@@ -19,3 +19,13 @@ Pasaron la [regresión visual I1](https://github.com/agustinleoarriola/47GIIN-in
 ## Evaluación
 
 Los criterios técnicos de HU-I3-02 definidos en SPRINT_3.md quedan cubiertos por la configuración aceptada en T20, la unicidad e historial de T21 y la generación transaccional verificada en T22. La aceptación independiente sigue pendiente. La interacción posterior del Responsable con solicitudes y alertas pertenece a HU-I3-03/T23. Véanse el [modelo](MODELO_DATOS_I3.md) y la [matriz de cobertura](TRAZABILIDAD_Y_CALIDAD_I3.md).
+
+## Verificación definitiva de la rama · 13/12/2026
+
+Commit funcional `f19cf4fa08b1f1f135e6f1313fb0d3c1212e5463`. En la [ejecución integrada #63](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49116865346) pasaron **169/169 pruebas en 20,593 segundos**, con 155 de regresión y 14 específicas de T22 en PostgreSQL 17.12. Pasaron la migración, Django check y la comprobación de migraciones pendientes. Se ejecutaron los mismos comandos y versiones del entorno descritos arriba.
+
+Dos pruebas adicionales verifican (1) el recálculo de una Pendiente ya existente junto con la alerta por el déficit que excede una aprobación anterior y (2) la reversión de una alerta ya insertada cuando una segunda materia provoca desbordamiento en la misma transacción. En el primer caso, con déficit total de 1400 ml y 1000 ml aprobados, el residual de 400 ml se redondeó a 500 ml. Pendiente y alerta representan la misma necesidad; solo la Pendiente es una solicitud. En el segundo caso se compararon los recuentos de las siete entidades antes y después del fallo, incluidas las filas históricas preexistentes.
+
+Pasaron la [regresión visual de I1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49116865332) y los recorridos de [T18](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49116865346/artifacts/16677252209), [T19](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49116865346/artifacts/16677266967) y [T20](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49116865346/artifacts/16677511135). El [informe de SonarCloud en la PR](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/42#issuecomment-7673356887), actualizado después del commit funcional, registra Quality Gate aprobado, cero incidencias nuevas, cero Security Hotspots y cobertura publicada de código nuevo de 0,0 %.
+
+El inicio de T22 está registrado en la [issue #29](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/issues/29#issuecomment-7673376506). El estado del campo Status del tablero para T22 queda pendiente de verificación.
