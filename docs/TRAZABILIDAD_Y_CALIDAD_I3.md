@@ -98,3 +98,7 @@ La tarea compartida se estima una sola vez (3 h). Véanse las [evidencias T21](R
 | PT-I3-13 | Cobertura parcial: consumo, movimiento, evento e instantánea identificables y alerta enlazada; circuito integral posterior pendiente. |
 
 [Ejecuciones, decisiones y evaluación de HU-I3-02](RESULTADOS_T22.md).
+
+## T23 · HU-I3-03
+
+PT-I3-08 y PT-I3-09 incorporan la consulta del historial y la revisión explícita del déficit adicional sin duplicar cantidades aprobadas. PT-I3-12 cubre el acceso por perfil y organización en las rutas de revisión. PT-I3-13 permite seguir consumo, movimiento, solicitud y decisión sobre la alerta. La aceptación independiente del incremento está pendiente. [Pruebas y evidencias](RESULTADOS_T23.md).
