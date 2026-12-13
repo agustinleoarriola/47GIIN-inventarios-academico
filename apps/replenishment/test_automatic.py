@@ -138,3 +138,35 @@ class AutomaticTests(TestCase):
     def test_maximum_representable_amount(self):
         maximum = Decimal("999999999999999999.999999")
         self.assertEqual(_round_packages(maximum, Decimal("0.000001")), maximum)
+
+    def test_existing_pending_and_approval_share_uncovered_need(self):
+        from .services import create_request
+        self.configure("4500", "5000")
+        prep = self.prepare()
+        approved = ReplenishmentRequest.objects.get()
+        review_request(request_id=approved.pk, organization_id=self.org.pk, actor=self.responsable, status=Status.APPROVED)
+        pending = create_request(organization_id=self.org.pk, material_id=self.water.pk, presentation_id=self.pack.pk,
+                                 quantity=Decimal("1000"), consumption_id=prep.consumptions.get(material=self.water).pk,
+                                 actor=self.responsable)
+        self.prepare()
+        pending.refresh_from_db()
+        self.assertEqual(pending.suggested_quantity, Decimal("500"))
+        alert = ReplenishmentAlert.objects.get()
+        self.assertEqual(alert.approved_request_id, approved.pk)
+        self.assertEqual(alert.additional_quantity, pending.suggested_quantity)
+        self.assertEqual(ReplenishmentRequest.objects.count(), 2)
+
+    def test_late_failure_rolls_back_alert_and_consumption(self):
+        self.configure("4500", "5000")
+        self.prepare()
+        approved = ReplenishmentRequest.objects.get()
+        review_request(request_id=approved.pk, organization_id=self.org.pk, actor=self.responsable, status=Status.APPROVED)
+        syrup_pack = CommercialPresentation.objects.create(material=self.syrup, name="Depósito de sirope", code="deposito",
+                                                           package_quantity=Decimal("600000000000000000"), package_unit=self.ml)
+        self.configure("100", "999999999999999999.999999", material=self.syrup, pack=syrup_pack)
+        tracked = (Preparation, PreparationRequest, PreparationConsumption, InventoryMovement, RequestEvent,
+                   ReplenishmentRequest, ReplenishmentAlert)
+        before = [model.objects.count() for model in tracked]
+        with self.assertRaises(ValidationError):
+            self.prepare()
+        self.assertEqual([model.objects.count() for model in tracked], before)

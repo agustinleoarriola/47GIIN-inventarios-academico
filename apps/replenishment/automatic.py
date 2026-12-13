@@ -60,12 +60,12 @@ def _evaluate(material, source):
         quantity = _round_packages(deficit, pending.base_quantity_per_package)
         if quantity != pending.suggested_quantity:
             _write_quantity(pending, source, quantity, None)
-        return
-    package_size = convert_quantity(pack.package_quantity, pack.package_unit, material.base_unit)
-    quantity = _round_packages(deficit, package_size)
+    else:
+        package_size = convert_quantity(pack.package_quantity, pack.package_unit, material.base_unit)
+        quantity = _round_packages(deficit, package_size)
     if approved:
         reference = max(approved, key=lambda request: (request.reviewed_at, request.pk))
         alert = ReplenishmentAlert(approved_request=reference, consumption=source, additional_quantity=quantity)
         models.Model.save(alert, force_insert=True)
-    else:
+    elif pending is None:
         _insert_request(pack, source, quantity, None)
