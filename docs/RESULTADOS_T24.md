@@ -14,3 +14,8 @@ La corrección final cubre la localización española de cantidades, el aislamie
 La ejecución integrada [49543852788](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49543852788) finalizó correctamente con 178 pruebas en PostgreSQL 17.12. La regresión de navegador [49543852708](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49543852708) también finalizó correctamente y conservó el artefacto [evidencias-visuales-i1](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49543852708/artifacts/16882585176). SonarCloud aprobó el Quality Gate, con 0 Security Hotspots y 1 incidencia nueva. El conector no expone la regla, ubicación ni mensaje de esa incidencia, por lo que queda documentada para revisión de mantenibilidad sin impacto funcional ni de seguridad.
 
 Las pruebas T24 verifican localización decimal, fechas límite, errores comprensibles, filtros por dos materias, Administración, Bartender, aislamiento 404, exclusión de movimientos externos, signos, unidades, tipos, referencias, orden y saldo sin efectos. La captura publicada corresponde a la regresión visual existente I1. El flujo CI no incluye un escenario Playwright específico de T24, por lo que esa evidencia específica queda pendiente de una ejecución dedicada.
+
+
+## Aceptación independiente
+
+La revisión independiente de T24 es favorable sobre el commit b13898275e37f71e366836117431146b743664a6. Se aceptan los criterios funcionales y las 178/178 pruebas. La captura específica del informe y la investigación de la incidencia SonarCloud quedan trasladadas a T28.
