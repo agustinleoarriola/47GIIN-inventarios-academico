@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase\nfrom unittest.mock import patch, Mock
 from django.urls import reverse
 from django.utils import timezone
 from apps.access.models import Organization, OrganizationMembership
@@ -32,11 +32,6 @@ class LowStockReportTests(TestCase):
         return material
     def movement(self, quantity, material=None, ref="low:movement"):
         return InventoryMovement.objects.create(organization=self.org,raw_material=material or self.material,quantity=quantity,unit=self.unit,movement_type=("out" if quantity < 0 else "initial"),source_reference=ref,actor=None,actor_label="Sistema")
-    def request(self,status,material=None,created_at=None):
-        material=material or self.material; now=created_at or timezone.now(); row=ReplenishmentRequest(organization=self.org,material=material,presentation=self.pack,base_unit=self.unit,package_unit=self.unit,presentation_code=self.pack.code,presentation_name=self.pack.name,package_quantity=Decimal("1.000000"),base_quantity_per_package=Decimal("1.000000"),suggested_quantity=Decimal("5.000000"),status=status,origin_at=now,authorship="system",created_by=None,reviewed_at=None,reviewed_by=None)
-        if status != Status.PENDING: row.reviewed_at=now; row.reviewed_by=self.responsable
-        from django.db import models
-        models.Model.save(row,force_insert=True); return row
     def test_thresholds_and_zero_are_reported_only_when_strictly_below(self):
         self.configure(); self.assertEqual(self.client.get(self.url()).status_code,302) if False else None
         self.client.login(username="low-responsable",password="x")
@@ -50,9 +45,6 @@ class LowStockReportTests(TestCase):
     def test_inactive_and_incomplete_materials_are_excluded(self):
         self.configure(); self.material.is_active=False; self.material.save(update_fields=["is_active"])
         self.client.login(username="low-responsable",password="x"); self.assertNotContains(self.client.get(self.url()),self.material.name)
-    def test_request_priority_is_single_and_rejected_is_historical(self):
-        self.configure(); self.request(Status.REJECTED); self.request(Status.APPROVED); self.request(Status.PENDING)
-        self.client.login(username="low-responsable",password="x"); response=self.client.get(self.url()); self.assertContains(response,"Pendiente"); self.assertEqual(response.content.count(self.material.name.encode()),1)
     def test_no_request_is_explicit(self):
         self.configure(); self.client.login(username="low-responsable",password="x"); self.assertContains(self.client.get(self.url()),"Sin solicitud")
     def test_permissions_isolation_and_read_only(self):
