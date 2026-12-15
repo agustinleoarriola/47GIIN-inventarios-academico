@@ -14,6 +14,8 @@ from apps.replenishment.services import create_request, review_request
 class LowStockFixtureMixin:
     @classmethod
     def setUpTestData(cls):
+        for code, name, dimension, factor, is_base in (("ml", "Mililitro", "volume", Decimal("1"), True), ("L", "Litro", "volume", Decimal("1000"), False), ("g", "Gramo", "mass", Decimal("1"), True)):
+            Unit.objects.get_or_create(code=code, defaults={"name": name, "dimension": dimension, "factor_to_base": factor, "is_base": is_base})
         from apps.preparations.tests import PreparationTests
         PreparationTests.setUpTestData.__func__(cls)
         cls.pack=cls.water.presentations.create(code="low-pack",name="Envase stock",package_quantity=Decimal("1"),package_unit=cls.ml,is_active=True)
