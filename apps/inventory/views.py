@@ -12,6 +12,7 @@ from apps.access.models import OrganizationMembership
 from apps.catalog.models import RawMaterial
 from apps.replenishment.models import ReplenishmentRequest, Status
 from .models import InventoryMovement
+from .services import stock_balance
 
 READ_PROFILES = (OrganizationMembership.Profile.RESPONSABLE, OrganizationMembership.Profile.ADMINISTRACION)
 REPORT_ZONE = ZoneInfo("Europe/Madrid")
