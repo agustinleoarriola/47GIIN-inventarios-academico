@@ -1,7 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
 from django.contrib.auth import get_user_model
-from django.test import TestCase\nfrom unittest.mock import patch, Mock
+from django.test import TestCase
+from unittest.mock import patch, Mock
 from django.urls import reverse
 from django.utils import timezone
 from apps.access.models import Organization, OrganizationMembership
