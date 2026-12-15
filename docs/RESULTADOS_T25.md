@@ -11,6 +11,6 @@ Las pruebas y validaciones CI se documentarán con resultados reales.
 
 ## Decisiones de consistencia
 
-La consulta ejecuta una transacción PostgreSQL en REPEATABLE READ y bloquea las materias candidatas antes de leer configuración, saldo y solicitudes. El saldo continúa derivándose exclusivamente de InventoryMovement. La selección de solicitud es Pendiente, Aprobada más reciente, Rechazada más reciente y, finalmente, ninguna. Las rechazadas se muestran como referencia histórica y no como abastecimiento autorizado. La fila se construye una sola vez por materia.
+La consulta ejecuta una transacción PostgreSQL en REPEATABLE READ sin bloquear las materias candidatas antes de leer configuración, saldo y solicitudes. El saldo continúa derivándose exclusivamente de InventoryMovement. La selección de solicitud es Pendiente, Aprobada más reciente, Rechazada más reciente y, finalmente, ninguna. Las rechazadas se muestran como referencia histórica y no como abastecimiento autorizado. La fila se construye una sola vez por materia. Las pruebas generan movimientos con `record_movement` y solicitudes mediante `register_preparation` y `review_request`, conservando eventos y transiciones autorizadas.
 
 La validación CI y SonarCloud se registrarán con sus resultados reales. La captura específica de navegador queda prevista para T28 mientras no exista infraestructura de informes.

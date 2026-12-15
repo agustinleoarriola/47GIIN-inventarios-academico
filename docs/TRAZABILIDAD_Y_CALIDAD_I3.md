@@ -112,4 +112,4 @@ T24 validación final: cantidades localizadas, libro inmutable, aislamiento 404 
 PB-038/PB-015: consulta de materias activas configuradas cuyo saldo derivado es estrictamente inferior al mínimo, con solicitud relacionada sin duplicados, permisos e aislamiento. Casos integrales pendientes de validación CI.
 
 
-T25: la estrategia de lectura usa REPEATABLE READ y bloqueo de materias para observar configuración, saldo y solicitudes en una misma lectura. Cubre umbrales, configuración válida, prioridad de solicitudes, permisos, aislamiento y lectura sin efectos. La evidencia Playwright específica se mantiene en T28.
+T25: la estrategia de lectura usa REPEATABLE READ sin bloqueo de materias para observar configuración, saldo y solicitudes en una misma lectura. Cubre umbrales, configuración válida, prioridad de solicitudes, permisos, aislamiento y lectura sin efectos. La evidencia Playwright específica se mantiene en T28.
