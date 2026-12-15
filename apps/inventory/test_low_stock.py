@@ -23,7 +23,7 @@ class LowStockReportTests(TestCase):
     def movement(self, quantity, ref):
         return record_movement(organization=self.org, material=self.water, actor=self.responsable, quantity=Decimal(quantity), movement_type=InventoryMovement.MovementType.IN if Decimal(quantity) > 0 else InventoryMovement.MovementType.OUT, source_reference=ref)
     def read(self):
-        self.client.login(username=self.responsable.username, password="password")
+        self.client.login(username=self.responsable.username, password="demo-pass-12345")
         return self.client.get(self.url())
     def test_thresholds_zero_999999_equal_and_above(self):
         self.configure(); self.assertContains(self.read(), self.water.name)
@@ -46,8 +46,8 @@ class LowStockReportTests(TestCase):
     def test_read_only_permissions_isolation_and_persisted_foreign_data(self):
         self.configure(); before=(InventoryMovement.objects.count(), ReplenishmentRequest.objects.count(), stock_balance(organization=self.org, material=self.water))
         self.assertEqual(self.read().status_code, 200)
-        self.client.login(username=self.bartender.username, password="password"); self.assertEqual(self.client.get(self.url()).status_code, 403)
-        self.client.login(username=self.responsable.username, password="password"); self.assertEqual(self.client.get(reverse("inventory:low_stock_report", args=[self.other_org.pk])).status_code, 404)
+        self.client.login(username=self.bartender.username, password="demo-pass-12345"); self.assertEqual(self.client.get(self.url()).status_code, 403)
+        self.client.login(username=self.responsable.username, password="demo-pass-12345"); self.assertEqual(self.client.get(reverse("inventory:low_stock_report", args=[self.other_org.pk])).status_code, 404)
         self.assertEqual(before,(InventoryMovement.objects.count(), ReplenishmentRequest.objects.count(), stock_balance(organization=self.org, material=self.water)))
 
 class LowStockConsistencyTests(TransactionTestCase):
