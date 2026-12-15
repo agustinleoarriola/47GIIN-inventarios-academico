@@ -3,7 +3,8 @@ from uuid import uuid4
 from django.test import TransactionTestCase
 from django.urls import reverse
 from apps.access.models import OrganizationMembership
-from apps.catalog.models import CommercialPresentation, RawMaterial\nfrom apps.units.models import Unit
+from apps.catalog.models import CommercialPresentation, RawMaterial
+from apps.units.models import Unit
 from apps.inventory.models import InventoryMovement
 from apps.inventory.services import record_movement, stock_balance
 from apps.preparations.services import register_preparation
