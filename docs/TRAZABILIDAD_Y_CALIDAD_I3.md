@@ -101,8 +101,30 @@ La tarea compartida se estima una sola vez (3 h). Véanse las [evidencias T21](R
 
 ## T23 · HU-I3-03
 
-PT-I3-08 y PT-I3-09 incorporan la consulta del historial y la revisión explícita del déficit adicional sin duplicar cantidades aprobadas. PT-I3-12 cubre el acceso por perfil y organización en las rutas de revisión. PT-I3-13 permite seguir consumo, movimiento, solicitud y decisión sobre la alerta. La aceptación independiente del incremento está pendiente. [Pruebas y evidencias](RESULTADOS_T23.md).\n\n## T24 · Informe de movimientos\n\nPB-015 y PB-037: consulta por materia prima y período con límites inclusivos, signos, unidades, origen, orden descendente, autorización por perfil y aislamiento organizativo. Cobertura de filtros, fechas límite, entradas inválidas y lectura sin efectos en la PR #44.\n\n\n## T24 · Informe de movimientos\n\nPB-015/PB-037: consulta histórica filtrable por materia y período, fechas inclusivas Europe/Madrid, signos, unidad, tipo, referencia y orden descendente. Cobertura de límites, fechas inválidas, aislamiento, perfiles y consulta sin efectos.\n
+PT-I3-08 y PT-I3-09 incorporan la consulta del historial y la revisión explícita del déficit adicional sin duplicar cantidades aprobadas. PT-I3-12 cubre el acceso por perfil y organización en las rutas de revisión. PT-I3-13 permite seguir consumo, movimiento, solicitud y decisión sobre la alerta. La aceptación independiente del incremento está pendiente. [Pruebas y evidencias](RESULTADOS_T23.md).
+
+## T24 · Informe de movimientos
+
+PB-015 y PB-037: consulta por materia prima y período con límites inclusivos, signos, unidades, origen, orden descendente, autorización por perfil y aislamiento organizativo. Cobertura de filtros, fechas límite, entradas inválidas y lectura sin efectos en la PR #44.
+
+
+## T24 · Informe de movimientos
+
+PB-015/PB-037: consulta histórica filtrable por materia y período, fechas inclusivas Europe/Madrid, signos, unidad, tipo, referencia y orden descendente. Cobertura de límites, fechas inválidas, aislamiento, perfiles y consulta sin efectos.
+
 
 T24 validación final: cantidades localizadas, libro inmutable, aislamiento 404 y movimientos externos excluidos por organización. Se amplían pruebas de límites, permisos, fechas y consulta sin efectos.
 
-\nT24 final: 178 pruebas PostgreSQL y regresión visual CI satisfactorias sobre 122b7c3. SonarCloud: Quality Gate aprobado, cero Security Hotspots y una incidencia nueva no detallada por el conector, registrada como pendiente de mantenibilidad. La evidencia Playwright disponible es I1; queda pendiente una captura específica del informe T24.\n
+
+T24 final: 178 pruebas PostgreSQL y regresión visual CI satisfactorias sobre 122b7c3. SonarCloud: Quality Gate aprobado, cero Security Hotspots y una incidencia nueva no detallada por el conector, registrada como pendiente de mantenibilidad. La evidencia Playwright disponible es I1; queda pendiente una captura específica del informe T24.
+
+
+## T25 · Informe de stock bajo
+
+PB-038/PB-015: consulta de materias activas configuradas cuyo saldo derivado es estrictamente inferior al mínimo, con solicitud relacionada sin duplicados, permisos e aislamiento. Casos integrales pendientes de validación CI.
+
+
+T25: la estrategia de lectura usa REPEATABLE READ sin bloqueo de materias para observar configuración, saldo y solicitudes en una misma lectura. Cubre umbrales, configuración válida, prioridad de solicitudes, permisos, aislamiento y lectura sin efectos. La evidencia Playwright específica se mantiene en T28.
+
+
+T25 cerrada con aceptación independiente, 185/185 pruebas PostgreSQL 17.12, check y migraciones satisfactorios, regresión visual y SonarCloud aprobado. La prueba de conexiones independientes verifica aislamiento PostgreSQL, no concurrencia del endpoint. Prueba concurrente del informe y Playwright específico permanecen en T28.
