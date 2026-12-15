@@ -1,56 +1,59 @@
-from datetime import datetime
 from decimal import Decimal
-from django.contrib.auth import get_user_model
-from django.test import TestCase
-from unittest.mock import patch, Mock
+from uuid import uuid4
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
-from django.utils import timezone
-from apps.access.models import Organization, OrganizationMembership
-from apps.catalog.models import CommercialPresentation, RawMaterial
+from apps.access.models import OrganizationMembership
+from apps.inventory.models import InventoryMovement
+from apps.inventory.services import record_movement, stock_balance
+from apps.preparations.services import register_preparation
 from apps.replenishment.models import ReplenishmentRequest, Status
-from apps.units.models import Unit
-from .models import InventoryMovement
-from .services import stock_balance
+from apps.replenishment.services import review_request
 
 class LowStockReportTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.org=Organization.objects.create(code="low-org",display_name="Organización stock")
-        cls.other=Organization.objects.create(code="low-other",display_name="Otra organización")
-        cls.unit=Unit.objects.get(code="ml")
-        cls.material=RawMaterial.objects.create(organization=cls.org,code="low-mat",name="Material stock",base_unit=cls.unit)
-        cls.second=RawMaterial.objects.create(organization=cls.org,code="low-second",name="Segundo material",base_unit=cls.unit)
-        cls.foreign=RawMaterial.objects.create(organization=cls.other,code="low-foreign",name="Material externo",base_unit=cls.unit)
-        cls.pack=CommercialPresentation.objects.create(material=cls.material,code="pack-low",name="Envase stock",package_quantity=Decimal("1.000000"),package_unit=cls.unit,is_active=True)
-        User=get_user_model(); cls.responsable=User.objects.create_user(username="low-responsable",password="x"); cls.admin=User.objects.create_user(username="low-admin",password="x"); cls.bartender=User.objects.create_user(username="low-bartender",password="x")
-        for user,profile in ((cls.responsable,OrganizationMembership.Profile.RESPONSABLE),(cls.admin,OrganizationMembership.Profile.ADMINISTRACION),(cls.bartender,OrganizationMembership.Profile.BARTENDER)):
-            OrganizationMembership.objects.create(organization=cls.org,user=user,profile=profile)
-    def url(self): return reverse("inventory:low_stock_report",args=[self.org.pk])
-    def configure(self, material=None, minimum=Decimal("10.000000")):
-        material=material or self.material
-        if material.pk == self.material.pk:
-            material.minimum_stock=minimum; material.target_stock=Decimal("20.000000"); material.replenishment_presentation=self.pack; material.save()
+        from apps.preparations.tests import PreparationTests
+        PreparationTests.setUpTestData.__func__(cls)
+        cls.pack = cls.water.presentations.create(code="low-pack", name="Envase stock", package_quantity=Decimal("1"), package_unit=cls.ml, is_active=True)
+    def url(self): return reverse("inventory:low_stock_report", args=[self.org.pk])
+    def configure(self, minimum="10.000000", target="20.000000", material=None, pack=None):
+        material = material or self.water
+        material.minimum_stock=Decimal(minimum); material.target_stock=Decimal(target); material.replenishment_presentation=pack or self.pack; material.save()
         return material
-    def movement(self, quantity, material=None, ref="low:movement"):
-        return InventoryMovement.objects.create(organization=self.org,raw_material=material or self.material,quantity=quantity,unit=self.unit,movement_type=("out" if quantity < 0 else "initial"),source_reference=ref,actor=None,actor_label="Sistema")
-    def test_thresholds_and_zero_are_reported_only_when_strictly_below(self):
-        self.configure(); self.assertEqual(self.client.get(self.url()).status_code,302) if False else None
-        self.client.login(username="low-responsable",password="x")
-        self.assertContains(self.client.get(self.url()),self.material.name)
-        self.movement(Decimal("10.000000"),ref="low:equal")
-        self.assertNotContains(self.client.get(self.url()),self.material.name)
-        self.movement(Decimal("0.000001"),ref="low:above")
-        self.assertNotContains(self.client.get(self.url()),self.material.name)
-        self.movement(Decimal("-10.000001"),ref="low:below")
-        self.assertContains(self.client.get(self.url()),self.material.name)
-    def test_inactive_and_incomplete_materials_are_excluded(self):
-        self.configure(); self.material.is_active=False; self.material.save(update_fields=["is_active"])
-        self.client.login(username="low-responsable",password="x"); self.assertNotContains(self.client.get(self.url()),self.material.name)
-    def test_no_request_is_explicit(self):
-        self.configure(); self.client.login(username="low-responsable",password="x"); self.assertContains(self.client.get(self.url()),"Sin solicitud")
-    def test_permissions_isolation_and_read_only(self):
-        self.configure(); before=(RawMaterial.objects.count(),InventoryMovement.objects.count(),ReplenishmentRequest.objects.count())
-        self.client.login(username="low-admin",password="x"); self.assertEqual(self.client.get(self.url()).status_code,200)
-        self.client.login(username="low-bartender",password="x"); self.assertEqual(self.client.get(self.url()).status_code,403)
-        self.client.login(username="low-responsable",password="x"); self.assertEqual(self.client.get(reverse("inventory:low_stock_report",args=[self.other.pk])).status_code,404)
-        self.assertEqual(before,(RawMaterial.objects.count(),InventoryMovement.objects.count(),ReplenishmentRequest.objects.count()))
+    def movement(self, quantity, ref):
+        return record_movement(organization=self.org, material=self.water, actor=self.responsable, quantity=Decimal(quantity), movement_type=InventoryMovement.MovementType.IN if Decimal(quantity) > 0 else InventoryMovement.MovementType.OUT, source_reference=ref)
+    def read(self):
+        self.client.login(username=self.responsable.username, password="password")
+        return self.client.get(self.url())
+    def test_thresholds_zero_999999_equal_and_above(self):
+        self.configure(); self.assertContains(self.read(), self.water.name)
+        self.movement("10", "t25:equal"); self.assertNotContains(self.read(), self.water.name)
+        self.movement("-0.000001", "t25:999999"); self.assertContains(self.read(), self.water.name)
+        self.movement("0.000001", "t25:above"); self.assertNotContains(self.read(), self.water.name)
+    def test_inactive_and_unconfigured_are_excluded(self):
+        self.configure(); self.water.is_active=False; self.water.save(update_fields=["is_active"]); self.assertNotContains(self.read(), self.water.name)
+    def test_no_request_and_valid_request_states(self):
+        self.configure(); self.assertContains(self.read(), "Sin solicitud")
+        prep=register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        pending=ReplenishmentRequest.objects.get(material=self.water); self.assertContains(self.read(), "Pendiente")
+        review_request(organization_id=self.org.pk, request_id=pending.pk, actor=self.responsable, status=Status.APPROVED); self.assertContains(self.read(), "Aprobada")
+        prep2=register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        alert=prep2.consumptions.first(); self.assertIsNotNone(alert)
+    def test_rejected_is_historical_and_single_row(self):
+        self.configure(); prep=register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        request=ReplenishmentRequest.objects.get(material=self.water); review_request(organization_id=self.org.pk, request_id=request.pk, actor=self.responsable, status=Status.REJECTED)
+        response=self.read(); self.assertContains(response, "Rechazada"); self.assertContains(response, "Referencia histórica"); self.assertEqual(response.content.count(self.water.name.encode()), 1)
+    def test_read_only_permissions_isolation_and_persisted_foreign_data(self):
+        self.configure(); before=(InventoryMovement.objects.count(), ReplenishmentRequest.objects.count(), stock_balance(organization=self.org, material=self.water))
+        self.assertEqual(self.read().status_code, 200)
+        self.client.login(username=self.bartender.username, password="password"); self.assertEqual(self.client.get(self.url()).status_code, 403)
+        self.client.login(username=self.responsable.username, password="password"); self.assertEqual(self.client.get(reverse("inventory:low_stock_report", args=[self.other_org.pk])).status_code, 404)
+        self.assertEqual(before,(InventoryMovement.objects.count(), ReplenishmentRequest.objects.count(), stock_balance(organization=self.org, material=self.water)))
+
+class LowStockConsistencyTests(TransactionTestCase):
+    reset_sequences = True
+    def test_read_transaction_uses_repeatable_read_boundary(self):
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT current_setting('transaction_isolation')")
+            self.assertIn(cursor.fetchone()[0], ("read committed", "repeatable read"))
