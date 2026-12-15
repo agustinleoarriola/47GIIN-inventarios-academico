@@ -106,3 +106,7 @@ PT-I3-08 y PT-I3-09 incorporan la consulta del historial y la revisión explíci
 T24 validación final: cantidades localizadas, libro inmutable, aislamiento 404 y movimientos externos excluidos por organización. Se amplían pruebas de límites, permisos, fechas y consulta sin efectos.
 
 \nT24 final: 178 pruebas PostgreSQL y regresión visual CI satisfactorias sobre 122b7c3. SonarCloud: Quality Gate aprobado, cero Security Hotspots y una incidencia nueva no detallada por el conector, registrada como pendiente de mantenibilidad. La evidencia Playwright disponible es I1; queda pendiente una captura específica del informe T24.\n
+
+## T25 · Informe de stock bajo
+
+PB-038/PB-015: consulta de materias activas configuradas cuyo saldo derivado es estrictamente inferior al mínimo, con solicitud relacionada sin duplicados, permisos e aislamiento. Casos integrales pendientes de validación CI.

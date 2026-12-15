@@ -71,3 +71,31 @@ def movement_report(request, organization_id):
         "organization": member.organization, "materials": materials, "selected": selected,
         "desde": start_value, "hasta": end_value, "movements": rows.order_by("-occurred_at", "-pk"), "errors": [],
     })
+\nfrom django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import render
+from django.views.decorators.http import require_safe
+from apps.access.authorization import membership_for_organization, require_profile
+from apps.access.models import OrganizationMembership
+from apps.catalog.models import RawMaterial
+from apps.replenishment.models import ReplenishmentRequest, Status
+from .services import stock_balance
+
+READ_PROFILES = (OrganizationMembership.Profile.RESPONSABLE, OrganizationMembership.Profile.ADMINISTRACION)
+
+@login_required
+@require_safe
+def low_stock_report(request, organization_id):
+    member = membership_for_organization(request, organization_id)
+    require_profile(member, *READ_PROFILES)
+    rows = []
+    for material in RawMaterial.objects.filter(organization=member.organization, is_active=True).select_related("base_unit").order_by("name", "pk"):
+        if material.replenishment_status != "Configurada":
+            continue
+        balance = stock_balance(organization=member.organization, material=material)
+        if balance >= material.minimum_stock:
+            continue
+        related = ReplenishmentRequest.objects.filter(organization=member.organization, material=material).order_by("-created_at", "-pk")
+        request = next((related.filter(status=status).first() for status in (Status.PENDING, Status.APPROVED, Status.REJECTED) if related.filter(status=status).exists()), None)
+        rows.append({"material": material, "balance": balance, "request": request})
+    return render(request, "inventory/low_stock_report.html", {"organization": member.organization, "rows": rows})
