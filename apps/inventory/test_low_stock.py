@@ -1,12 +1,13 @@
 from decimal import Decimal
 from uuid import uuid4
-from django.test import TestCase, TransactionTestCase
+from django.test import TransactionTestCase
 from django.urls import reverse
+from apps.access.models import OrganizationMembership
 from apps.catalog.models import CommercialPresentation, RawMaterial
 from apps.inventory.models import InventoryMovement
 from apps.inventory.services import record_movement, stock_balance
 from apps.preparations.services import register_preparation
-from apps.replenishment.models import ReplenishmentAlert, ReplenishmentRequest, Status
+from apps.replenishment.models import ReplenishmentAlert, ReplenishmentRequest, RequestEvent, Status
 from apps.replenishment.services import create_request, review_request
 
 class LowStockFixtureMixin:
@@ -20,42 +21,49 @@ class LowStockFixtureMixin:
         from django.contrib.auth import get_user_model
         cls.admin=get_user_model().objects.create_user(username="low-admin",password="demo-pass-12345")
         OrganizationMembership.objects.create(organization=cls.org,user=cls.admin,profile=OrganizationMembership.Profile.ADMINISTRACION)
+    def _fixture_teardown(self):
+        from django.db import connection
+        if not connection.settings_dict["NAME"].startswith("test_"):
+            raise RuntimeError("La limpieza transaccional solo puede ejecutarse en una base test_*.")
+        tables=(("replenishment_replenishmentrequest","request_no_truncate"),("replenishment_requestevent","event_no_truncate"),("inventory_inventorymovement","inventory_movement_immutable","inventory_movement_no_truncate"),("preparations_preparation","preparation_immutable","preparation_no_truncate"),("preparations_preparationconsumption","preparation_consumption_immutable","preparation_consumption_no_truncate"))
+        try:
+            with connection.cursor() as cursor:
+                for table,*triggers in tables:
+                    for trigger in triggers: cursor.execute(f"ALTER TABLE {table} DISABLE TRIGGER {trigger}")
+            super()._fixture_teardown()
+        finally:
+            with connection.cursor() as cursor:
+                for table,*triggers in tables:
+                    for trigger in triggers: cursor.execute(f"ALTER TABLE {table} ENABLE TRIGGER {trigger}")
+    def setUp(self): self.setUpTestData()
     def url(self): return reverse("inventory:low_stock_report",args=[self.org.pk])
     def configure(self,minimum="10.000000",target="20.000000",material=None,pack=None):
         material=material or self.water; material.minimum_stock=Decimal(minimum); material.target_stock=Decimal(target); material.replenishment_presentation=pack or (self.boundary_pack if material.pk == self.boundary.pk else self.pack); material.save(); return material
     def movement(self,quantity,ref,material=None):
         quantity=Decimal(quantity); return record_movement(organization=self.org,material=material or self.boundary,actor=self.responsable,quantity=quantity,movement_type=InventoryMovement.MovementType.IN if quantity > 0 else InventoryMovement.MovementType.OUT,source_reference=ref)
-    def read(self):
-        self.client.login(username=self.responsable.username,password="demo-pass-12345"); return self.client.get(self.url())
+    def read_as(self,user=None):
+        user=user or self.responsable; self.client.login(username=user.username,password="demo-pass-12345"); return self.client.get(self.url())
 
-class LowStockReportTests(LowStockFixtureMixin,TestCase):
+class LowStockReportTests(LowStockFixtureMixin,TransactionTestCase):
+    reset_sequences=True
     def test_exact_threshold_boundaries(self):
-        self.configure(material=self.boundary); self.assertContains(self.read(),self.boundary.name); self.movement("9.999999","t25:999999"); self.assertContains(self.read(),self.boundary.name)
+        self.configure(material=self.boundary); self.assertContains(self.read_as(),self.boundary.name); self.movement("9.999999","t25:999999"); self.assertContains(self.read_as(),self.boundary.name)
     def test_equal_and_above_thresholds(self):
-        self.configure(material=self.boundary); self.movement("10.000000","t25:equal"); self.assertNotContains(self.read(),self.boundary.name); self.movement("0.000001","t25:above"); self.assertNotContains(self.read(),self.boundary.name)
+        self.configure(material=self.boundary); self.movement("10.000000","t25:equal"); self.assertNotContains(self.read_as(),self.boundary.name); self.movement("0.000001","t25:above"); self.assertNotContains(self.read_as(),self.boundary.name)
     def test_zero_and_suspended_are_excluded(self):
-        self.configure(material=self.boundary); self.assertContains(self.read(),self.boundary.name); self.boundary.is_active=False; self.boundary.save(update_fields=["is_active"]); self.assertNotContains(self.read(),self.boundary.name)
+        self.configure(material=self.boundary); self.assertContains(self.read_as(),self.boundary.name); self.boundary_pack.is_active=False; self.boundary_pack.save(update_fields=["is_active"]); self.assertNotContains(self.read_as(),self.boundary.name); self.boundary_pack.is_active=True; self.boundary_pack.save(update_fields=["is_active"]); self.boundary.is_active=False; self.boundary.save(update_fields=["is_active"]); self.assertNotContains(self.read_as(),self.boundary.name)
     def test_no_request_and_request_priority(self):
-        self.configure(minimum="4500",target="5000"); self.assertNotContains(self.read(),self.water.name)
-        prep=register_preparation(organization=self.org,actor=self.bartender,recipe_id=self.recipe.pk,produced_quantity=1,idempotency_key=uuid4())
-        pending=ReplenishmentRequest.objects.get(material=self.water); self.assertContains(self.read(),"Pendiente")
-        review_request(organization_id=self.org.pk,request_id=pending.pk,actor=self.responsable,status=Status.APPROVED); self.assertContains(self.read(),"Aprobada")
-        source=prep.consumptions.get(material=self.water); rejected=create_request(organization_id=self.org.pk,material_id=self.water.pk,presentation_id=self.pack.pk,quantity=Decimal("1"),consumption_id=source.pk,actor=self.responsable); review_request(organization_id=self.org.pk,request_id=rejected.pk,actor=self.responsable,status=Status.REJECTED)
-        response=self.read(); self.assertContains(response,"Aprobada"); self.assertNotContains(response,"Referencia histórica")
+        self.configure(minimum="4500",target="5000"); self.assertNotContains(self.read_as(),self.water.name); prep=register_preparation(organization=self.org,actor=self.bartender,recipe_id=self.recipe.pk,produced_quantity=1,idempotency_key=uuid4()); pending=ReplenishmentRequest.objects.get(material=self.water); self.assertContains(self.read_as(),"Pendiente"); review_request(organization_id=self.org.pk,request_id=pending.pk,actor=self.responsable,status=Status.APPROVED); source=prep.consumptions.get(material=self.water); rejected=create_request(organization_id=self.org.pk,material_id=self.water.pk,presentation_id=self.pack.pk,quantity=Decimal("1"),consumption_id=source.pk,actor=self.responsable); review_request(organization_id=self.org.pk,request_id=rejected.pk,actor=self.responsable,status=Status.REJECTED); response=self.read_as(); self.assertContains(response,"Aprobada"); self.assertNotContains(response,"Referencia histórica")
     def test_rejected_is_historical_and_single_row(self):
-        self.configure(minimum="4500",target="5000"); prep=register_preparation(organization=self.org,actor=self.bartender,recipe_id=self.recipe.pk,produced_quantity=1,idempotency_key=uuid4()); request=ReplenishmentRequest.objects.get(material=self.water); review_request(organization_id=self.org.pk,request_id=request.pk,actor=self.responsable,status=Status.REJECTED); response=self.read(); self.assertContains(response,"Rechazada"); self.assertContains(response,"Referencia histórica"); self.assertEqual(response.content.count(self.water.name.encode()),1)
+        self.configure(minimum="4500",target="5000"); register_preparation(organization=self.org,actor=self.bartender,recipe_id=self.recipe.pk,produced_quantity=1,idempotency_key=uuid4()); request=ReplenishmentRequest.objects.get(material=self.water); review_request(organization_id=self.org.pk,request_id=request.pk,actor=self.responsable,status=Status.REJECTED); response=self.read_as(); self.assertContains(response,"Rechazada"); self.assertContains(response,"Referencia histórica"); self.assertEqual(response.content.count(self.water.name.encode()),1)
     def test_administration_external_exclusion_and_read_only(self):
-        self.configure(material=self.boundary); foreign_pack=CommercialPresentation.objects.create(material=self.foreign_material,code="foreign-pack",name="Envase externo",package_quantity=Decimal("1"),package_unit=self.ml,is_active=True); self.foreign_material.minimum_stock=Decimal("10"); self.foreign_material.target_stock=Decimal("20"); self.foreign_material.replenishment_presentation=foreign_pack; self.foreign_material.save(); InventoryMovement.objects.create(organization=self.other_org,raw_material=self.foreign_material,quantity=Decimal("1"),unit=self.ml,movement_type="initial",source_reference="t14-initial:foreign-low",actor=None,actor_label="Sistema")
-        before=(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),ReplenishmentAlert.objects.count(),stock_balance(organization=self.org,material=self.boundary)); self.client.login(username=self.responsable.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.url()).status_code,200); self.client.login(username=self.admin.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.url()).status_code,200); self.client.login(username=self.bartender.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.url()).status_code,403); self.assertEqual(self.client.get(reverse("inventory:low_stock_report",args=[self.other_org.pk])).status_code,404); self.assertEqual(before,(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),ReplenishmentAlert.objects.count(),stock_balance(organization=self.org,material=self.boundary)))
+        self.configure(material=self.boundary); foreign_pack=CommercialPresentation.objects.create(material=self.foreign_material,code="foreign-pack",name="Envase externo",package_quantity=Decimal("1"),package_unit=self.ml,is_active=True); self.foreign_material.minimum_stock=Decimal("10"); self.foreign_material.target_stock=Decimal("20"); self.foreign_material.replenishment_presentation=foreign_pack; self.foreign_material.save(); InventoryMovement.objects.create(organization=self.other_org,raw_material=self.foreign_material,quantity=Decimal("1"),unit=self.ml,movement_type="initial",source_reference="t14-initial:foreign-low",actor=None,actor_label="Sistema"); before=(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),RequestEvent.objects.count(),ReplenishmentAlert.objects.count(),stock_balance(organization=self.org,material=self.boundary)); response=self.read_as(); self.assertEqual(response.status_code,200); self.assertNotContains(response,self.foreign_material.name); self.assertEqual(self.read_as(self.admin).status_code,200); self.client.login(username=self.bartender.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.url()).status_code,403); self.client.login(username=self.responsable.username,password="demo-pass-12345"); self.assertEqual(self.client.get(reverse("inventory:low_stock_report",args=[self.other_org.pk])).status_code,404); self.assertEqual(before,(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),RequestEvent.objects.count(),ReplenishmentAlert.objects.count(),stock_balance(organization=self.org,material=self.boundary)))
 
 class LowStockConsistencyTests(LowStockFixtureMixin,TransactionTestCase):
     reset_sequences=True
-    def setUp(self): self.setUpTestData()
     def test_two_connections_keep_snapshot_consistent(self):
         from django.db import connection
-        self.configure(material=self.boundary); params=connection.get_connection_params(); first=connection.Database.connect(**params); second=connection.Database.connect(**params); reference="t25:concurrent";
+        self.configure(material=self.boundary); params=connection.get_connection_params(); first=connection.Database.connect(**params); second=connection.Database.connect(**params); reference="t25:concurrent"
         try:
-            first.execute("BEGIN ISOLATION LEVEL REPEATABLE READ"); before=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]
-            second.execute("BEGIN"); second.execute("INSERT INTO inventory_inventorymovement (organization_id,raw_material_id,quantity,unit_id,movement_type,occurred_at,actor_id,actor_label,source_reference) VALUES (%s,%s,%s,%s,%s,NOW(),NULL,%s,%s)",(self.org.pk,self.boundary.pk,Decimal("1"),self.ml.pk,"initial","Sistema",reference)); second.commit(); after=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]; self.assertEqual(after,before); first.rollback()
-        finally:
-            first.close(); second.close()
+            first.execute("BEGIN ISOLATION LEVEL REPEATABLE READ"); before=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]; second.execute("BEGIN"); second.execute("INSERT INTO inventory_inventorymovement (organization_id,raw_material_id,quantity,unit_id,movement_type,occurred_at,actor_id,actor_label,source_reference) VALUES (%s,%s,%s,%s,%s,NOW(),NULL,%s,%s)",(self.org.pk,self.boundary.pk,Decimal("1"),self.ml.pk,"initial","Sistema",reference)); second.commit(); after=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]; self.assertEqual(after,before); first.rollback()
+        finally: first.close(); second.close()
