@@ -3,12 +3,14 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import connection, transaction
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from apps.access.authorization import membership_for_organization, require_profile
 from apps.access.models import OrganizationMembership
 from apps.catalog.models import RawMaterial
+from apps.replenishment.models import ReplenishmentRequest, Status
 from .models import InventoryMovement
 
 READ_PROFILES = (OrganizationMembership.Profile.RESPONSABLE, OrganizationMembership.Profile.ADMINISTRACION)
@@ -72,17 +74,6 @@ def movement_report(request, organization_id):
         "desde": start_value, "hasta": end_value, "movements": rows.order_by("-occurred_at", "-pk"), "errors": [],
     })
 
-from django.contrib.auth.decorators import login_required
-from django.db import connection, transaction
-from django.shortcuts import render
-from django.views.decorators.http import require_safe
-from apps.access.authorization import membership_for_organization, require_profile
-from apps.access.models import OrganizationMembership
-from apps.catalog.models import RawMaterial
-from apps.replenishment.models import ReplenishmentRequest, Status
-from .services import stock_balance
-
-READ_PROFILES = (OrganizationMembership.Profile.RESPONSABLE, OrganizationMembership.Profile.ADMINISTRACION)
 
 @login_required
 @require_safe
@@ -102,12 +93,12 @@ def low_stock_report(request, organization_id):
             balance = stock_balance(organization=member.organization, material=material)
             if balance >= material.minimum_stock:
                 continue
-            request = None
+            related = None
             for status in (Status.PENDING, Status.APPROVED, Status.REJECTED):
-                request = ReplenishmentRequest.objects.filter(
+                related = ReplenishmentRequest.objects.filter(
                     organization=member.organization, material=material, status=status
                 ).order_by("-created_at", "-pk").first()
-                if request:
+                if related:
                     break
-            rows.append({"material": material, "balance": balance, "request": request})
+            rows.append({"material": material, "balance": balance, "request": related})
     return render(request, "inventory/low_stock_report.html", {"organization": member.organization, "rows": rows})
