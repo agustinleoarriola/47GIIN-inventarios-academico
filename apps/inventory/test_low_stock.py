@@ -16,7 +16,7 @@ class LowStockFixtureMixin:
         PreparationTests.setUpTestData.__func__(cls)
         cls.pack=cls.water.presentations.create(code="low-pack",name="Envase stock",package_quantity=Decimal("1"),package_unit=cls.ml,is_active=True)
         cls.boundary=RawMaterial.objects.create(organization=cls.org,code="low-boundary",name="Materia frontera",base_unit=cls.ml)
-        cls.boundary_pack=CommercialPresentation.objects.create(material=cls.boundary,code="boundary-pack",name="Envase frontera",package_quantity=Decimal("1"),package_unit=cls.ml,is_active=True)
+        cls.boundary_pack=CommercialPresentation.objects.create(material=cls.boundary,code="boundary-pack",name="Envase frontera",package_quantity=Decimal("1"),package_unit=cls.ml,is_active=True)\n        from django.contrib.auth import get_user_model\n        cls.admin=get_user_model().objects.create_user(username="low-admin",password="demo-pass-12345")\n        OrganizationMembership.objects.create(organization=cls.org,user=cls.admin,profile=OrganizationMembership.Profile.ADMINISTRACION)
     def url(self): return reverse("inventory:low_stock_report",args=[self.org.pk])
     def configure(self,minimum="10.000000",target="20.000000",material=None,pack=None):
         material=material or self.water; material.minimum_stock=Decimal(minimum); material.target_stock=Decimal(target); material.replenishment_presentation=pack or (self.boundary_pack if material.pk == self.boundary.pk else self.pack); material.save(); return material
