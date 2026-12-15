@@ -70,3 +70,23 @@ class LowStockConsistencyTests(LowStockFixtureMixin,TransactionTestCase):
         try:
             first.execute("BEGIN ISOLATION LEVEL REPEATABLE READ"); before=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]; second.execute("BEGIN"); second.execute("INSERT INTO inventory_inventorymovement (organization_id,raw_material_id,quantity,unit_id,movement_type,occurred_at,actor_id,actor_label,source_reference) VALUES (%s,%s,%s,%s,%s,NOW(),NULL,%s,%s)",(self.org.pk,self.boundary.pk,Decimal("1"),self.ml.pk,"initial","Sistema",reference)); second.commit(); after=first.execute("SELECT COUNT(*) FROM inventory_inventorymovement WHERE raw_material_id=%s",(self.boundary.pk,)).fetchone()[0]; self.assertEqual(after,before); first.rollback()
         finally: first.close(); second.close()
+
+
+class InventoryIndicatorTests(LowStockFixtureMixin, TransactionTestCase):
+    reset_sequences = True
+    def indicator_url(self): return reverse("inventory:inventory_indicator", args=[self.org.pk])
+    def test_zero_and_positive_count_match_report(self):
+        self.client.login(username=self.responsable.username, password="demo-pass-12345")
+        zero=self.client.get(self.indicator_url()); self.assertContains(zero,"<output>0</output>",html=True)
+        self.configure(material=self.boundary); report=self.client.get(self.url()); indicator=self.client.get(self.indicator_url())
+        self.assertContains(indicator,"<output>1</output>",html=True)
+        self.assertEqual(indicator.context["count"],len(report.context["rows"]))
+    def test_threshold_inactive_permissions_isolation_and_read_only(self):
+        self.configure(material=self.boundary); self.movement("10.000000","t26:equal"); self.client.login(username=self.responsable.username,password="demo-pass-12345"); self.assertContains(self.client.get(self.indicator_url()),"<output>0</output>",html=True)
+        self.movement("-10.000001","t26:below"); before=(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),RequestEvent.objects.count(),ReplenishmentAlert.objects.count())
+        self.assertContains(self.client.get(self.indicator_url()),"<output>1</output>",html=True)
+        self.boundary.is_active=False; self.boundary.save(update_fields=["is_active"]); self.assertContains(self.client.get(self.indicator_url()),"<output>0</output>",html=True)
+        self.client.login(username=self.admin.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.indicator_url()).status_code,200)
+        self.client.login(username=self.bartender.username,password="demo-pass-12345"); self.assertEqual(self.client.get(self.indicator_url()).status_code,403)
+        self.client.login(username=self.responsable.username,password="demo-pass-12345"); self.assertEqual(self.client.get(reverse("inventory:inventory_indicator",args=[self.other_org.pk])).status_code,404)
+        self.assertEqual(before,(InventoryMovement.objects.count(),ReplenishmentRequest.objects.count(),RequestEvent.objects.count(),ReplenishmentAlert.objects.count()))
