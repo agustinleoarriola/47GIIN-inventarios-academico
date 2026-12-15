@@ -48,7 +48,7 @@ class MovementReportTests(TestCase):
         self.assertContains(response, "report:first"); self.assertContains(response, "report:last")
         self.assertNotContains(response, "report:next"); self.assertNotContains(response, "report:second")
         self.assertLess(response.content.find(b"report:last"), response.content.find(b"report:first"))
-        self.assertContains(response, "-2.000000"); self.assertContains(response, "ml"); self.assertContains(response, "Salida")
+        self.assertContains(response, "-2,000000"); self.assertContains(response, "ml"); self.assertContains(response, "Salida")\n        self.assertEqual(InventoryMovement.objects.get(source_reference="report:last").quantity, Decimal("-2.000000"))
         self.assertEqual(before, list(InventoryMovement.objects.values_list("source_reference", "quantity")))
         self.assertEqual(balance, stock_balance(organization=self.org, material=self.material))
     def test_invalid_dates_and_inverted_one_day_are_400(self):
@@ -65,4 +65,4 @@ class MovementReportTests(TestCase):
         self.client.login(username="report-bartender", password="x"); self.assertEqual(self.client.get(url).status_code, 403)
     def test_other_organization_is_isolated(self):
         self.client.login(username="report-user", password="x")
-        self.assertEqual(self.client.get(reverse("inventory:movement_report", args=[self.other.pk])).status_code, 403)
+        foreign = InventoryMovement.objects.create(organization=self.other, raw_material=self.foreign, quantity=Decimal("3.000000"), unit=self.unit, movement_type="initial", source_reference="t24:foreign:initial", actor=None, actor_label="Sistema")\n        response = self.client.get(reverse("inventory:movement_report", args=[self.org.pk]))\n        self.assertEqual(response.status_code, 200)\n        self.assertNotContains(response, foreign.source_reference)\n        self.assertEqual(self.client.get(reverse("inventory:movement_report", args=[self.other.pk])).status_code, 404)

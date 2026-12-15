@@ -6,4 +6,4 @@ Objetivo PB-015: consulta de solo lectura del libro histórico por materia prima
 
 Las entradas inválidas o períodos invertidos responden 400. Un identificador inválido o una materia de otra organización responde 403. Responsable y Administración consultan su organización. Bartender y organizaciones ajenas no tienen acceso. Las pruebas comparan movimientos y saldo antes y después de consultar y cubren dos materias, extremos temporales, signos y orden.
 
-La validación CI, Playwright, captura y SonarCloud se registrarán con sus resultados reales tras la ejecución.
+La corrección final cubre la localización española de cantidades, el aislamiento 404 de organizaciones ajenas, movimientos externos excluidos del libro consultado y errores de fecha visibles. Las pruebas y evidencias de CI, Playwright y SonarCloud se añadirán con sus resultados reales.
