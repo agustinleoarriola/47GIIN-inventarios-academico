@@ -31,7 +31,7 @@ class LowStockReportTests(TestCase):
             material.minimum_stock=minimum; material.target_stock=Decimal("20.000000"); material.replenishment_presentation=self.pack; material.save()
         return material
     def movement(self, quantity, material=None, ref="low:movement"):
-        return InventoryMovement.objects.create(organization=self.org,raw_material=material or self.material,quantity=quantity,unit=self.unit,movement_type="initial",source_reference=ref,actor=None,actor_label="Sistema")
+        return InventoryMovement.objects.create(organization=self.org,raw_material=material or self.material,quantity=quantity,unit=self.unit,movement_type=("out" if quantity < 0 else "initial"),source_reference=ref,actor=None,actor_label="Sistema")
     def request(self,status,material=None,created_at=None):
         material=material or self.material; now=created_at or timezone.now(); row=ReplenishmentRequest(organization=self.org,material=material,presentation=self.pack,base_unit=self.unit,package_unit=self.unit,presentation_code=self.pack.code,presentation_name=self.pack.name,package_quantity=Decimal("1.000000"),base_quantity_per_package=Decimal("1.000000"),suggested_quantity=Decimal("5.000000"),status=status,origin_at=now,authorship="system",created_by=None,reviewed_at=None,reviewed_by=None)
         if status != Status.PENDING: row.reviewed_at=now; row.reviewed_by=self.responsable
