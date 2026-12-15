@@ -125,3 +125,6 @@ PB-038/PB-015: consulta de materias activas configuradas cuyo saldo derivado es 
 
 
 T25: la estrategia de lectura usa REPEATABLE READ sin bloqueo de materias para observar configuración, saldo y solicitudes en una misma lectura. Cubre umbrales, configuración válida, prioridad de solicitudes, permisos, aislamiento y lectura sin efectos. La evidencia Playwright específica se mantiene en T28.
+
+
+T25 cerrada con aceptación independiente, 185/185 pruebas PostgreSQL 17.12, check y migraciones satisfactorios, regresión visual y SonarCloud aprobado. La prueba de conexiones independientes verifica aislamiento PostgreSQL, no concurrencia del endpoint. Prueba concurrente del informe y Playwright específico permanecen en T28.
