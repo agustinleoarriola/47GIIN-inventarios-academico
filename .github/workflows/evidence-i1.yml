@@ -57,7 +57,7 @@ jobs:
           .venv/bin/python - <<'PY'
           import subprocess, sys
           from pathlib import Path
-          from playwright.sync_api import sync_playwright
+          from playwright.sync_api import expect, sync_playwright
           output = Path("evidencias-i1")
           output.mkdir()
           seed = subprocess.run([sys.executable, "manage.py", "seed_i1_demo"], capture_output=True, text=True, check=True)
@@ -86,7 +86,7 @@ jobs:
               page.locator("#id_username").fill("usuario_inexistente")
               page.locator("#id_password").fill("invalid-test-input")
               page.get_by_role("button", name="Acceder").click()
-              assert page.get_by_role("alert").is_visible()
+              expect(page.get_by_role("alert")).to_be_visible(timeout=5000)
               shot(page, "02_login_invalido.png")
               page.close()
               for username, prefix in [("i1_responsable","03"),("i1_administracion","05")]:
