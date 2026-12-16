@@ -3,7 +3,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ recipe.name }} — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
-{% include "access/_navigation.html" %}<main id="main-content">
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
   <p><a href="{% url 'recipes:recipe_list' %}">Volver a recetas</a></p>
   <h1>{{ recipe.name }}</h1>
   <dl><dt>Código</dt><dd>{{ recipe.code }}</dd><dt>Organización</dt><dd>{{ recipe.organization.display_name }}</dd><dt>Estado</dt><dd>{% if recipe.is_active %}Activa{% else %}Inactiva (baja lógica){% endif %}</dd></dl>

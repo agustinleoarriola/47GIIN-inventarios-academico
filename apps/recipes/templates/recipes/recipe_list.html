@@ -3,7 +3,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recetas — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
-{% include "access/_navigation.html" %}<main id="main-content">
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
   <p><a href="{% url 'access:protected_test' %}">Volver a la pantalla protegida</a> · <a href="{% url 'catalog:material_list' %}">Materias primas</a></p>
   <h1>Recetas</h1>
   <p>Organización: {{ request.organization_membership.organization.display_name }}</p>

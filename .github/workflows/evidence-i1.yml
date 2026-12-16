@@ -93,6 +93,11 @@ jobs:
                   page = new_page()
                   login(page,username)
                   assert page.get_by_text("Pantalla de prueba protegida").is_visible()
+                  page.get_by_role("link", name="Inicio").click()
+                  page.keyboard.press("Tab")
+                  assert page.locator(".skip-link").evaluate("(node) => node === document.activeElement")
+                  page.keyboard.press("Enter")
+                  assert page.locator("#main-content").evaluate("(node) => node === document.activeElement")
                   shot(page, prefix + "_acceso_" + username + ".png")
                   page.get_by_role("link", name="Catálogo y equivalencias").click()
                   assert page.locator("tbody tr").count() == 2

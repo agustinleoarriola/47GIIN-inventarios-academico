@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
 {% include "access/_navigation.html" %}
-<main id="main-content">
+<main id="main-content" tabindex="-1">
   <p><a href="{% url 'catalog:material_list' %}">Volver al catálogo</a></p>
   <h1>{{ material.name }}</h1>
   <dl>
