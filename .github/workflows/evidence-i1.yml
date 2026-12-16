@@ -99,7 +99,7 @@ jobs:
                   page.evaluate("document.activeElement.blur()")
                   page.keyboard.press("Tab")
                   expect(page.locator(".skip-link")).to_be_focused(timeout=3000)
-                  assert page.locator(".skip-link").evaluate("(el) => { const s = getComputedStyle(el); return el.matches(':focus-visible') && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
+                  assert page.locator(".skip-link").evaluate("(el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.left < innerWidth && r.top < innerHeight && s.backgroundColor === 'rgb(255, 255, 255)' }")
                   page.keyboard.press("Enter")
                   expect(page.locator("#main-content")).to_be_focused(timeout=3000)
                   assert page.locator("#main-content").evaluate("(el) => { const s = getComputedStyle(el); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
