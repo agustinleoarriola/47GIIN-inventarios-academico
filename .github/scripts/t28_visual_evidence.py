@@ -154,7 +154,7 @@ def integrated_flow(browser, credentials, organization, material, presentation):
 
     click_link(manager, "Solicitudes y alertas")
     expect(manager.get_by_text(f"Alerta {alert.pk}")).to_be_visible()
-    expect(manager.get_by_text("Necesidad adicional 700.000000 ml", exact=False)).to_be_visible()
+    expect(manager.get_by_text("Necesidad adicional 700,000000 ml", exact=False)).to_be_visible()
     history = manager.get_by_text(f"Historial de la solicitud {pending.pk}", exact=False)
     history.click()
     expect(manager.locator("details").first).to_contain_text("Aprobada")
@@ -174,7 +174,7 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     joined = " ".join(movement_text)
     if "−70" not in joined and "-70" not in joined:
         raise AssertionError("El informe filtrado no muestra cantidades negativas de consumo.")
-    if "2000" not in joined or "ml" not in joined or "prep:" not in joined:
+    if ("2.000" not in joined and "2000" not in joined) or "ml" not in joined or "prep:" not in joined:
         raise AssertionError("El informe filtrado no muestra saldo inicial, unidad o referencias.")
     expect(manager.locator("thead")).to_contain_text("Fecha")
     expect(manager.locator("thead")).to_contain_text("Tipo")
