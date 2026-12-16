@@ -1,0 +1,9 @@
+[run]
+branch = True
+relative_files = True
+source =
+    apps
+    config
+
+[report]
+show_missing = True

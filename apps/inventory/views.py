@@ -17,6 +17,33 @@ from .services import stock_balance
 READ_PROFILES = (OrganizationMembership.Profile.RESPONSABLE, OrganizationMembership.Profile.ADMINISTRACION)
 REPORT_ZONE = ZoneInfo("Europe/Madrid")
 
+def _parse_report_date(value, label):
+    if not value:
+        return None, []
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date(), []
+    except (TypeError, ValueError, OverflowError):
+        return None, [f"La fecha {label} no es válida."]
+
+
+def _report_period_bounds(start_value, end_value):
+    start_date, start_errors = _parse_report_date(start_value, "inicial")
+    end_date, end_errors = _parse_report_date(end_value, "final")
+    errors = start_errors + end_errors
+    if start_date and end_date and start_date > end_date:
+        errors.append("La fecha inicial no puede ser posterior a la final.")
+    if errors:
+        return None, None, errors
+
+    start = datetime.combine(start_date, time.min, tzinfo=REPORT_ZONE) if start_date else None
+    try:
+        exclusive_end = end_date + timedelta(days=1) if end_date else None
+    except OverflowError:
+        return None, None, ["La fecha final no es válida."]
+    end = datetime.combine(exclusive_end, time.min, tzinfo=REPORT_ZONE) if exclusive_end else None
+    return start, end, []
+
+
 @login_required
 @require_safe
 def movement_report(request, organization_id):
@@ -25,10 +52,12 @@ def movement_report(request, organization_id):
     material_id = request.GET.get("material", "").strip()
     start_value = request.GET.get("desde", "").strip()
     end_value = request.GET.get("hasta", "").strip()
-    errors = []
     materials = RawMaterial.objects.filter(organization=member.organization).order_by("name", "pk")
-    rows = InventoryMovement.objects.filter(organization=member.organization).select_related("raw_material", "unit", "actor")
+    movements = InventoryMovement.objects.filter(
+        organization=member.organization
+    ).select_related("raw_material", "unit", "actor")
     selected = None
+
     if material_id:
         try:
             selected = materials.filter(pk=int(material_id)).first()
@@ -36,44 +65,27 @@ def movement_report(request, organization_id):
             selected = None
         if selected is None:
             raise PermissionDenied
-        rows = rows.filter(raw_material=selected)
-    def boundary(value, label, inclusive_end=False):
-        if not value:
-            return None
-        try:
-            parsed = datetime.strptime(value, "%Y-%m-%d").date()
-            if inclusive_end:
-                parsed += timedelta(days=1)
-            return datetime.combine(parsed, time.min, tzinfo=REPORT_ZONE)
-        except (TypeError, ValueError, OverflowError):
-            errors.append(f"La fecha {label} no es válida.")
-            return None
-    start_date = None
-    end_date = None
-    try:
-        if start_value:
-            start_date = datetime.strptime(start_value, "%Y-%m-%d").date()
-        if end_value:
-            end_date = datetime.strptime(end_value, "%Y-%m-%d").date()
-    except (TypeError, ValueError, OverflowError):
-        errors.append("Una fecha no es válida.")
-    if start_date and end_date and start_date > end_date:
-        errors.append("La fecha inicial no puede ser posterior a la final.")
-    start = boundary(start_value, "inicial") if start_date else None
-    end = boundary(end_value, "final", inclusive_end=True) if end_date else None
+        movements = movements.filter(raw_material=selected)
+
+    start, end, errors = _report_period_bounds(start_value, end_value)
+    context = {
+        "organization": member.organization,
+        "materials": materials,
+        "selected": selected,
+        "desde": start_value,
+        "hasta": end_value,
+        "movements": [],
+        "errors": errors,
+    }
     if errors:
-        return render(request, "inventory/movement_report.html", {
-            "organization": member.organization, "materials": materials, "selected": selected,
-            "desde": start_value, "hasta": end_value, "movements": [], "errors": errors,
-        }, status=400)
+        return render(request, "inventory/movement_report.html", context, status=400)
+
     if start:
-        rows = rows.filter(occurred_at__gte=start)
+        movements = movements.filter(occurred_at__gte=start)
     if end:
-        rows = rows.filter(occurred_at__lt=end)
-    return render(request, "inventory/movement_report.html", {
-        "organization": member.organization, "materials": materials, "selected": selected,
-        "desde": start_value, "hasta": end_value, "movements": rows.order_by("-occurred_at", "-pk"), "errors": [],
-    })
+        movements = movements.filter(occurred_at__lt=end)
+    context["movements"] = movements.order_by("-occurred_at", "-pk")
+    return render(request, "inventory/movement_report.html", context)
 
 
 def _low_stock_rows(organization):

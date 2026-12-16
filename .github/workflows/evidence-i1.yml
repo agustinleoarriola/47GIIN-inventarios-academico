@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - '.github/workflows/evidence-i1.yml'
+      - 'README.md'
+      - 'docs/AUDITORIA_INICIAL_T28.md'
+      - 'docs/MODELO_DATOS_I3.md'
+      - 'docs/MATRIZ_ROLES.md'
+      - 'docs/SPRINT_3.md'
+      - 'docs/TRAZABILIDAD_Y_CALIDAD_I3.md'
       - 'apps/**'
   workflow_dispatch:
 
@@ -50,10 +56,11 @@ jobs:
           docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c 'SELECT version();'
           .venv/bin/python manage.py migrate --noinput
           .venv/bin/python manage.py check
-          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/i1-server.log 2>&1 &
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload --insecure >/tmp/i1-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/static/access/site.css
           .venv/bin/python - <<'PY'
           import subprocess, sys
           from pathlib import Path
@@ -95,10 +102,14 @@ jobs:
                   login(page,username)
                   expect(page.get_by_text("Pantalla de prueba protegida")).to_be_visible(timeout=5000)
                   page.get_by_role("link", name="Inicio").click()
+                  page.wait_for_load_state("networkidle")
+                  page.evaluate("document.activeElement.blur()")
                   page.keyboard.press("Tab")
                   expect(page.locator(".skip-link")).to_be_focused(timeout=3000)
+                  assert page.locator(".skip-link").evaluate("(el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.left < innerWidth && r.top < innerHeight && s.backgroundColor === 'rgb(255, 255, 255)' }")
                   page.keyboard.press("Enter")
                   expect(page.locator("#main-content")).to_be_focused(timeout=3000)
+                  assert page.locator("#main-content").evaluate("(el) => { const s = getComputedStyle(el); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
                   shot(page, prefix + "_acceso_" + username + ".png")
                   page.get_by_role("link", name="Catálogo y equivalencias").click()
                   page.wait_for_load_state("networkidle")

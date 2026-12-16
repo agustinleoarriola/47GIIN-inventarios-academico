@@ -4,14 +4,24 @@ on:
   push:
     paths:
       - '.github/workflows/verify-i1.yml'
+      - '.github/workflows/evidence-t28.yml'
       - '.github/scripts/t18_browser_evidence.py'
       - '.github/scripts/t19_browser_evidence.py'
       - '.github/scripts/t20_browser_evidence.py'
+      - '.github/scripts/t28_visual_evidence.py'
       - 'docs/RESULTADOS_T18.md'
+      - 'README.md'
+      - 'docs/AUDITORIA_INICIAL_T28.md'
+      - 'docs/MODELO_DATOS_I3.md'
+      - 'docs/MATRIZ_ROLES.md'
+      - 'docs/SPRINT_3.md'
+      - 'docs/TRAZABILIDAD_Y_CALIDAD_I3.md'
       - 'apps/**'
       - 'config/**'
       - 'compose.yaml'
       - 'requirements.txt'
+      - '.coveragerc'
+      - 'sonar-project.properties'
       - 'manage.py'
   workflow_dispatch:
 
@@ -62,11 +72,20 @@ jobs:
           .venv/bin/python manage.py migrate --noinput
           .venv/bin/python manage.py check
           .venv/bin/python manage.py makemigrations --check --dry-run
-          .venv/bin/python manage.py test --verbosity 2
-          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/i1-server.log 2>&1 &
+          .venv/bin/python -m coverage run --branch manage.py test --verbosity 2
+          .venv/bin/python -m coverage report --show-missing
+          .venv/bin/python -m coverage xml -o coverage.xml
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload --insecure > /tmp/i1-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null --write-out 'HTTP %{http_code}\n' http://127.0.0.1:8000/accounts/login/
+      - name: Publicar informe de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-python-${{ github.run_number }}
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 30
       - name: Instalar Chromium para Playwright
         run: |
           .venv/bin/python -m pip install playwright==1.63.0
@@ -93,7 +112,7 @@ jobs:
           set -a
           source .env
           set +a
-          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/t19-server.log 2>&1 &
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload --insecure > /tmp/t19-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/

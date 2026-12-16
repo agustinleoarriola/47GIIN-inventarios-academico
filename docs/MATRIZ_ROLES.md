@@ -113,3 +113,20 @@ Los permisos de esta sección son reglas planificadas para I3, no evidencia de i
 La primera tarea de I3 reutiliza `Organization` y `OrganizationMembership`. Responsable y Administración pueden consultar únicamente organizaciones activas donde cada usuario tiene una membresía activa; ambos perfiles obtienen solo lectura. Edición y desactivación lógica requieren Administración con membresía activa en esa misma organización. Bartender no accede al módulo. El permiso global de alta se materializa como `access.create_organization`; la aplicación no lo infiere de los perfiles ni de las membresías, y el alta no crea membresías. Esta sección describe T18; los permisos de proveedores, reposición e informes siguen pendientes de sus tareas.
 
 La autorización efectiva de alta exige una asignación directa e individual del permiso en `user.user_permissions`. Una concesión a un grupo, la respuesta afirmativa de `User.has_perm()` por grupo/superusuario, una membresía activa o el perfil Administración no bastan. El enlace de la interfaz y el endpoint aplican la misma comprobación. La concesión corresponde a las cuentas designadas explícitamente para aprovisionamiento.
+
+
+## Roles efectivos verificados al cierre de I3 · 16/12/2026
+
+Esta tabla reconcilia la política inicial y las reglas posteriores; las secciones anteriores se conservan como historial de planificación y no deben leerse como permisos actuales.
+
+| Módulo/acción | Bartender | Responsable de barra | Administración |
+|---|---|---|---|
+| Inicio de sesión / seleccionar organización asignada activa | Sí | Sí | Sí |
+| Registrar preparación y generar consumo confirmado | Sí, solo su organización y mediante flujo autorizado | No | No |
+| Organizaciones, proveedores, catálogo/materias, unidades, recetas | No | Consulta y gestión donde está habilitada | Solo consulta donde está habilitada |
+| Configurar umbrales/presentación de reposición | No | Consulta y gestión | Solo consulta |
+| Solicitudes, historial y alertas | No | Consulta y revisión/gestión permitida | Solo consulta |
+| Informe de movimientos, stock bajo e indicador | No | Consulta | Consulta |
+| Crear organización mediante permiso global explícito | No por perfil | No por perfil | No por perfil; permiso directo separado |
+
+La navegación oculta acciones no autorizadas, pero cada vista conserva autorización server-side, membresía activa, organización activa y aislamiento. La matriz describe módulos implementados en I3; rutas antiguas de I1/I2 que siguen ligadas a la organización de demostración quedan sujetas a esa limitación documentada en T27.
