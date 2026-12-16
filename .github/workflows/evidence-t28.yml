@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: evidencias-t28-${{ github.run_number }}
-          path: evidencias-t28/*
+          path: evidencias-t28/
           if-no-files-found: error
           retention-days: 90
       - name: Limpiar base temporal
