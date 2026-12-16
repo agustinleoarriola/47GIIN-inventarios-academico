@@ -72,11 +72,11 @@ jobs:
           trap 'kill "$current_pid" "$before_pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
           curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8001/accounts/login/
-          T28_BASE_URL=http://127.0.0.1:8000 T28_BEFORE_URL=http://127.0.0.1:8001 T28_EVIDENCE_DIR=evidencias-t28 GITHUB_SHA="\${{ github.sha }}" .venv/bin/python .github/scripts/t28_visual_evidence.py
+          T28_BASE_URL=http://127.0.0.1:8000 T28_BEFORE_URL=http://127.0.0.1:8001 T28_EVIDENCE_DIR=evidencias-t28 GITHUB_SHA="${{ github.sha }}" .venv/bin/python .github/scripts/t28_visual_evidence.py
       - name: Publicar capturas originales y resultados
         uses: actions/upload-artifact@v4
         with:
-          name: evidencias-t28-\${{ github.run_number }}
+          name: evidencias-t28-${{ github.run_number }}
           path: evidencias-t28/*
           if-no-files-found: error
           retention-days: 90
