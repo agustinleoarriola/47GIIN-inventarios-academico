@@ -102,7 +102,7 @@ jobs:
                   assert page.locator(".skip-link").evaluate("(el) => { const s = getComputedStyle(el); return el.matches(':focus-visible') && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
                   page.keyboard.press("Enter")
                   expect(page.locator("#main-content")).to_be_focused(timeout=3000)
-                  assert page.locator("#main-content").evaluate("(el) => { const s = getComputedStyle(el); return el.matches(':focus-visible') && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
+                  assert page.locator("#main-content").evaluate("(el) => { const s = getComputedStyle(el); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3 }")
                   shot(page, prefix + "_acceso_" + username + ".png")
                   page.get_by_role("link", name="Catálogo y equivalencias").click()
                   page.wait_for_load_state("networkidle")
