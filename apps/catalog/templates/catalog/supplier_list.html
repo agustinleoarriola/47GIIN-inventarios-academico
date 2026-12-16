@@ -1,6 +1,8 @@
+{% load static %}
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proveedores</title></head>
-<body><main>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proveedores</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main>
 <h1>Proveedores de {{ organization.display_name }}</h1>
 {% if can_manage %}<p><a href="{% url 'catalog:supplier_create' organization.pk %}">Dar de alta proveedor</a></p>{% endif %}
 <ul>

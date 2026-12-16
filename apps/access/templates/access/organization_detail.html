@@ -1,7 +1,9 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ organization.display_name }} — 47GIIN</title></head>
-<body><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ organization.display_name }} — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main>
 <h1>{{ organization.display_name }}</h1>
 <dl><dt>Código</dt><dd>{{ organization.code }}</dd><dt>Estado</dt><dd>Activa</dd></dl>
 <p>Tu perfil: {{ membership.get_profile_display }}. Esta consulta corresponde a una membresía activa.</p>

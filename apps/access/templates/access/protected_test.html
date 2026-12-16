@@ -1,7 +1,9 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso protegido — 47GIIN</title></head>
-<body><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso protegido — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main>
 <h1>Pantalla de prueba protegida</h1>
 <p>Sesión iniciada como <strong>{{ request.user.get_username }}</strong>.</p>
 <p>Organización: {{ membership.organization.display_name }}</p>

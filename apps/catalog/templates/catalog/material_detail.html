@@ -1,11 +1,13 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ material.name }} — 47GIIN</title>
-</head>
+<link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
+{% include "access/_navigation.html" %}
 <main>
   <p><a href="{% url 'catalog:material_list' %}">Volver al catálogo</a></p>
   <h1>{{ material.name }}</h1>
