@@ -388,11 +388,17 @@ class OrganizationCrudTests(TestCase):
         self.assertNotContains(response, reverse("preparations:create"))
 
     def test_t27_authorized_module_navigation_is_read_only_and_denials_remain(self):
+        from django.apps import apps
         from apps.preparations.models import Preparation
 
+        tracked_models = [
+            InventoryMovement,
+            Preparation,
+            *apps.get_app_config("replenishment").get_models(),
+        ]
         before = {
-            "movements": InventoryMovement.objects.count(),
-            "preparations": Preparation.objects.count(),
+            model._meta.label: list(model.objects.order_by("pk").values())
+            for model in tracked_models
         }
         self.client.force_login(self.users["responsable"])
         urls = (
@@ -406,8 +412,11 @@ class OrganizationCrudTests(TestCase):
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
-        self.assertEqual(InventoryMovement.objects.count(), before["movements"])
-        self.assertEqual(Preparation.objects.count(), before["preparations"])
+        after = {
+            model._meta.label: list(model.objects.order_by("pk").values())
+            for model in tracked_models
+        }
+        self.assertEqual(after, before)
 
         self.client.force_login(self.users["bartender"])
         self.assertEqual(self.client.get(reverse("access:protected_test")).status_code, 403)
