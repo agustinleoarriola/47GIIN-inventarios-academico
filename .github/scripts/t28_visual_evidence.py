@@ -230,9 +230,9 @@ def capture_before_t27(browser, credentials, organization, material):
     page = browser.new_page(viewport=desktop, device_scale_factor=1)
     login(page, BEFORE, "i1_responsable", credentials["i1_responsable"])
     paths = {
-        "02-informe-movimientos": f"/organizaciones/{organization.pk}/movimientos/?material={material.pk}",
-        "03-stock-bajo": f"/organizaciones/{organization.pk}/stock-bajo/",
-        "04-indicador": f"/organizaciones/{organization.pk}/indicador/",
+        "02-informe-movimientos": f"/inventario/organizaciones/{organization.pk}/movimientos/?material={material.pk}",
+        "03-stock-bajo": f"/inventario/organizaciones/{organization.pk}/stock-bajo/",
+        "04-indicador": f"/inventario/organizaciones/{organization.pk}/indicador/",
     }
     for name, path in paths.items():
         page.goto(BEFORE + path, wait_until="networkidle")
