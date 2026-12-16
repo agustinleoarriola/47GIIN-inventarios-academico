@@ -153,7 +153,6 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     manager.get_by_role("button", name="Revisar sin iniciar solicitud").click()
     manager.wait_for_load_state("networkidle")
     expect(manager.get_by_text("Revisada por", exact=False)).to_be_visible()
-    alert.refresh_from_db()
 
     click_link(manager, "Movimientos")
     manager.locator('select[name="material"]').select_option(str(material.pk))
