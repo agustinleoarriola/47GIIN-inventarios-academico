@@ -95,6 +95,8 @@ jobs:
                   login(page,username)
                   expect(page.get_by_text("Pantalla de prueba protegida")).to_be_visible(timeout=5000)
                   page.get_by_role("link", name="Inicio").click()
+                  page.wait_for_load_state("networkidle")
+                  page.evaluate("document.activeElement.blur()")
                   page.keyboard.press("Tab")
                   expect(page.locator(".skip-link")).to_be_focused(timeout=3000)
                   page.keyboard.press("Enter")
