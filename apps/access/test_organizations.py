@@ -345,7 +345,7 @@ class OrganizationCrudTests(TestCase):
                 self.assertContains(response, self.organization.display_name)
                 if role == "bartender":
                     self.assertContains(response, reverse("preparations:create"))
-                    self.assertNotContains(response, `href="{reverse("catalog:material_list")}"`)
+                    self.assertNotContains(response, reverse("catalog:material_list"))
                     self.assertNotContains(response, reverse("recipes:recipe_list"))
                     self.assertNotContains(response, reverse("access:organization_detail", args=[self.organization.pk]))
                 else:
@@ -382,7 +382,7 @@ class OrganizationCrudTests(TestCase):
         self.assertContains(
             response, reverse("catalog:replenishment_list", args=[self.other_organization.pk])
         )
-        self.assertNotContains(response, `href="{reverse("catalog:material_list")}"`)
+        self.assertNotContains(response, reverse("catalog:material_list"))
         self.assertNotContains(response, reverse("recipes:recipe_list"))
         self.assertNotContains(response, reverse("preparations:create"))
 
@@ -416,3 +416,27 @@ class OrganizationCrudTests(TestCase):
             self.client.get(reverse("access:organization_detail", args=[self.organization.pk])).status_code,
             403,
         )
+
+
+    def test_t27_bartender_without_demo_organization_gets_a_valid_scoped_landing_page(self):
+        external_bartender = get_user_model().objects.create_user(
+            username="t27_external_bartender", password="test-password-only"
+        )
+        OrganizationMembership.objects.create(
+            organization=self.other_organization,
+            user=external_bartender,
+            profile=OrganizationMembership.Profile.BARTENDER,
+        )
+        response = self.client.post(
+            reverse("login"),
+            {"username": "t27_external_bartender", "password": "test-password-only"},
+        )
+        landing = reverse("access:bartender_home", args=[self.other_organization.pk])
+        self.assertRedirects(response, landing, fetch_redirect_response=False)
+        page = self.client.get(landing)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, self.other_organization.display_name)
+        self.assertContains(page, "demostración")
+        self.assertNotContains(page, reverse("preparations:create"))
+        self.client.force_login(self.other_admin)
+        self.assertEqual(self.client.get(landing).status_code, 403)
