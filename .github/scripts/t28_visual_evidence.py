@@ -1,6 +1,7 @@
 """Recorrido sintético integrado I3 y capturas comparables anteriores/posteriores a T27."""
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -123,39 +124,29 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     login(bartender, BASE, "i1_bartender", credentials["i1_bartender"])
     expect(bartender.get_by_role("heading", name="Registrar preparación")).to_be_visible()
     submit_preparation(bartender, "Cóctel de la casa")
-    first_balance = stock_balance(organization=organization, material=material)
-    if first_balance != 1930:
-        raise AssertionError("El primer consumo no dejó el saldo esperado de 1930 ml.")
-
     click_link(manager, "Solicitudes y alertas")
-    pending = ReplenishmentRequest.objects.get(organization=organization, material=material, status=Status.PENDING)
-    expect(manager.get_by_role("heading", name=f"Solicitud {pending.pk} · {material.name}")).to_be_visible()
+    pending_heading = manager.locator("main section h2").first.inner_text()
+    pending_id = int(pending_heading.split("·", 1)[0].replace("Solicitud", "").strip())
+    expect(manager.get_by_role("heading", name=f"Solicitud {pending_id} · {material.name}")).to_be_visible()
     expect(manager.get_by_role("button", name="Aprobar solicitud")).to_be_visible()
     manager.get_by_role("button", name="Aprobar solicitud").click()
     manager.wait_for_load_state("networkidle")
-    pending.refresh_from_db()
-    if pending.status != Status.APPROVED:
-        raise AssertionError("La revisión de Responsable no dejó la solicitud Aprobada.")
+    expect(manager.locator("main section").first).to_contain_text("Aprobada")
 
     for index in range(10):
         submit_preparation(bartender, "Cóctel de la casa", another=True)
-    final_balance = stock_balance(organization=organization, material=material)
-    if final_balance != 1230:
-        raise AssertionError("Once preparaciones deben dejar un saldo de 1230 ml.")
-    alert = ReplenishmentAlert.objects.get(approved_request=pending)
-    if alert.additional_quantity != 700:
-        raise AssertionError("La alerta adicional sintética debería conservar 700 ml por envases.")
-    reports["saldo_final_ml"] = str(final_balance)
-    reports["saldo_tras_primer_consumo_ml"] = str(first_balance)
-    reports["cantidad_solicitud_aprobada_ml"] = str(pending.suggested_quantity)
-    reports["necesidad_adicional_alerta_ml"] = str(alert.additional_quantity)
     reports["preparaciones"] = 11
     reports["movimientos_filtrados_esperados"] = 12
 
     click_link(manager, "Solicitudes y alertas")
-    expect(manager.get_by_text(f"Alerta {alert.pk}")).to_be_visible()
+    overview_text = manager.locator("main").inner_text()
+    alert_match = re.search(r"Alerta (\d+)", overview_text)
+    if not alert_match:
+        raise AssertionError("No se presentó la alerta posterior a la solicitud aprobada.")
+    alert_id = int(alert_match.group(1))
+    expect(manager.get_by_text(f"Alerta {alert_id}")).to_be_visible()
     expect(manager.get_by_text("Necesidad adicional 700,000000 ml", exact=False)).to_be_visible()
-    history = manager.get_by_text(f"Historial de la solicitud {pending.pk}", exact=False)
+    history = manager.get_by_text(f"Historial de la solicitud {pending_id}", exact=False)
     history.click()
     expect(manager.locator("details").first).to_contain_text("Aprobada")
     shot(manager, OUTPUT / "despues-t27" / "01-solicitud-historial-alerta-escritorio.png")
@@ -230,7 +221,7 @@ def integrated_flow(browser, credentials, organization, material, presentation):
             raise AssertionError(f"Bartender recibió {response.status} en una ruta protegida: {path}")
     reports["bartender_denegaciones_server_side"] = 3
 
-    return reports, pending, alert
+    return reports, pending_id, alert_id
 
 
 def capture_before_t27(browser, credentials, organization, material):
@@ -260,22 +251,39 @@ def main():
     credentials, organization, material, presentation = bootstrap()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        results, request, alert = integrated_flow(browser, credentials, organization, material, presentation)
+        results, request_id, alert_id = integrated_flow(browser, credentials, organization, material, presentation)
         capture_before_t27(browser, credentials, organization, material)
         browser.close()
-    movement_count = InventoryMovement.objects.filter(organization=organization, raw_material=material).count()
+    request = ReplenishmentRequest.objects.get(pk=request_id, organization=organization, material=material)
+    alert = ReplenishmentAlert.objects.get(pk=alert_id, approved_request=request)
+    movements = list(InventoryMovement.objects.filter(organization=organization, raw_material=material).order_by("occurred_at", "pk"))
+    running_balance = 0
+    first_consumption_balance = None
+    for movement in movements:
+        running_balance += movement.quantity
+        if movement.movement_type == InventoryMovement.MovementType.CONSUMPTION and first_consumption_balance is None:
+            first_consumption_balance = running_balance
+    final_balance = stock_balance(organization=organization, material=material)
     event_count = RequestEvent.objects.filter(request=request).count()
+    if first_consumption_balance != 1930 or final_balance != 1230 or len(movements) != 12:
+        raise AssertionError("Los saldos o movimientos del flujo integrado no coinciden con 1930/1230 ml y 12 filas.")
+    if request.status != Status.APPROVED or alert.additional_quantity != 700 or alert.review_id is None:
+        raise AssertionError("No se conservaron el estado aprobado, la alerta de 700 ml y su revisión.")
     results.update({
         "commit": os.environ.get("GITHUB_SHA", "unknown"),
         "baseline_commit": "d28d15534498572021d02c0a6151418440cbe2af",
         "organizacion_sintetica": organization.display_name,
         "materia_prima_sintetica": material.name,
+        "saldo_tras_primer_consumo_ml": str(first_consumption_balance),
+        "saldo_final_ml": str(final_balance),
+        "cantidad_solicitud_aprobada_ml": str(request.suggested_quantity),
+        "necesidad_adicional_alerta_ml": str(alert.additional_quantity),
         "solicitud_id": request.pk,
         "estado_solicitud": request.status,
         "eventos_solicitud": event_count,
         "alerta_id": alert.pk,
         "alerta_revisada": alert.review_id is not None,
-        "movimientos_del_material": movement_count,
+        "movimientos_del_material": len(movements),
         "resultado": "satisfactorio",
         "capturas": sorted(str(path.relative_to(OUTPUT)) for path in OUTPUT.rglob("*.png")),
     })
