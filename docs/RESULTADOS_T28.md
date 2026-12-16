@@ -48,3 +48,24 @@ El [check posintegración de SonarCloud 153132721517](https://github.com/agustin
 El workflow visual I1 se inició automáticamente por el filtro de rutas al cambiar `apps/inventory/test_low_stock.py`: [run 49714409485](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49714409485) falló en “Saltar al contenido” (`to_be_focused`, elemento no enfocado/encontrado). No se cambió la interfaz ni se repitió esta comprobación: la revisión y las evidencias visuales específicas corresponden a la siguiente fase, según la instrucción de no iniciarla aquí. No se considera evidencia funcional fallida de T25 ni se declara resuelta la incidencia.
 
 Las capturas auténticas del informe de movimientos (T24), stock bajo (T25) e indicador (T26), el recorrido visual integrado por perfil y la investigación de las incidencias históricas de SonarCloud siguen pendientes. T28 e I3 permanecen abiertos; no se integró ningún cambio de T28.
+
+
+## Fase D · Validación visual integrada
+
+Esta sección actualiza las anotaciones anteriores que dejaban la fase visual pendiente. T28 sigue abierta; no se inicia la fase E ni se cierra I3.
+
+### Regresión del skip link
+
+El [run 49714409485](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49714409485) mostraba que, tras hacer clic en “Inicio”, el foco seguía sobre ese enlace y Tab no enfocaba .skip-link. Era un origen de foco incorrecto en el orden de la prueba, no un fallo del enlace accesible: se espera la carga, se limpia el foco previo y se conservan las dos aserciones (.skip-link recibe foco con Tab y Enter lleva el foco a #main-content). La regresión pasó en [49716573121](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49716573121).
+
+### Validación integrada
+
+La [suite PostgreSQL 17.12 y regresiones Playwright](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751903) pasó **194/194 pruebas en 37,463 s**. Django check no detectó incidencias y makemigrations --check --dry-run no encontró cambios. También pasaron los recorridos T18–T20. El recorrido I1 de autenticación, navegación y foco pasó en el run de regresión visual anterior; el recorrido I2/I3 de preparación y reposición se ejecutó en la batería integrada T28.
+
+El [recorrido integrado y las capturas](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868) corresponden al commit b5680cf883b4703321353d1990ee2c31d189a7a7, con datos sintéticos en PostgreSQL. Recorre por interfaz la configuración (mínimo 1.980 ml, objetivo 2.000 ml, presentación de 700 ml), 11 preparaciones de Bartender, revisión de Responsable e historial/alerta, informe filtrado, stock bajo e indicador. Se verificaron 1.930 ml tras el primer consumo; 1.230 ml al final; solicitud Aprobada de 700 ml; alerta adicional de 700 ml revisada; 12 movimientos filtrados (un movimiento inicial y 11 consumos), una fila de stock bajo y valor de indicador 1. Administración recorrió sus pantallas de consulta sin acciones de escritura; se verificaron tres denegaciones 403 al Bartender.
+
+### Comparación y evidencias
+
+Se conservaron **13 capturas PNG originales, sin retoque**, en el artefacto [evidencias-t28-12 (ZIP)](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868/artifacts/16962694840), disponible hasta el 16/03/2027. Incluye los informes de movimientos, stock bajo e indicador en escritorio (1365×900) y móvil (390×844), antes y después de T27, y la pantalla posterior de historial/alerta.
+
+La comparación anterior usa la instalación aislada del commit T26 previo a T27 [d28d15534498572021d02c0a6151418440cbe2af](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/d28d15534498572021d02c0a6151418440cbe2af); la posterior usa el commit T28 indicado arriba. Ambos servidores accedieron al mismo conjunto de datos sintéticos en una base efímera. resultados.json dentro del artefacto conserva commit, cantidades, perfiles, número de filas y lista de capturas. No se modificaron funcionalidades ni permisos de producción.
