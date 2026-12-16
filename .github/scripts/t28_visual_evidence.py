@@ -267,7 +267,7 @@ def main():
     event_count = RequestEvent.objects.filter(request=request).count()
     results.update({
         "commit": os.environ.get("GITHUB_SHA", "unknown"),
-        "baseline_commit": "86d88facfdfa2881bd455bb079f2495298eadd4d",
+        "baseline_commit": "d28d15534498572021d02c0a6151418440cbe2af",
         "organizacion_sintetica": organization.display_name,
         "materia_prima_sintetica": material.name,
         "solicitud_id": request.pk,
