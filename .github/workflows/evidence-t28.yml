@@ -20,7 +20,7 @@ jobs:
       - name: Obtener versión anterior a T27 para comparación
         uses: actions/checkout@v4
         with:
-          ref: 86d88facfdfa2881bd455bb079f2495298eadd4d
+          ref: d28d15534498572021d02c0a6151418440cbe2af
           path: t28-before
       - uses: actions/setup-python@v5
         with:
