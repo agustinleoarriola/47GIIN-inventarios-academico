@@ -76,30 +76,38 @@ def movement_report(request, organization_id):
     })
 
 
+def _low_stock_rows(organization):
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        rows = []
+        materials = RawMaterial.objects.filter(organization=organization, is_active=True).select_related("base_unit").order_by("name", "pk")
+        for material in materials:
+            if material.replenishment_status != "Configurada":
+                continue
+            balance = stock_balance(organization=organization, material=material)
+            if balance >= material.minimum_stock:
+                continue
+            related = None
+            for status in (Status.PENDING, Status.APPROVED, Status.REJECTED):
+                related = ReplenishmentRequest.objects.filter(organization=organization, material=material, status=status).order_by("-created_at", "-pk").first()
+                if related:
+                    break
+            rows.append({"material": material, "balance": balance, "request": related})
+    return rows
+
 @login_required
 @require_safe
 def low_stock_report(request, organization_id):
     member = membership_for_organization(request, organization_id)
     require_profile(member, *READ_PROFILES)
-    with transaction.atomic():
-        with connection.cursor() as cursor:
-            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-        materials = list(RawMaterial.objects.filter(
-            organization=member.organization, is_active=True
-        ).select_related("base_unit").order_by("name", "pk"))
-        rows = []
-        for material in materials:
-            if material.replenishment_status != "Configurada":
-                continue
-            balance = stock_balance(organization=member.organization, material=material)
-            if balance >= material.minimum_stock:
-                continue
-            related = None
-            for status in (Status.PENDING, Status.APPROVED, Status.REJECTED):
-                related = ReplenishmentRequest.objects.filter(
-                    organization=member.organization, material=material, status=status
-                ).order_by("-created_at", "-pk").first()
-                if related:
-                    break
-            rows.append({"material": material, "balance": balance, "request": related})
+    rows = _low_stock_rows(member.organization)
     return render(request, "inventory/low_stock_report.html", {"organization": member.organization, "rows": rows})
+
+@login_required
+@require_safe
+def inventory_indicator(request, organization_id):
+    member = membership_for_organization(request, organization_id)
+    require_profile(member, *READ_PROFILES)
+    rows = _low_stock_rows(member.organization)
+    return render(request, "inventory/inventory_indicator.html", {"organization": member.organization, "count": len(rows)})

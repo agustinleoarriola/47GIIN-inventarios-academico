@@ -128,3 +128,9 @@ T25: la estrategia de lectura usa REPEATABLE READ sin bloqueo de materias para o
 
 
 T25 cerrada con aceptación independiente, 185/185 pruebas PostgreSQL 17.12, check y migraciones satisfactorios, regresión visual y SonarCloud aprobado. La prueba de conexiones independientes verifica aislamiento PostgreSQL, no concurrencia del endpoint. Prueba concurrente del informe y Playwright específico permanecen en T28.
+
+## T26 · Indicador de inventario
+
+PB-039/PB-015: conteo de las mismas filas de T25, con permisos por perfil, aislamiento organizativo y enlace al informe. Incluye cero, valores positivos, mínimo igual, configuración inválida, lectura sin efectos y comparación directa con las filas del informe. Resultados de CI pendientes de acreditar.
+
+Validación T26 sobre 5dabc7c: 187/187 pruebas PostgreSQL 17.12; dos específicas del indicador y regresión T24/T25. Las específicas comprueban cero/positivo, igualdad con filas del informe, umbral igual, materia inactiva, permisos, aislamiento y lectura sin efectos. La regresión T25 cubre configuración suspendida, materia externa persistida e integridad histórica. Quality Gate y regresión visual satisfactorios. Playwright específico de informes pendiente de T28.
