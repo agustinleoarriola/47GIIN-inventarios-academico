@@ -48,7 +48,7 @@ class AccessAcceptanceTests(TestCase):
                 response = self.client.get(reverse("access:protected_test"))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "Catálogo y equivalencias")
-                self.assertContains(response, "Consultar recetas")
+                self.assertContains(response, "Recetas")
                 self.assertNotContains(response, "fictici")
                 self.client.logout()
 
