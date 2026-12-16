@@ -55,6 +55,7 @@ def screenshot(page, name: str) -> None:
 
 
 def assert_accessibility_basics(page) -> None:
+    assert page.evaluate("Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith('/static/access/site.css'))")
     assert page.locator('meta[name="viewport"]').count() == 1
     assert page.locator("main#main-content").count() == 1
     assert page.get_by_role("heading", level=1).count() == 1
@@ -208,7 +209,7 @@ def main() -> None:
 
     server_log = open(OUTPUT / "django-server.log", "w", encoding="utf-8")
     process = subprocess.Popen(
-        [sys.executable, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"],
+        [sys.executable, "manage.py", "runserver", "127.0.0.1:8000", "--noreload", "--insecure"],
         stdout=server_log, stderr=subprocess.STDOUT,
     )
     try:

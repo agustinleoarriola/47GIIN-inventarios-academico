@@ -65,12 +65,13 @@ jobs:
           set -a
           source .env
           set +a
-          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/t28-current.log 2>&1 &
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload --insecure >/tmp/t28-current.log 2>&1 &
           current_pid=$!
-          (cd t28-before && ../.venv/bin/python manage.py runserver 127.0.0.1:8001 --noreload >/tmp/t28-before.log 2>&1) &
+          (cd t28-before && ../.venv/bin/python manage.py runserver 127.0.0.1:8001 --noreload --insecure >/tmp/t28-before.log 2>&1) &
           before_pid=$!
           trap 'kill "$current_pid" "$before_pid" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/static/access/site.css
           curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8001/accounts/login/
           T28_BASE_URL=http://127.0.0.1:8000 T28_BEFORE_URL=http://127.0.0.1:8001 T28_EVIDENCE_DIR=evidencias-t28 GITHUB_SHA="${{ github.sha }}" .venv/bin/python .github/scripts/t28_visual_evidence.py
       - name: Publicar capturas originales y resultados

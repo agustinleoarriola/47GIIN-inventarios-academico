@@ -50,10 +50,11 @@ jobs:
           docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c 'SELECT version();'
           .venv/bin/python manage.py migrate --noinput
           .venv/bin/python manage.py check
-          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/i1-server.log 2>&1 &
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload --insecure >/tmp/i1-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/static/access/site.css
           .venv/bin/python - <<'PY'
           import subprocess, sys
           from pathlib import Path
