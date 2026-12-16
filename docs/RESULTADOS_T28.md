@@ -69,3 +69,46 @@ El [recorrido integrado y las capturas](https://github.com/agustinleoarriola/47G
 Se conservaron **13 capturas PNG originales, sin retoque**, en el artefacto [evidencias-t28-12 (ZIP)](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868/artifacts/16962694840), disponible hasta el 16/03/2027. Incluye los informes de movimientos, stock bajo e indicador en escritorio (1365×900) y móvil (390×844), antes y después de T27, y la pantalla posterior de historial/alerta.
 
 La comparación anterior usa la instalación aislada del commit T26 previo a T27 [d28d15534498572021d02c0a6151418440cbe2af](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/d28d15534498572021d02c0a6151418440cbe2af); la posterior usa el commit T28 indicado arriba. Ambos servidores accedieron al mismo conjunto de datos sintéticos en una base efímera. resultados.json dentro del artefacto conserva commit, cantidades, perfiles, número de filas y lista de capturas. No se modificaron funcionalidades ni permisos de producción.
+
+
+## Fase E · Accesibilidad, cobertura y SonarCloud
+
+**Commit funcional y pruebas:** [9eea642d6e2fca9b89dde47efaf7ec9e62248360](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/9eea642d6e2fca9b89dde47efaf7ec9e62248360). La estimación de T28 (5 h) y la línea base se conservan; el esfuerzo efectivo no está medido.
+
+### Validación acreditada
+
+- [CI integrada 49794527838](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527838): **194/194 pruebas** en PostgreSQL 17.12, 63,063 s; migraciones aplicadas, Django check sin incidencias y makemigrations --check --dry-run sin cambios. Playwright T18–T20 también pasó.
+- [Regresión visual I1 49794527833](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527833): satisfactoria, artefacto [16996812227](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527833/artifacts/16996812227). El navegador recibió el CSS; se verificaron salto por teclado, enlace enfocado visible y destino con contorno visible.
+- [Recorrido integrado T28 49794527710](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710): satisfactorio; conserva el escenario con datos sintéticos, permisos por perfil y capturas auténticas.
+- SonarCloud en [PR #48 / check 153410738289](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153410738289): Quality Gate aprobado, 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots. El análisis actual sigue informando 0,0 % de cobertura de código nuevo; no es una medición de cobertura importada.
+
+### Accesibilidad e incidencias históricas
+
+La anotación T18 del [run 148761881520](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/148761881520) identifica S3752, clave AaJcohru7mhT4IzxbDfF, en organization_form.html: el mensaje usaba role=status. Se sustituyó por output con aria-live polite y Playwright comprueba el rol de estado y la etiqueta HTML real.
+
+El análisis T24 del [check de PR #44](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/44/checks) identificó S3776, clave AaJvyL7IbOyaJPKosJI3, por complejidad cognitiva de movement_report (21). La función delega ahora fechas y período a helpers; mantiene autorización, aislamiento, límites Europe/Madrid y errores 400. La suite T24 y la integrada pasan.
+
+El run T18 identificó siete asuntos de mantenibilidad concretos: plantilla repetida en apps/access/views.py (AaJcoht37mhT4IzxbDfG), rutas/cadenas duplicadas, variable User y excepciones redundantes en t18_browser_evidence.py (AaJc-FdoCIV3TyrxuoMV, AaJc-FdoCIV3TyrxuoMW, AaJc-FdoCIV3TyrxuoMS, AaJc-FdoCIV3TyrxuoMT, AaJc-FdoCIV3TyrxuoMU, AaJc-FdoCIV3TyrxuoMY, AaJc-FdoCIV3TyrxuoMX). Se añadieron constantes con valores, se renombró la variable y se simplificó la captura de excepciones. El check de PR actual registra 0 problemas nuevos. Esto verifica el código de la rama; no se afirma un cambio de estado global de cada clave antes de integrar.
+
+La comprobación Playwright mostró que los jobs anteriores ejecutaban Django con DJANGO_DEBUG=false y no servían los estáticos. Por eso las capturas previas no ejercitaban la hoja visual. Los servidores efímeros de CI ahora usan runserver --insecure; la verificación comprueba HTTP 200 para /static/access/site.css y que el navegador la cargó. No se modificó configuración de producción. Se añadió main:focus con contorno. Por teclado, Playwright comprueba que el enlace de salto aparece dentro del viewport y que su destino mantiene foco visible. T18 prueba además meta viewport, un main, encabezado principal y etiquetas asociadas a controles.
+
+Contraste de los tokens CSS revisados con fórmula WCAG: texto principal/blanco 16,20:1; texto secundario/blanco 5,96:1; enlaces verdes/blanco 8,05:1; blanco/fondo verde oscuro 11,11:1; encabezado de tabla 10,42:1. El foco dorado/blanco es 4,18:1 (contorno no textual; supera 3:1). Las evidencias nuevas incluyen escritorio y móvil; se conservan los PNG originales sin retoques. No se hizo evaluación con lector de pantalla físico ni se declara certificación completa de accesibilidad.
+
+### Cobertura Python e importación en SonarCloud
+
+Se añadió coverage.py 7.17.2, cobertura de ramas y relative_files=True para apps y config. El pipeline ejecutó la misma suite instrumentada, imprimió el resumen y generó Cobertura XML en coverage.xml. El artefacto [cobertura-python-136, ID 16998046500](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527838/artifacts/16998046500) conserva el XML (12.028 bytes; disponible hasta 15/01/2027). sonar-project.properties declara sonar.python.coverage.reportPaths=coverage.xml. El reporte usa rutas desde la raíz como apps/access/views.py y apps/inventory/views.py, que coinciden con los archivos del árbol analizado.
+
+| Medición | Resultado |
+|---|---:|
+| Cobertura de sentencias en apps y config | 95 % (4.913 sentencias; 172 no cubiertas; 622 ramas; 94 parciales) |
+| apps/access/views.py, archivo completo | 96 % |
+| apps/inventory/views.py, archivo completo | 100 % |
+| SonarCloud “Coverage on New Code” | 0,0 %; el informe aún no se importa en el método actual |
+
+Los dos porcentajes por archivo son cobertura de archivos completos, no una métrica exclusiva de líneas añadidas. SonarCloud informa que este proyecto usa análisis automático; su documentación establece que la importación de cobertura no está disponible en ese modo. El property y el informe quedan preparados, pero para publicar cobertura en Sonar hace falta que una persona con permisos de proyecto cambie a análisis CI, desactive el automático y configure el secreto de scanner. No se ejecutó un scanner CI en paralelo porque SonarCloud indica que ambos métodos no deben coexistir. La cobertura de código nuevo sigue pendiente de esa configuración; no se afirma que 0,0 % sea cobertura efectiva. [Documentación de cobertura SonarCloud](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/overview) · [Análisis CI y automático](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/overview-of-integrated-cis).
+
+### Evidencia visual final
+
+El [run visual integrado 49794527710](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710) generó capturas auténticas comparables en [evidencias-t28-17, artefacto 16997629491](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710/artifacts/16997629491), disponible hasta el 16/03/2027. Incluye los tres informes e indicador en escritorio y móvil, antes y después de T27. El JSON del run confirma: saldo tras primer consumo 1.930 ml; saldo final 1.230 ml; solicitud aprobada de 700 ml; alerta adicional de 700 ml revisada; 12 movimientos, una fila de stock bajo, indicador 1, dos eventos y tres denegaciones server-side al Bartender. Los datos son sintéticos. Se conserva además el artefacto original de Fase D [16962694840](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868/artifacts/16962694840).
+
+T28 y la PR #48 permanecen abiertas; Fase F no iniciada, sin integración ni cierre de I3.

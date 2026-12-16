@@ -66,3 +66,19 @@ Esta actualización sustituye el estado “pendiente de fase visual” escrito a
 - La comparación pre-T27 se hizo sobre el commit T26 d28d15534498572021d02c0a6151418440cbe2af; ambas versiones usaron datos sintéticos en una base efímera. Se capturaron escritorio y móvil antes/después, sin retoque.
 
 T28 permanece abierta. Fase E no iniciada; T28 e I3 no se integran ni se cierran con este resultado.
+
+
+## Actualización de Fase E · Accesibilidad, cobertura y calidad
+
+La revisión de Fase E conserva la matriz de 14 PT-I3 anterior y añade evidencia para PT-I3-10/11/12/14. En el commit probado [9eea642](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/9eea642d6e2fca9b89dde47efaf7ec9e62248360), la suite pasó 194/194 en PostgreSQL 17.12; Django check, makemigrations --check --dry-run, Playwright T18–T20 y la regresión visual I1 pasaron. El recorrido T28 con CSS servido generó capturas escritorio/móvil antes y después de T27 en el artefacto 16997629491.
+
+- **PT-I3-10/11:** los informes de movimiento, stock bajo e indicador se recorrieron con la interfaz y figuran en las capturas finales. La consulta T25 continúa cubierta por las pruebas existentes de consistencia y solo lectura.
+- **PT-I3-12/14:** la regresión de navegador comprobó que la hoja compartida se sirve y carga, navegación/foco por teclado y acceso a módulos por perfil. T18 verifica viewport, main, encabezado y etiquetas de formulario. La suite y recorrido integrado conservan las comprobaciones server-side.
+- **Accesibilidad:** issue T18 S3752 AaJcohru7mhT4IzxbDfF identificada en la anotación de organization_form.html; el mensaje pasó a output y la prueba confirma semántica. Se midieron los contrastes de los colores CSS usados y se añadió contorno visible al destino del skip link.
+- **Mantenibilidad:** incidencia T24 S3776 AaJvyL7IbOyaJPKosJI3 de complejidad de movement_report refactorizada con helpers; se conservaron filtros y errores cubiertos por apps/inventory/test_report.py. También se resolvieron los hallazgos identificados de literales duplicados, variable y excepciones de T18.
+- **Cobertura:** coverage.py registró 95 % de sentencias en apps y config; los archivos completos apps/access/views.py e apps/inventory/views.py informan 96 % y 100 %. SonarCloud sigue en análisis automático: su métrica de código nuevo permanece en 0,0 % porque ese modo no importa reportes. El XML se genera y se conserva; cambiar a CI basado en scanner requiere acceso de administración de SonarCloud y configuración de secreto, y queda como limitación explícita.
+- El análisis SonarCloud de PR #48 pasó Quality Gate con 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots. Las claves citadas se identifican a partir de sus anotaciones históricas; no se declara un cierre global por clave antes de integrar.
+
+Se corrigió además el entorno de evidencia, que no servía estáticos con DJANGO_DEBUG=false; los servidores efímeros usan runserver --insecure y comprueban la carga de CSS. Es un cambio exclusivo de los workflows de prueba. No se alteró configuración de producción, reglas de negocio, permisos ni datos.
+
+Los resultados completos, links y límites están en [RESULTADOS_T28.md](RESULTADOS_T28.md). T28 permanece abierta; fase F no iniciada ni I3 cerrada.
