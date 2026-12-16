@@ -1,0 +1,85 @@
+name: Evidencias visuales integradas I3
+
+on:
+  push:
+    paths:
+      - '.github/workflows/evidence-t28.yml'
+      - '.github/scripts/t28_visual_evidence.py'
+      - 'apps/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-integrated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener versión anterior a T27 para comparación
+        uses: actions/checkout@v4
+        with:
+          ref: 86d88facfdfa2881bd455bb079f2495298eadd4d
+          path: t28-before
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Preparar entorno, dependencias y credenciales efímeras
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt playwright==1.63.0
+          .venv/bin/python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          key = secrets.token_hex(32)
+          password = secrets.token_hex(24)
+          print("::add-mask::" + key)
+          print("::add-mask::" + password)
+          Path(".env").write_text(
+              "DJANGO_SECRET_KEY=" + key + "\n"
+              "DJANGO_DEBUG=false\n"
+              "DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost\n"
+              "DB_NAME=t28_visual\nDB_USER=t28_visual\n"
+              "DB_PASSWORD=" + password + "\n"
+              "DB_HOST=127.0.0.1\nDB_PORT=5432\n"
+          )
+          PY
+      - name: Migrar base sintética en PostgreSQL 17.12
+        shell: bash
+        run: |
+          docker compose config --quiet
+          docker compose up -d --wait db
+          set -a
+          source .env
+          set +a
+          docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c 'SELECT version();'
+          .venv/bin/python manage.py migrate --noinput
+          .venv/bin/python manage.py check
+          .venv/bin/python manage.py makemigrations --check --dry-run
+      - name: Levantar aplicaciones actual y pre-T27 sobre la base aislada
+        shell: bash
+        run: |
+          set -a
+          source .env
+          set +a
+          .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload >/tmp/t28-current.log 2>&1 &
+          current_pid=$!
+          (cd t28-before && ../.venv/bin/python manage.py runserver 127.0.0.1:8001 --noreload >/tmp/t28-before.log 2>&1) &
+          before_pid=$!
+          trap 'kill "$current_pid" "$before_pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8000/accounts/login/
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8001/accounts/login/
+          T28_BASE_URL=http://127.0.0.1:8000 T28_BEFORE_URL=http://127.0.0.1:8001 T28_EVIDENCE_DIR=evidencias-t28 GITHUB_SHA="\${{ github.sha }}" .venv/bin/python .github/scripts/t28_visual_evidence.py
+      - name: Publicar capturas originales y resultados
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-t28-\${{ github.run_number }}
+          path: evidencias-t28/*
+          if-no-files-found: error
+          retention-days: 90
+      - name: Limpiar base temporal
+        if: always()
+        run: docker compose down -v
