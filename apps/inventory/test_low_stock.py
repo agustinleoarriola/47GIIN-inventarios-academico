@@ -199,6 +199,47 @@ class LowStockReportTests(LowStockFixtureMixin,TransactionTestCase):
         self.assertEqual(stock_balance(organization=self.org, material=self.boundary), Decimal("1000.000000"))
         self.assertTrue(ReplenishmentRequest.objects.filter(pk=request_id, material=self.boundary).exists())
 
+    def test_rejected_is_historical_and_single_row(self):
+        self.configure(minimum="4500",target="5000"); register_preparation(organization=self.org,actor=self.bartender,recipe_id=self.recipe.pk,produced_quantity=1,idempotency_key=uuid4()); request=ReplenishmentRequest.objects.get(material=self.water); review_request(organization_id=self.org.pk,request_id=request.pk,actor=self.responsable,status=Status.REJECTED); response=self.read_as(); self.assertContains(response,"Rechazada"); self.assertContains(response,"Referencia histórica"); self.assertEqual(response.content.count(self.water.name.encode()),1)
+
+    def test_administration_external_exclusion_and_read_only(self):
+        self.configure(material=self.boundary)
+        self.configure(minimum="4500", target="5000", material=self.water)
+        register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        approved = ReplenishmentRequest.objects.get(material=self.water, status=Status.PENDING)
+        review_request(organization_id=self.org.pk, request_id=approved.pk, actor=self.responsable, status=Status.APPROVED)
+        register_preparation(organization=self.org, actor=self.bartender, recipe_id=self.recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        self.assertTrue(ReplenishmentAlert.objects.exists())
+
+        foreign_pack = CommercialPresentation.objects.create(material=self.foreign_material, code="foreign-pack", name="Envase externo", package_quantity=Decimal("1"), package_unit=self.ml, is_active=True)
+        self.foreign_material.minimum_stock = Decimal("10")
+        self.foreign_material.target_stock = Decimal("20")
+        self.foreign_material.replenishment_presentation = foreign_pack
+        self.foreign_material.save()
+        InventoryMovement.objects.create(organization=self.other_org, raw_material=self.foreign_material, quantity=Decimal("1"), unit=self.ml, movement_type="initial", source_reference="t14-initial:foreign-low", actor=None, actor_label="Sistema")
+
+        def rows(model):
+            fields = [field.attname for field in model._meta.concrete_fields]
+            return tuple(model.objects.order_by("pk").values_list(*fields))
+
+        def state():
+            balances = tuple(stock_balance(organization=organization, material=material) for organization, material in ((self.org, self.boundary), (self.org, self.water), (self.other_org, self.foreign_material)))
+            return (rows(InventoryMovement), rows(ReplenishmentRequest), rows(RequestEvent), rows(ReplenishmentAlert), balances)
+
+        before = state()
+        self.assertGreater(len(before[1]), 0)
+        self.assertGreater(len(before[2]), 0)
+        self.assertGreater(len(before[3]), 0)
+        response = self.read_as()
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, self.foreign_material.name)
+        self.assertEqual(self.read_as(self.admin).status_code, 200)
+        self.client.login(username=self.bartender.username, password="demo-pass-12345")
+        self.assertEqual(self.client.get(self.url()).status_code, 403)
+        self.client.login(username=self.responsable.username, password="demo-pass-12345")
+        self.assertEqual(self.client.get(reverse("inventory:low_stock_report", args=[self.other_org.pk])).status_code, 404)
+        self.assertEqual(before, state())
+
 class LowStockConsistencyTests(LowStockFixtureMixin,TransactionTestCase):
     reset_sequences=True
     def test_two_connections_keep_snapshot_consistent(self):
