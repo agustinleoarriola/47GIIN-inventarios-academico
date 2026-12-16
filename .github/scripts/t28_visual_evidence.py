@@ -68,7 +68,7 @@ def login(page, base, username, password):
     page.locator("#id_password").fill(password)
     page.get_by_role("button", name="Acceder").click()
     page.wait_for_load_state("networkidle")
-    expect(page.locator("body")).to_contain_text("47GIIN")
+    expect(page.locator("#id_username")).to_have_count(0)
 
 
 def click_link(page, name):
