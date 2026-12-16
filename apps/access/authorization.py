@@ -37,14 +37,16 @@ def require_organization_profiles(*profiles):
 
 
 def membership_for_organization(request, organization_id):
-    """Resolve only an active organization reached through this user's membership."""
-    return get_object_or_404(
+    """Resolve and expose the active organization membership for this request."""
+    membership = get_object_or_404(
         OrganizationMembership.objects.select_related("organization"),
         user=request.user,
         is_active=True,
         organization__is_active=True,
         organization_id=organization_id,
     )
+    request.organization_membership = membership
+    return membership
 
 
 def require_profile(membership, *profiles):

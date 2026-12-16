@@ -1,0 +1,36 @@
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<header class="site-header">
+{% if navigation_membership and navigation_membership.profile != "bartender" %}
+  <a class="brand" href="{% url 'access:organization_list' %}">47GIIN <span>Inventarios académicos</span></a>
+{% else %}
+  <span class="brand">47GIIN <span>Inventarios académicos</span></span>
+{% endif %}
+{% if navigation_membership %}
+  <p class="active-context">Organización: {{ navigation_membership.organization.display_name }} · Perfil: {{ navigation_membership.get_profile_display }}</p>
+{% endif %}
+<nav aria-label="Navegación principal">
+{% if navigation_membership.profile == "responsable_barra" or navigation_membership.profile == "administracion" %}
+  <a href="{% url 'access:organization_list' %}">Organizaciones</a>
+{% endif %}
+{% if organization %}
+  {% with nav_org=organization nav_profile=membership.profile|default:navigation_membership.profile %}
+    {% include "access/_organization_navigation.html" %}
+  {% endwith %}
+{% elif navigation_membership %}
+  {% with nav_org=navigation_membership.organization nav_profile=navigation_membership.profile %}
+    {% include "access/_organization_navigation.html" %}
+  {% endwith %}
+{% endif %}
+{% if request.user.is_authenticated %}
+  <form class="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button-secondary" type="submit">Cerrar sesión</button></form>
+{% endif %}
+</nav>
+</header>
+<script>
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a.skip-link");
+  if (!link) return;
+  const target = document.querySelector(link.hash);
+  if (target) window.requestAnimationFrame(() => target.focus({preventScroll: true}));
+});
+</script>

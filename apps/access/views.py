@@ -1,6 +1,7 @@
 """Vistas de acceso y gestión de organización de T18."""
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -29,6 +30,28 @@ class ProjectLoginView(LoginView):
     """Route explicitly authorized platform users without memberships to T18 creation."""
 
     def get_default_redirect_url(self):
+        bartender_membership = OrganizationMembership.objects.select_related("organization").filter(
+            user=self.request.user,
+            is_active=True,
+            organization__is_active=True,
+            profile=OrganizationMembership.Profile.BARTENDER,
+            organization__code=settings.I1_DEMO_ORGANIZATION_CODE,
+        ).first()
+        if bartender_membership:
+            return reverse("preparations:create")
+
+        bartender_membership = OrganizationMembership.objects.select_related("organization").filter(
+            user=self.request.user,
+            is_active=True,
+            organization__is_active=True,
+            profile=OrganizationMembership.Profile.BARTENDER,
+        ).order_by("organization__code").first()
+        if bartender_membership:
+            return reverse(
+                "access:bartender_home",
+                args=[bartender_membership.organization_id],
+            )
+
         has_active_membership = OrganizationMembership.objects.filter(
             user=self.request.user,
             is_active=True,
@@ -54,6 +77,19 @@ def protected_test(request):
             "membership": request.organization_membership,
             "can_create_organization": has_explicit_organization_create_permission(request.user),
         },
+    )
+
+
+@login_required
+@require_safe
+def bartender_home(request, organization_id):
+    """Read-only landing page for a Bartender outside the legacy demo modules."""
+    membership = membership_for_organization(request, organization_id)
+    require_profile(membership, OrganizationMembership.Profile.BARTENDER)
+    return render(
+        request,
+        "access/bartender_home.html",
+        {"membership": membership},
     )
 
 

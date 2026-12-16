@@ -1,7 +1,9 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organizaciones — 47GIIN</title></head>
-<body><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organizaciones — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
 <h1>Organizaciones</h1>
 <p>Solo se muestran organizaciones con una membresía activa del usuario.</p>
 <ul>{% for organization in organizations %}

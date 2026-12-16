@@ -1,7 +1,9 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iniciar sesión — 47GIIN</title></head>
-<body><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iniciar sesión — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
 <h1>Iniciar sesión</h1>
 {% if form.errors %}<p role="alert">Usuario o contraseña incorrectos.</p>{% endif %}
 <form method="post">{% csrf_token %}{{ form.as_p }}

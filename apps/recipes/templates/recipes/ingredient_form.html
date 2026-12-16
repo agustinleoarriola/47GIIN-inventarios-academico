@@ -1,7 +1,9 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} — 47GIIN</title></head>
-<body><main>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
   <p><a href="{% url 'recipes:recipe_detail' recipe.pk %}">Volver a {{ recipe.name }}</a></p>
   <h1>{{ title }}: {{ recipe.name }}</h1>
   <form method="post">{% csrf_token %}

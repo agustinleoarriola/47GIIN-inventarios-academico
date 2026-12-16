@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inicio de Bartender — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}
+<main id="main-content" tabindex="-1">
+  <h1>Inicio de Bartender</h1>
+  <p>Organización: {{ membership.organization.display_name }}</p>
+  <p>El registro de preparaciones está disponible en la organización de demostración de I1. Esta organización no utiliza todavía ese módulo.</p>
+</main>
+</body>
+</html>

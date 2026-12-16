@@ -1,6 +1,8 @@
+{% load static %}
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reposición de {{ material.name }}</title></head>
-<body><main><h1>Reposición de {{ material.name }}</h1>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reposición de {{ material.name }}</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
+<body>
+{% include "access/_navigation.html" %}<main id="main-content" tabindex="-1"><h1>Reposición de {{ material.name }}</h1>
 <p>{{ material.organization }} · Unidad base: {{ material.base_unit.code }}</p>
 <p>Estado de reposición: {{ material.replenishment_status }}</p>
 {% if material.replenishment_presentation_id %}
