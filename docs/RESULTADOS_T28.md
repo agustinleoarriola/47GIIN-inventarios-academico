@@ -84,7 +84,7 @@ La comparación anterior usa la instalación aislada del commit T26 previo a T27
 
 ### Accesibilidad e incidencias históricas
 
-La anotación T18 del [run 148761881520](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/148761881520) identifica S3752, clave AaJcohru7mhT4IzxbDfF, en organization_form.html: el mensaje usaba role=status. Se sustituyó por output con aria-live polite y Playwright comprueba el rol de estado y la etiqueta HTML real.
+La anotación de accesibilidad T18 del [run 148761881520](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/148761881520), clave AaJcohru7mhT4IzxbDfF, apunta al anuncio de estado de organization_form.html. Se sustituyó role=status por output aria-live=polite y Playwright verifica el elemento. La evidencia disponible no identifica de forma fiable la regla Sonar asociada a esta anotación; no se le asigna un número de regla ni se afirma su cierre global por clave. Es un hallazgo distinto del S3752 de métodos HTTP descrito abajo.
 
 El análisis T24 del [check de PR #44](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/44/checks) identificó S3776, clave AaJvyL7IbOyaJPKosJI3, por complejidad cognitiva de movement_report (21). La función delega ahora fechas y período a helpers; mantiene autorización, aislamiento, límites Europe/Madrid y errores 400. La suite T24 y la integrada pasan.
 
@@ -139,7 +139,7 @@ Los seeds de demostración se ejecutan sobre bases sintéticas desechables: la r
 
 El check [SonarCloud 153428939116](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153428939116) terminó con **Quality Gate aprobado, 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots**. La cobertura de código nuevo reportada por Sonar es 0,0 % por la limitación del modo automático; el informe XML sí se genera como artefacto. Para importarlo habría que cambiar el proyecto a análisis CI, desactivar el análisis automático y configurar credenciales de scanner con acceso administrativo; no se pudo hacer ese cambio en esta intervención.
 
-Hallazgos históricos identificados y tratados en la rama: T18, regla S3752 (AaJcohru7mhT4IzxbDfF), semántica del anuncio de estado accesible; se usa output aria-live y existe aserción de navegador. T24, S3776 (AaJvyL7IbOyaJPKosJI3), complejidad de movement_report; se separaron helpers manteniendo filtros y comportamiento probado. También se simplificaron las incidencias de mantenibilidad identificadas por anotaciones T18 en vistas y script de evidencias. El análisis actual no tiene hallazgos nuevos, pero no se afirma cierre global por clave de Sonar ni que las nueve observaciones históricas tengan todas el estado cerrado en el proyecto.
+Hallazgos históricos identificados y tratados en la rama: T18 python:S3752 señaló organization_list y organization_detail sin métodos HTTP restringidos; ambas vistas de lectura se limitaron a GET y HEAD, conservando permisos y las vistas de escritura. Esta incidencia de seguridad es distinta del hallazgo de accesibilidad descrito arriba. T24, S3776 (AaJvyL7IbOyaJPKosJI3), señaló complejidad cognitiva de movement_report; se separaron helpers manteniendo filtros y comportamiento probado. También se simplificaron incidencias de mantenibilidad identificadas por anotaciones T18 en vistas y script de evidencias. El análisis actual no tiene hallazgos nuevos, pero no se afirma cierre global por clave ni que las nueve observaciones históricas tengan todas el estado cerrado en el proyecto.
 
 ## Índice de evidencia y estado
 
