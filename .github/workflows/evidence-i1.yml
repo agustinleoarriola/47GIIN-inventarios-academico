@@ -101,7 +101,10 @@ jobs:
                   expect(page.locator("#main-content")).to_be_focused(timeout=3000)
                   shot(page, prefix + "_acceso_" + username + ".png")
                   page.get_by_role("link", name="Catálogo y equivalencias").click()
-                  assert page.locator("tbody tr").count() == 2
+                  page.wait_for_load_state("networkidle")
+                  print("T27 catálogo:", page.url, page.locator("h1").inner_text(), "filas:", page.locator("tbody tr").count())
+                  expect(page.locator("h1")).to_have_text("Materias primas")
+                  expect(page.locator("tbody tr")).to_have_count(2, timeout=5000)
                   assert "700,000000" in page.locator("tbody").inner_text() or "700.000000" in page.locator("tbody").inner_text()
                   assert "50,000000" in page.locator("tbody").inner_text() or "50.000000" in page.locator("tbody").inner_text()
                   shot(page, ("04" if prefix=="03" else "06") + "_catalogo_" + username + ".png")
