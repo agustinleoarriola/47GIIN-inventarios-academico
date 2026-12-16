@@ -159,3 +159,12 @@ Los workflows volvieron a ejecutar la validación del árbol corregido:
 - [SonarCloud 153437505314](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153437505314): Quality Gate aprobado, 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots. Sonar sigue mostrando 0,0 % de cobertura de código nuevo por análisis automático sin importación del XML.
 
 Estos son los resultados más recientes y prevalecen para la validación de Fase F. La edición de los informes finales posterior a la revalidación es exclusivamente documental.
+
+
+# Fase G — Aceptación independiente de T28 · 16/12/2026
+
+La revisión independiente final del commit 1fa90d96805b5d99d230c097f2e14fa15127f5ef es favorable y autoriza integrar la PR #48. Se confirmaron 194/194 pruebas PostgreSQL 17.12 en 47,146 s, cobertura conjunta de sentencias y ramas del 95 %, 14/14 casos dentro del alcance, Django check y migraciones limpias, Playwright satisfactorio y SonarCloud aprobado con cero incidencias nuevas y cero Security Hotspots nuevos.
+
+La corrección documental de este hito conserva la separación entre python:S3752 (métodos HTTP en vistas T18) y el aviso de accesibilidad de organization_form.html. La revisión de accesibilidad y su límite de identificación de regla se detallan arriba.
+
+En este punto la integración está autorizada pero aún no registrada. Las comprobaciones posintegración, el cierre de issue #35 y el cierre técnico de I3 quedan pendientes hasta que main confirme la integración y sus validaciones. No se modifica la estimación de 5 h, las cinco historias, once tareas, 38 h totales ni la línea base 10–23/12/2026. Horas efectivas no medidas; no se completan por inferencia los 48 PB.
