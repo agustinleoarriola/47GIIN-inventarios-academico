@@ -266,7 +266,7 @@ def main():
     event_count = RequestEvent.objects.filter(request=request).count()
     if first_consumption_balance != 1930 or final_balance != 1230 or len(movements) != 12:
         raise AssertionError("Los saldos o movimientos del flujo integrado no coinciden con 1930/1230 ml y 12 filas.")
-    if request.status != Status.APPROVED or alert.additional_quantity != 700 or alert.review_id is None:
+    if request.status != Status.APPROVED or alert.additional_quantity != 700 or alert.review is None:
         raise AssertionError("No se conservaron el estado aprobado, la alerta de 700 ml y su revisión.")
     results.update({
         "commit": os.environ.get("GITHUB_SHA", "unknown"),
@@ -281,7 +281,7 @@ def main():
         "estado_solicitud": request.status,
         "eventos_solicitud": event_count,
         "alerta_id": alert.pk,
-        "alerta_revisada": alert.review_id is not None,
+        "alerta_revisada": alert.review is not None,
         "movimientos_del_material": len(movements),
         "resultado": "satisfactorio",
         "capturas": sorted(str(path.relative_to(OUTPUT)) for path in OUTPUT.rglob("*.png")),
