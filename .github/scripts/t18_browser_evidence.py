@@ -10,7 +10,6 @@ import time
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import urlopen
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +40,10 @@ BASE_URL = "http://127.0.0.1:8000"
 OUTPUT = Path(os.environ.get("T18_EVIDENCE_DIR", "evidencias-t18"))
 OUTPUT.mkdir(parents=True, exist_ok=True)
 RESULTS: list[dict[str, object]] = []
+ORGANIZATION_UPDATE_ROUTE = ORGANIZATION_UPDATE_ROUTE
+ORGANIZATION_DETAIL_ROUTE = ORGANIZATION_DETAIL_ROUTE
+PROTECTED_TEST_ROUTE = PROTECTED_TEST_ROUTE
+T18_REVIEW_NAME = T18_REVIEW_NAME
 
 
 def record(name: str, **details: object) -> None:
@@ -52,8 +55,8 @@ def screenshot(page, name: str) -> None:
 
 
 def make_user(username: str, password: str, *, is_superuser: bool = False):
-    User = get_user_model()
-    user = User.objects.create_user(username=username, password=password, is_active=True)
+    user_model = get_user_model()
+    user = user_model.objects.create_user(username=username, password=password, is_active=True)
     if is_superuser:
         user.is_staff = True
         user.is_superuser = True
@@ -170,7 +173,7 @@ def wait_for_server(process: subprocess.Popen) -> None:
             with urlopen(BASE_URL + reverse("login"), timeout=1) as response:
                 if response.status == 200:
                     return
-        except (URLError, TimeoutError, OSError):
+        except OSError:
             time.sleep(0.5)
     raise TimeoutError("Django no estuvo disponible en el tiempo esperado.")
 
@@ -217,13 +220,13 @@ def main() -> None:
             assert page.get_by_role("link", name="Editar datos generales").count() == 0
             assert page.get_by_role("button", name="Desactivar organización").count() == 0
             screenshot(page, "02_responsable_consulta_solo_lectura.png")
-            denied_edit = page.goto(BASE_URL + reverse("access:organization_update", args=[primary.pk]))
+            denied_edit = page.goto(BASE_URL + reverse(ORGANIZATION_UPDATE_ROUTE, args=[primary.pk]))
             assert denied_edit is not None and denied_edit.status == 403
             csrf = next(cookie["value"] for cookie in context.cookies() if cookie["name"] == "csrftoken")
             denied_post = page.request.post(
-                BASE_URL + reverse("access:organization_update", args=[primary.pk]),
+                BASE_URL + reverse(ORGANIZATION_UPDATE_ROUTE, args=[primary.pk]),
                 form={"display_name": "Escritura de Responsable no permitida"},
-                headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse("access:protected_test")},
+                headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse(PROTECTED_TEST_ROUTE)},
             )
             assert denied_post.status == 403
             record("Responsable: consulta propia; edición GET/POST denegada", status="200", denied_get=denied_edit.status, denied_post=denied_post.status, organization=primary.code)
@@ -232,14 +235,14 @@ def main() -> None:
             # 2. Administración: edit own organization.
             page = context.new_page()
             login(page, "i1_administracion", credentials)
-            page.goto(BASE_URL + reverse("access:organization_detail", args=[primary.pk]))
+            page.goto(BASE_URL + reverse(ORGANIZATION_DETAIL_ROUTE, args=[primary.pk]))
             page.get_by_role("link", name="Editar datos generales").click()
-            page.locator("#id_display_name").fill("Barra Central · revisión T18")
+            page.locator("#id_display_name").fill(T18_REVIEW_NAME)
             page.get_by_role("button", name="Guardar").click()
             page.wait_for_load_state("networkidle")
-            assert page.locator("h1").inner_text() == "Barra Central · revisión T18"
+            assert page.locator("h1").inner_text() == T18_REVIEW_NAME
             screenshot(page, "03_administracion_edicion_propia.png")
-            record("Administración: edición de su organización", status="200", display_name="Barra Central · revisión T18")
+            record("Administración: edición de su organización", status="200", display_name=T18_REVIEW_NAME)
             page.close()
 
             # 3. Bartender: explicit server-side denial.
@@ -263,7 +266,9 @@ def main() -> None:
             page.locator("#id_code").fill("t18-browser-created")
             page.locator("#id_display_name").fill("Barra de demostración autónoma")
             page.get_by_role("button", name="Guardar").click()
-            assert page.get_by_role("status").inner_text().endswith("se creó correctamente.")
+            success_output = page.get_by_role("status")
+            assert success_output.inner_text().endswith("se creó correctamente.")
+            assert success_output.evaluate("(element) => element.tagName.toLowerCase()") == "output"
             assert page.get_by_text("No se han creado membresías ni perfiles").is_visible()
             screenshot(page, "05_alta_con_permiso_individual_sin_membresia.png")
             record("Alta autorizada individual; formulario accesible sin membresía y sin alta automática", status="200", organization="t18-browser-created")
@@ -273,7 +278,7 @@ def main() -> None:
             for username in ("t18_group_admin", "t18_superuser_without_direct_grant"):
                 page = context.new_page()
                 login(page, username, credentials)
-                page.goto(BASE_URL + reverse("access:protected_test"))
+                page.goto(BASE_URL + reverse(PROTECTED_TEST_ROUTE))
                 assert page.get_by_role("link", name="Dar de alta organización").count() == 0
                 if username == "t18_group_admin":
                     screenshot(page, "09_permiso_de_grupo_no_habilita_alta.png")
@@ -285,16 +290,16 @@ def main() -> None:
             # 5. Cross-tenant direct GET and POST.
             page = context.new_page()
             login(page, "t18_other_admin", credentials)
-            foreign_detail = page.goto(BASE_URL + reverse("access:organization_detail", args=[primary.pk]))
+            foreign_detail = page.goto(BASE_URL + reverse(ORGANIZATION_DETAIL_ROUTE, args=[primary.pk]))
             assert foreign_detail is not None and foreign_detail.status == 404
             screenshot(page, "06_admin_de_otra_organizacion_denegado.png")
-            foreign_edit = page.goto(BASE_URL + reverse("access:organization_update", args=[primary.pk]))
+            foreign_edit = page.goto(BASE_URL + reverse(ORGANIZATION_UPDATE_ROUTE, args=[primary.pk]))
             assert foreign_edit is not None and foreign_edit.status == 404
             csrf = next(cookie["value"] for cookie in context.cookies() if cookie["name"] == "csrftoken")
             post = page.request.post(
-                BASE_URL + reverse("access:organization_update", args=[primary.pk]),
+                BASE_URL + reverse(ORGANIZATION_UPDATE_ROUTE, args=[primary.pk]),
                 form={"display_name": "No autorizado"},
-                headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse("access:protected_test")},
+                headers={"X-CSRFToken": csrf, "Referer": BASE_URL + reverse(PROTECTED_TEST_ROUTE)},
             )
             assert post.status == 404
             record("Administración de otra organización: GET detalle/edición y POST ajenos denegados", get_detail=foreign_detail.status, get_edit=foreign_edit.status, post=post.status)
@@ -303,7 +308,7 @@ def main() -> None:
             # 6. Logical deactivation preserves memberships, catalog, recipes, movements and balance.
             page = context.new_page()
             login(page, "t18_archive_admin", credentials)
-            page.goto(BASE_URL + reverse("access:organization_detail", args=[archive.pk]))
+            page.goto(BASE_URL + reverse(ORGANIZATION_DETAIL_ROUTE, args=[archive.pk]))
             page.get_by_role("button", name="Desactivar organización").click()
             assert page.locator("h1").inner_text() == "Organización desactivada"
             screenshot(page, "07_baja_logica_y_relaciones_conservadas.png")
@@ -330,7 +335,7 @@ def main() -> None:
 
     # Database assertions intentionally run outside sync_playwright's event loop.
     primary.refresh_from_db()
-    assert primary.display_name == "Barra Central · revisión T18"
+    assert primary.display_name == T18_REVIEW_NAME
     created = Organization.objects.get(code="t18-browser-created")
     assert created.display_name == "Barra de demostración autónoma"
     assert not OrganizationMembership.objects.filter(organization=created).exists()

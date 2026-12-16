@@ -93,6 +93,8 @@ def bartender_home(request, organization_id):
     )
 
 
+ORGANIZATION_FORM_TEMPLATE = "access/organization_form.html"
+
 READ_PROFILES = {
     OrganizationMembership.Profile.RESPONSABLE,
     OrganizationMembership.Profile.ADMINISTRACION,
@@ -152,7 +154,7 @@ def organization_create(request):
         # Deliberately do not create a membership or assign a profile here.
         return render(
             request,
-            "access/organization_form.html",
+            ORGANIZATION_FORM_TEMPLATE,
             {
                 "form": OrganizationCreateForm(),
                 "title": "Alta de organización",
@@ -162,7 +164,7 @@ def organization_create(request):
         )
     return render(
         request,
-        "access/organization_form.html",
+        ORGANIZATION_FORM_TEMPLATE,
         {
             "form": form,
             "title": "Alta de organización",
@@ -182,7 +184,7 @@ def organization_update(request, organization_id):
         return redirect("access:organization_detail", organization_id=organization.pk)
     return render(
         request,
-        "access/organization_form.html",
+        ORGANIZATION_FORM_TEMPLATE,
         {"form": form, "title": "Editar organización", "organization": organization},
     )
 

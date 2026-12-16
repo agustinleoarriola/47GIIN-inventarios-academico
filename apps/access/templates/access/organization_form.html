@@ -6,7 +6,7 @@
 {% include "access/_navigation.html" %}<main id="main-content" tabindex="-1">
 <h1>{{ title }}</h1>
 {% if created_organization %}
-  <p role="status">La organización {{ created_organization.display_name }} se creó correctamente.</p>
+  <output aria-live="polite">La organización {{ created_organization.display_name }} se creó correctamente.</output>
   <p>No se han creado membresías ni perfiles. Un operador autorizado debe asignarlos por separado antes de permitir el acceso.</p>
 {% endif %}
 {% if organization %}<p>Código estable: {{ organization.code }}</p>{% endif %}
