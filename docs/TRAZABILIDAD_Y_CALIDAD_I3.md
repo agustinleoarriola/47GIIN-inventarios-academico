@@ -158,3 +158,8 @@ La evaluación por caso se consolida en [RESULTADOS_I3.md](RESULTADOS_I3.md), co
 - La cobertura visual/capturas auténticas y el escenario integrado de 11 preparaciones se indexan en [RESULTADOS_T28.md](RESULTADOS_T28.md) y [RESULTADOS_I3.md](RESULTADOS_I3.md).
 
 La línea base, 38 h estimadas, fechas originales y Product Backlog de 48 elementos no se reescriben. El esfuerzo real acumulado sigue sin medirse y no se marca como completado todo el Product Backlog.
+
+
+### Resultado experimental final de Fase F
+
+Validación sobre el árbol 6ca5b2f3a84e9b972c4b1dd0fb35e459ce6f6ed4, con código funcional 9eea642d6e2fca9b89dde47efaf7ec9e62248360: [CI 49799772696](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696), 194/194 en PostgreSQL 17.12 en 42,668 s, Django check y migraciones satisfactorios; [Playwright I1 49799772750](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772750), [recorrido/capturas I3 49799772783](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772783), [SonarCloud 153428939116](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153428939116) Quality Gate aprobado. 95 % coverage.py conjunto de sentencias y ramas en apps/config; Sonar new code 0,0 % por análisis automático sin importación XML. La matriz individual y DoD están en [RESULTADOS_I3.md](RESULTADOS_I3.md).

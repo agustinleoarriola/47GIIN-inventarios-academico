@@ -87,3 +87,29 @@ Los resultados completos, links y límites están en [RESULTADOS_T28.md](RESULTA
 ## Reconciliación de la matriz tras Fase F
 
 La matriz inicial sigue conservada como registro de trabajo. Los pendientes visuales de PT-I3-10 y PT-I3-11 quedan cubiertos por el recorrido T28: informe de movimientos filtrado, stock bajo e indicador en pantallas escritorio/móvil con CSS servido y enlaces de navegación. La limitación de importación de cobertura de SonarCloud y el estado de hallazgos históricos se describen en RESULTADOS_T28.md. La tabla de resultados final por cada PT-I3, con commit y prueba específica, está en RESULTADOS_I3.md.
+
+
+## Fase F · matriz reconciliada con evidencia final
+
+Las siguientes evidencias se ejecutaron sobre el árbol 6ca5b2f3, cuyo código funcional corresponde a 9eea642. La tabla de detalle por prueba y límite está en [RESULTADOS_I3.md](RESULTADOS_I3.md).
+
+| PT-I3 | Estado de cobertura documentado al cierre técnico |
+|---|---|
+| PT-I3-01 | Suite de organización/proveedor y permisos; T18/T19 aceptadas, Playwright de perfiles. |
+| PT-I3-02 | PostgreSQL nuevo, migraciones y pruebas de compatibilidad de datos sintéticos I1/I2; sin dump real. |
+| PT-I3-03 | Límites y generación/consulta por saldo; configuración inválida/suspendida/inactiva excluida. |
+| PT-I3-04 | Configuración completa, compatibilidad dimensional y validación de persistencia. |
+| PT-I3-05 | Conversión Decimal y redondeo de paquetes cubiertos en la suite integrada. |
+| PT-I3-06 | Atomicidad, rollback e idempotencia de preparación/reposición cubiertos. |
+| PT-I3-07 | Concurrencia PostgreSQL independiente, incluida unicidad y lectura consistente. |
+| PT-I3-08 | Historial de cantidades, actores y referencias de consumo cubierto por suite. |
+| PT-I3-09 | Transiciones, permisos, alertas y revisión operativa cubiertos; flujo visible en T28. |
+| PT-I3-10 | Filtros de movimientos cubiertos por tests y captura Playwright filtrada escritorio/móvil. |
+| PT-I3-11 | Informe/indicador coinciden y permanecen sin efectos; captura de ambos en escritorio/móvil. |
+| PT-I3-12 | Server-side y perfiles cubiertos; Playwright I1/I3 y denegación a Bartender. |
+| PT-I3-13 | Historial/referencias y comparación sin efectos sobre movimiento/saldo/solicitud/eventos/alertas. |
+| PT-I3-14 | 194/194 PostgreSQL, migraciones/check, regresiones de navegador y SonarCloud. |
+
+[CI 49799772696](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696), [Playwright I1 49799772750](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772750), [escenario visual integrado 49799772783](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772783), [Sonar 153428939116](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153428939116). La auditoría inicial y sus estados previos se conservan como fotografías históricas; esta sección los reconcilia sin borrar sus fechas.
+
+La comparación visual pre/post T27 usa el commit de código previo d28d15534498572021d02c0a6151418440cbe2af y el script del workflow; no sustituye capturas de la aplicación real ni se afirma pixel-diff automatizado.

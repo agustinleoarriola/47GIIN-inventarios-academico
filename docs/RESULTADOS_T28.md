@@ -100,7 +100,7 @@ Se añadió coverage.py 7.17.2, cobertura de ramas y relative_files=True para ap
 
 | Medición | Resultado |
 |---|---:|
-| Cobertura de sentencias en apps y config | 95 % (4.913 sentencias; 172 no cubiertas; 622 ramas; 94 parciales) |
+| Cobertura conjunta de sentencias y ramas en apps y config | 95 % (4.913 sentencias; 172 no cubiertas; 622 ramas; 94 parciales) |
 | apps/access/views.py, archivo completo | 96 % |
 | apps/inventory/views.py, archivo completo | 100 % |
 | SonarCloud “Coverage on New Code” | 0,0 %; el informe aún no se importa en el método actual |
@@ -112,3 +112,37 @@ Los dos porcentajes por archivo son cobertura de archivos completos, no una mét
 El [run visual integrado 49794527710](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710) generó capturas auténticas comparables en [evidencias-t28-17, artefacto 16997629491](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710/artifacts/16997629491), disponible hasta el 16/03/2027. Incluye los tres informes e indicador en escritorio y móvil, antes y después de T27. El JSON del run confirma: saldo tras primer consumo 1.930 ml; saldo final 1.230 ml; solicitud aprobada de 700 ml; alerta adicional de 700 ml revisada; 12 movimientos, una fila de stock bajo, indicador 1, dos eventos y tres denegaciones server-side al Bartender. Los datos son sintéticos. Se conserva además el artefacto original de Fase D [16962694840](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868/artifacts/16962694840).
 
 T28 y la PR #48 permanecen abiertas; Fase F no iniciada, sin integración ni cierre de I3.
+
+
+# Fase F — Regresión final y documentación de I3 · 16/12/2026
+
+**Rama/PR:** feature/t28-integrated-validation, [PR #48](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/pull/48), abierta para aceptación independiente.  
+**Código candidato:** 9eea642d6e2fca9b89dde47efaf7ec9e62248360.  
+**Commit final de validación documental y workflows:** 6ca5b2f3a84e9b972c4b1dd0fb35e459ce6f6ed4 (sin cambios funcionales). La CI se ejecutó en este árbol; la versión de aplicación es la del commit de código anterior. La rama parte del main de T27 f9e4a694292411983e551c76eb32592cce3878d8.
+
+## Validación reproducible
+
+La [CI integrada 49799772696](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696) realizó instalación limpia en Ubuntu 24.04, Python 3.12.14 y PostgreSQL **17.12**, creó una base vacía, aplicó todas las migraciones, ejecutó Django check y makemigrations --check --dry-run, y corrió la suite instrumentada con coverage.py. Resultado: **194/194 pruebas en 42,668 s**, Django check sin incidencias y ninguna migración pendiente. Las pruebas de migración/compatibilidad cubren estructuras y registros ficticios previos de I1/I2; no se importó ni migró una base real de negocio.
+
+El run publicó coverage.xml y el resumen completo en el artefacto [cobertura-python-137, ID 16999946873](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696/artifacts/16999946873). coverage.py reporta **95 % combinado de sentencias y ramas** para el alcance configurado apps y config: 4.913 sentencias, 172 no cubiertas, 622 ramas y 94 parciales. Es una medición conjunta de esos paquetes, no cobertura exclusiva de código nuevo ni de archivos de prueba. En SonarCloud la métrica “Coverage on New Code” permanece en **0,0 %** porque el proyecto sigue en análisis automático y no importa este XML; no se presenta como cobertura efectiva del código nuevo.
+
+## Navegadores y datos reproducibles
+
+- [Regresión visual I1, run 49799772750](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772750), artefacto original [17000421330](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772750/artifacts/17000421330): acceso, catálogo y denegación para Bartender, Responsable y Administración, teclado/foco y cierre de sesión. CSS servido y comprobado.
+- [Recorrido integrado I3, run 49799772783](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772783), artefacto auténtico [evidencias-t28-18, ID 17000171375](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772783/artifacts/17000171375), disponible hasta el 16/03/2027. El artefacto conserva 13 capturas originales: solicitud/historial/alerta; movimientos, stock bajo e indicador en escritorio y móvil; vistas comparables anteriores y posteriores a T27. La comparación anterior usa el commit pre-T27 d28d15534498572021d02c0a6151418440cbe2af.
+- El JSON del recorrido verificó 11 preparaciones sintéticas; saldo 1.930 ml tras el primer consumo y 1.230 ml al final; solicitud aprobada de 700 ml; alerta adicional de 700 ml revisada; 12 movimientos, 12 filas de movimientos filtrados, una fila de stock bajo, indicador 1, dos eventos de solicitud y tres denegaciones server-side a Bartender.
+- La [regresión visual I1/T18–T20 y evidencias Playwright integradas, run 49799772696](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696) terminó satisfactoriamente y publicó [capturas T18, artefacto 17000211518](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696/artifacts/17000211518), [T19, artefacto 17000301401](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696/artifacts/17000301401) y [T20, artefacto 16999297451](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696/artifacts/16999297451). Conserva además las evidencias previas de Fase E [16997629491](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49794527710/artifacts/16997629491) y el artefacto original de Fase D [16962694840](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49718751868/artifacts/16962694840).
+
+Los seeds de demostración se ejecutan sobre bases sintéticas desechables: la regresión visual valida seed_i1_demo y seed_i1_catalog; el escenario integrado de T28 crea sus propios perfiles, organización y registros ficticios mediante el flujo del navegador. Los comandos idempotentes anteriores de I1/I2 quedan documentados en README; no se afirma que el run final haya importado datos de producción.
+
+## Calidad estática e incidencias Sonar
+
+El check [SonarCloud 153428939116](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153428939116) terminó con **Quality Gate aprobado, 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots**. La cobertura de código nuevo reportada por Sonar es 0,0 % por la limitación del modo automático; el informe XML sí se genera como artefacto. Para importarlo habría que cambiar el proyecto a análisis CI, desactivar el análisis automático y configurar credenciales de scanner con acceso administrativo; no se pudo hacer ese cambio en esta intervención.
+
+Hallazgos históricos identificados y tratados en la rama: T18, regla S3752 (AaJcohru7mhT4IzxbDfF), semántica del anuncio de estado accesible; se usa output aria-live y existe aserción de navegador. T24, S3776 (AaJvyL7IbOyaJPKosJI3), complejidad de movement_report; se separaron helpers manteniendo filtros y comportamiento probado. También se simplificaron las incidencias de mantenibilidad identificadas por anotaciones T18 en vistas y script de evidencias. El análisis actual no tiene hallazgos nuevos, pero no se afirma cierre global por clave de Sonar ni que las nueve observaciones históricas tengan todas el estado cerrado en el proyecto.
+
+## Índice de evidencia y estado
+
+El detalle por cada PT-I3, los checks, los enlaces y los límites queda en [RESULTADOS_I3.md](RESULTADOS_I3.md). La matriz inicial, los estados antiguos, los registros T18–T27 y las fases anteriores de T28 se conservan; este apartado prevalece para la validación final de 16/12/2026.
+
+T28/PR #48 permanece abierta para revisión independiente. No se integra la PR #48, no se cierra la issue #35 ni se declara cerrado I3. Las 38 h estimadas y las fechas originales se conservan; las horas efectivas acumuladas no se midieron. No se afirma que los 48 elementos del Product Backlog estén completados.
