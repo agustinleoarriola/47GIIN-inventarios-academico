@@ -134,3 +134,7 @@ T25 cerrada con aceptación independiente, 185/185 pruebas PostgreSQL 17.12, che
 PB-039/PB-015: conteo de las mismas filas de T25, con permisos por perfil, aislamiento organizativo y enlace al informe. Incluye cero, valores positivos, mínimo igual, configuración inválida, lectura sin efectos y comparación directa con las filas del informe. Resultados de CI pendientes de acreditar.
 
 Validación T26 sobre 5dabc7c: 187/187 pruebas PostgreSQL 17.12; dos específicas del indicador y regresión T24/T25. Las específicas comprueban cero/positivo, igualdad con filas del informe, umbral igual, materia inactiva, permisos, aislamiento y lectura sin efectos. La regresión T25 cubre configuración suspendida, materia externa persistida e integridad histórica. Quality Gate y regresión visual satisfactorios. Playwright específico de informes pendiente de T28.
+
+## T27 · Interfaz y navegación
+
+Respuesta a la observación docente aprobada el 10/12/2026: recursos CSS comunes, navegación por rutas nombradas y acceso al contenido. Se preservan las comprobaciones server-side. Validación integrada pendiente. Auditoría visual completa, accesibilidad y evidencias antes/después continúan en T28.

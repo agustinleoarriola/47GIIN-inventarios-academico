@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solicitudes y alertas internas</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
-{% include "access/_navigation.html" %}<main><h1>Solicitudes y alertas internas</h1><p>{{ organization.display_name }}</p>
+{% include "access/_navigation.html" %}<main id="main-content"><h1>Solicitudes y alertas internas</h1><p>{{ organization.display_name }}</p>
 {% for row in rows %}
 <section><h2>Solicitud {{ row.pk }} · {{ row.material.name }}</h2>
 <p>{{ row.get_status_display }} · {{ row.suggested_quantity }} {{ row.base_unit_id }} · {{ row.presentation_name }}</p>

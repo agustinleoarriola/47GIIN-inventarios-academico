@@ -3,7 +3,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }} — 47GIIN</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head>
 <body>
-{% include "access/_navigation.html" %}<main>
+{% include "access/_navigation.html" %}<main id="main-content">
   <p><a href="{% url 'catalog:material_detail' material.pk %}">Volver a {{ material.name }}</a></p>
   <h1>{{ title }} — {{ material.name }}</h1>
   <p>Unidad base: {{ material.base_unit.code }}. La cantidad se valida con precisión máxima de seis decimales.</p>

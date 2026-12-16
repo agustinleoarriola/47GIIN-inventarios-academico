@@ -1,3 +1,3 @@
 {% load static %}
 <!doctype html><html lang="es"><head><meta charset="utf-8"><title>Indicador de inventario</title><link rel="stylesheet" href="{% static 'access/site.css' %}"></head><body>
-{% include "access/_navigation.html" %}<main><h1>Indicador de inventario</h1><p>Materias primas bajo el mínimo: <output>{{ count }}</output></p><p><a href="{% url 'inventory:low_stock_report' organization.pk %}">Consultar informe de stock bajo</a></p><p><a href="{% url 'access:organization_detail' organization.pk %}">Volver a la organización</a></p></main></body></html>
+{% include "access/_navigation.html" %}<main id="main-content"><h1>Indicador de inventario</h1><p>Materias primas bajo el mínimo: <output>{{ count }}</output></p><p><a href="{% url 'inventory:low_stock_report' organization.pk %}">Consultar informe de stock bajo</a></p><p><a href="{% url 'access:organization_detail' organization.pk %}">Volver a la organización</a></p></main></body></html>
