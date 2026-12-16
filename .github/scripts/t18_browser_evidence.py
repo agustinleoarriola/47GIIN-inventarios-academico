@@ -54,6 +54,16 @@ def screenshot(page, name: str) -> None:
     page.screenshot(path=str(OUTPUT / name), full_page=True)
 
 
+def assert_accessibility_basics(page) -> None:
+    assert page.locator('meta[name="viewport"]').count() == 1
+    assert page.locator("main#main-content").count() == 1
+    assert page.get_by_role("heading", level=1).count() == 1
+    unlabeled = page.locator("main input:not([type='hidden']), main select, main textarea").evaluate_all(
+        "(elements) => elements.filter((element) => !element.labels?.length && !element.getAttribute('aria-label') && !element.getAttribute('aria-labelledby')).length"
+    )
+    assert unlabeled == 0, "Hay controles de formulario sin etiqueta accesible."
+
+
 def make_user(username: str, password: str, *, is_superuser: bool = False):
     user_model = get_user_model()
     user = user_model.objects.create_user(username=username, password=password, is_active=True)
@@ -269,6 +279,7 @@ def main() -> None:
             success_output = page.get_by_role("status")
             assert success_output.inner_text().endswith("se creó correctamente.")
             assert success_output.evaluate("(element) => element.tagName.toLowerCase()") == "output"
+            assert_accessibility_basics(page)
             assert page.get_by_text("No se han creado membresías ni perfiles").is_visible()
             screenshot(page, "05_alta_con_permiso_individual_sin_membresia.png")
             record("Alta autorizada individual; formulario accesible sin membresía y sin alta automática", status="200", organization="t18-browser-created")
