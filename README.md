@@ -91,3 +91,10 @@ python manage.py seed_i2_demo
 ~~~
 
 El flujo visual integrado de 11 preparaciones se crea con datos sintéticos aislados por el workflow [evidencias T28](.github/workflows/evidence-t28.yml); no reutiliza credenciales ni datos de un negocio. Consulta la [guía reproducible de demostración](docs/GUIA_DEMOSTRACION_I3.md), [RESULTADOS_I3.md](docs/RESULTADOS_I3.md), [RESULTADOS_T28.md](docs/RESULTADOS_T28.md) y la [matriz PT-I3](docs/AUDITORIA_INICIAL_T28.md).
+
+
+## Cierre técnico de I3 · 16/12/2026
+
+I3 quedó técnicamente cerrada después de aceptar T28, integrar la PR #48 (merge commit a4af83f996647abc409f949cc3a8669b4669d862), cerrar la issue #35 y superar 194/194 pruebas posintegración en PostgreSQL 17.12. Ver [RESULTADOS_I3.md](docs/RESULTADOS_I3.md) y [RESULTADOS_T28.md](docs/RESULTADOS_T28.md). La línea base 10–23/12/2026 y las 38 h estimadas se conservan; el esfuerzo real no está medido. No se declara completo el Product Backlog de 48 elementos.
+
+La issue está cerrada. El estado T28 → Done de GitHub Projects queda pendiente de actualización/verificación, ya que el tablero no fue accesible en la sesión. SonarCloud aprobó el Quality Gate, aunque su análisis de main reportó 19 incidencias nuevas según el período base; la revisión de sus detalles queda pendiente. No se atribuyen a T28 sin evidencia.

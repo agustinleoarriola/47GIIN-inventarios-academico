@@ -124,3 +124,10 @@ La revisión es documental y no equivale a aprobación docente. La línea base 1
 | Datos incompletos en informes | Excluir inactivos/configuración inválida y fijar columnas/filtros. |
 
 Cada día se reflejará en Projects solo progreso respaldado; registrar bloqueos/decisiones con fecha y horas solo si se midieron. La revisión documental no implica aprobación docente. El inicio efectivo de T18 el 09/12/2026 se registra como hecho y no modifica la línea base 10–23/12/2026.
+
+
+## Registro de cierre técnico I3 · 16/12/2026
+
+T28 fue aceptada independientemente, integrada en main mediante merge commit a4af83f996647abc409f949cc3a8669b4669d862 y la issue #35 cerrada tras 194/194 pruebas posintegración en PostgreSQL 17.12, checks/migraciones, Playwright y SonarCloud Quality Gate aprobado. El análisis posintegración de Sonar muestra 19 issues nuevas según su período base frente a 0 en el análisis de PR; al no disponer del detalle no se atribuyen a esta iteración, y quedan para revisión. La regularización del estado en GitHub Projects queda pendiente de acceso.
+
+El cierre técnico de I3 se registra con fecha efectiva 16/12/2026. Se preservan cinco historias, once tareas, 38 h estimadas y la línea base original 10–23/12/2026. No se registraron horas efectivas no medidas y no se declara completado el Product Backlog de 48 elementos.

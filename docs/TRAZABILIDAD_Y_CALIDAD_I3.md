@@ -163,3 +163,15 @@ La línea base, 38 h estimadas, fechas originales y Product Backlog de 48 elemen
 ### Resultado experimental final de Fase F
 
 Validación sobre el árbol 6ca5b2f3a84e9b972c4b1dd0fb35e459ce6f6ed4, con código funcional 9eea642d6e2fca9b89dde47efaf7ec9e62248360: [CI 49799772696](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772696), 194/194 en PostgreSQL 17.12 en 42,668 s, Django check y migraciones satisfactorios; [Playwright I1 49799772750](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772750), [recorrido/capturas I3 49799772783](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49799772783), [SonarCloud 153428939116](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153428939116) Quality Gate aprobado. 95 % coverage.py conjunto de sentencias y ramas en apps/config; Sonar new code 0,0 % por análisis automático sin importación XML. La matriz individual y DoD están en [RESULTADOS_I3.md](RESULTADOS_I3.md).
+
+
+## Cierre técnico I3 y posintegración · 16/12/2026
+
+Revisión independiente favorable T28 sobre 1fa90d96805b5d99d230c097f2e14fa15127f5ef; PR #48 integrada mediante merge commit a4af83f996647abc409f949cc3a8669b4669d862. Issue #35 cerrada tras validación posintegración.
+
+- CI [49816344580](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344580): 194/194 en 43,060 s, PostgreSQL 17.12; check/migraciones satisfactorios.
+- Playwright I1 [49816344385](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344385) y recorrido I3 [49816344381](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344381): satisfactorios.
+- SonarCloud [153486895323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153486895323): Quality Gate aprobado y cero Security Hotspots. El análisis main enumera 19 incidencias “nuevas” por leak period; el análisis de PR fue 0. No están disponibles sus detalles en este entorno y no se atribuyen a T28. Cobertura de código nuevo Sonar sigue 0,0 % por ausencia de importación XML.
+- T28 está técnicamente aceptada y cerrada. GitHub Projects no pudo actualizarse: el estado T28 → Done queda pendiente de regularización y verificación en el tablero.
+
+I3 queda técnicamente cerrada a fecha efectiva 16/12/2026. Se conservan las cinco historias, once tareas, 38 h estimadas y línea base original 10–23/12/2026. Las horas efectivas no fueron medidas. El Product Backlog permanece en 48 elementos, sin declaración de completitud global.

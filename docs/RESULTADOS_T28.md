@@ -168,3 +168,16 @@ La revisión independiente final del commit 1fa90d96805b5d99d230c097f2e14fa15127
 La corrección documental de este hito conserva la separación entre python:S3752 (métodos HTTP en vistas T18) y el aviso de accesibilidad de organization_form.html. La revisión de accesibilidad y su límite de identificación de regla se detallan arriba.
 
 En este punto la integración está autorizada pero aún no registrada. Las comprobaciones posintegración, el cierre de issue #35 y el cierre técnico de I3 quedan pendientes hasta que main confirme la integración y sus validaciones. No se modifica la estimación de 5 h, las cinco historias, once tareas, 38 h totales ni la línea base 10–23/12/2026. Horas efectivas no medidas; no se completan por inferencia los 48 PB.
+
+
+# Fase G — Posintegración y cierre técnico de I3 · 16/12/2026
+
+La revisión independiente final fue favorable sobre el commit 1fa90d96805b5d99d230c097f2e14fa15127f5ef. La PR #48 se integró en main mediante [a4af83f996647abc409f949cc3a8669b4669d862](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/a4af83f996647abc409f949cc3a8669b4669d862); la issue #35 se cerró después de los checks.
+
+**Validación posintegración:**
+- [CI 49816344580](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344580): 194/194 en 43,060 s sobre PostgreSQL 17.12; base nueva, migraciones y Django check correctos, sin migraciones pendientes.
+- [Playwright I1 49816344385](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344385), artefacto [17008277202](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344385/artifacts/17008277202): satisfactorio.
+- [Playwright I3 49816344381](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344381), artefacto auténtico [17007702869](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49816344381/artifacts/17007702869): satisfactorio.
+- [SonarCloud 153486895323](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153486895323): Quality Gate aprobado, 0 Security Hotspots; el análisis posintegración de main muestra 19 incidencias nuevas por su período base, frente a cero nuevas en el análisis de PR. No se pudo obtener el detalle de esas 19 incidencias mediante las herramientas disponibles; no se atribuyen a T28 sin esa evidencia. La lista queda para investigación de calidad. La métrica Sonar de cobertura nueva sigue en 0,0 % por no importar coverage.xml en análisis automático.
+
+T28 queda técnicamente aceptada y cerrada el 16/12/2026. El cambio T28 → Done en GitHub Projects queda pendiente: no hay acceso al tablero en esta sesión. I3 conserva 5 historias, 11 tareas, 38 h estimadas y línea base 10–23/12/2026. Las horas efectivas no se midieron. No se declaran completos los 48 elementos del Product Backlog.
