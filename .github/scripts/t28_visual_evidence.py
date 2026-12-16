@@ -116,7 +116,8 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     manager.get_by_role("button", name="Guardar configuración").click()
     manager.wait_for_load_state("networkidle")
     expect(manager.get_by_text("Estado de reposición: Configurada")).to_be_visible()
-    expect(manager.get_by_text("1980.000000", exact=False)).to_be_visible()
+    expect(manager.locator("#id_minimum_stock")).to_have_value("1980.000000")
+    expect(manager.get_by_text("1980,000000 ml", exact=False)).to_be_visible()
 
     bartender = browser.new_page(viewport=desktop, device_scale_factor=1)
     login(bartender, BASE, "i1_bartender", credentials["i1_bartender"])
