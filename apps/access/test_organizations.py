@@ -326,3 +326,93 @@ class OrganizationCrudTests(TestCase):
         self.organization.refresh_from_db()
         self.assertEqual(self.organization.code, "i1-demo")
         self.assertTrue(RawMaterial.objects.filter(pk=self.material.pk).exists())
+
+
+    def test_t27_navigation_links_follow_real_profiles_and_logout_is_unique(self):
+        for role in ("bartender", "responsable", "administracion"):
+            with self.subTest(role=role):
+                self.client.force_login(self.users[role])
+                if role == "bartender":
+                    response = self.client.get(reverse("preparations:create"))
+                    self.assertEqual(response.status_code, 200)
+                else:
+                    response = self.client.get(
+                        reverse("access:organization_detail", args=[self.organization.pk])
+                    )
+                    self.assertEqual(response.status_code, 200)
+                content = response.content.decode()
+                self.assertEqual(content.count("Cerrar sesión"), 1)
+                self.assertContains(response, self.organization.display_name)
+                if role == "bartender":
+                    self.assertContains(response, reverse("preparations:create"))
+                    self.assertNotContains(response, reverse("catalog:material_list"))
+                    self.assertNotContains(response, reverse("recipes:recipe_list"))
+                    self.assertNotContains(response, reverse("access:organization_detail", args=[self.organization.pk]))
+                else:
+                    self.assertContains(response, reverse("catalog:supplier_list", args=[self.organization.pk]))
+                    self.assertContains(response, reverse("catalog:replenishment_list", args=[self.organization.pk]))
+                    self.assertContains(response, reverse("recipes:recipe_list"))
+                    self.assertContains(response, reverse("catalog:material_list"))
+                    self.assertNotContains(response, reverse("preparations:create"))
+                self.client.logout()
+
+    def test_t27_bartender_login_redirects_to_an_authorized_preparation_flow(self):
+        response = self.client.post(
+            reverse("login"),
+            {"username": "t18_bartender", "password": "test-password-only"},
+        )
+        self.assertRedirects(
+            response, reverse("preparations:create"), fetch_redirect_response=False
+        )
+        preparation_page = self.client.get(reverse("preparations:create"))
+        self.assertEqual(preparation_page.status_code, 200)
+        self.assertContains(preparation_page, "Registrar preparación")
+        self.assertEqual(preparation_page.content.decode().count("Cerrar sesión"), 1)
+
+    def test_t27_external_organization_navigation_keeps_its_context(self):
+        self.client.force_login(self.other_admin)
+        response = self.client.get(
+            reverse("access:organization_detail", args=[self.other_organization.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.other_organization.display_name)
+        self.assertContains(
+            response, reverse("catalog:supplier_list", args=[self.other_organization.pk])
+        )
+        self.assertContains(
+            response, reverse("catalog:replenishment_list", args=[self.other_organization.pk])
+        )
+        self.assertNotContains(response, reverse("catalog:material_list"))
+        self.assertNotContains(response, reverse("recipes:recipe_list"))
+        self.assertNotContains(response, reverse("preparations:create"))
+
+    def test_t27_authorized_module_navigation_is_read_only_and_denials_remain(self):
+        from apps.preparations.models import Preparation
+
+        before = {
+            "movements": InventoryMovement.objects.count(),
+            "preparations": Preparation.objects.count(),
+        }
+        self.client.force_login(self.users["responsable"])
+        urls = (
+            reverse("access:organization_detail", args=[self.organization.pk]),
+            reverse("catalog:supplier_list", args=[self.organization.pk]),
+            reverse("catalog:replenishment_list", args=[self.organization.pk]),
+            reverse("catalog:material_list"),
+            reverse("recipes:recipe_list"),
+            reverse("replenishment:overview", args=[self.organization.pk]),
+        )
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(InventoryMovement.objects.count(), before["movements"])
+        self.assertEqual(Preparation.objects.count(), before["preparations"])
+
+        self.client.force_login(self.users["bartender"])
+        self.assertEqual(self.client.get(reverse("access:protected_test")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("catalog:material_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("recipes:recipe_list")).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse("access:organization_detail", args=[self.organization.pk])).status_code,
+            403,
+        )

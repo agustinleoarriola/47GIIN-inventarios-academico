@@ -1,1 +1,16 @@
-<a href="{% url 'access:organization_detail' nav_org.pk %}">Inicio</a>{% if nav_profile == "responsable" or nav_profile == "administracion" %}<a href="{% url 'catalog:supplier_list' nav_org.pk %}">Proveedores</a><a href="{% url 'catalog:material_list' %}">Materias primas</a><a href="{% url 'inventory:movement_report' nav_org.pk %}">Movimientos</a><a href="{% url 'inventory:low_stock_report' nav_org.pk %}">Stock bajo</a><a href="{% url 'inventory:inventory_indicator' nav_org.pk %}">Indicador</a><a href="{% url 'replenishment:overview' nav_org.pk %}">Solicitudes y alertas</a>{% endif %}<a href="{% url 'recipes:recipe_list' %}">Recetas</a>{% if nav_profile == "responsable" %}<a href="{% url 'preparations:create' %}">Registrar preparación</a>{% endif %}
+{% if nav_profile == "responsable_barra" or nav_profile == "administracion" %}
+  <a href="{% url 'access:organization_detail' nav_org.pk %}">Inicio</a>
+  <a href="{% url 'catalog:supplier_list' nav_org.pk %}">Proveedores</a>
+  <a href="{% url 'catalog:replenishment_list' nav_org.pk %}">Configuración de reposición</a>
+  <a href="{% url 'replenishment:overview' nav_org.pk %}">Solicitudes y alertas</a>
+  <a href="{% url 'inventory:movement_report' nav_org.pk %}">Movimientos</a>
+  <a href="{% url 'inventory:low_stock_report' nav_org.pk %}">Stock bajo</a>
+  <a href="{% url 'inventory:inventory_indicator' nav_org.pk %}">Indicador</a>
+{% endif %}
+{% if nav_org.code == demo_organization_code and nav_profile == "responsable_barra" or nav_org.code == demo_organization_code and nav_profile == "administracion" %}
+  <a href="{% url 'catalog:material_list' %}">Catálogo y equivalencias</a>
+  <a href="{% url 'recipes:recipe_list' %}">Recetas</a>
+{% endif %}
+{% if nav_profile == "bartender" and nav_org.code == demo_organization_code %}
+  <a href="{% url 'preparations:create' %}">Registrar preparación</a>
+{% endif %}

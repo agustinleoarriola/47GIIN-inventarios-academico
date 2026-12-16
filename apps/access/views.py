@@ -1,6 +1,7 @@
 """Vistas de acceso y gestión de organización de T18."""
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -29,6 +30,16 @@ class ProjectLoginView(LoginView):
     """Route explicitly authorized platform users without memberships to T18 creation."""
 
     def get_default_redirect_url(self):
+        bartender_membership = OrganizationMembership.objects.filter(
+            user=self.request.user,
+            organization__code=settings.I1_DEMO_ORGANIZATION_CODE,
+            is_active=True,
+            organization__is_active=True,
+            profile=OrganizationMembership.Profile.BARTENDER,
+        ).first()
+        if bartender_membership:
+            return reverse("preparations:create")
+
         has_active_membership = OrganizationMembership.objects.filter(
             user=self.request.user,
             is_active=True,
