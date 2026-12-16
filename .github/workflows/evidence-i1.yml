@@ -94,7 +94,7 @@ jobs:
                   login(page,username)
                   assert page.get_by_text("Pantalla de prueba protegida").is_visible()
                   shot(page, prefix + "_acceso_" + username + ".png")
-                  page.get_by_role("link", name="Consultar catálogo de materias primas").click()
+                  page.get_by_role("link", name="Catálogo y equivalencias").click()
                   assert page.locator("tbody tr").count() == 2
                   assert "700,000000" in page.locator("tbody").inner_text() or "700.000000" in page.locator("tbody").inner_text()
                   assert "50,000000" in page.locator("tbody").inner_text() or "50.000000" in page.locator("tbody").inner_text()
@@ -109,9 +109,12 @@ jobs:
                   page.close()
               page = new_page()
               login(page,"i1_bartender")
+              assert page.url.endswith("/preparaciones/alta/")
+              assert page.get_by_role("link", name="Registrar preparación").is_visible()
+              shot(page, "07_bartender_inicio_valido.png")
               response = page.goto(base + "/catalogo/")
               assert response.status == 403
-              shot(page, "07_bartender_denegado.png")
+              shot(page, "08_bartender_denegado.png")
               page.close()
               browser.close()
           print("Validaciones en navegador superadas.")

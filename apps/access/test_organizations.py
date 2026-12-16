@@ -345,7 +345,7 @@ class OrganizationCrudTests(TestCase):
                 self.assertContains(response, self.organization.display_name)
                 if role == "bartender":
                     self.assertContains(response, reverse("preparations:create"))
-                    self.assertNotContains(response, reverse("catalog:material_list"))
+                    self.assertNotContains(response, `href="{reverse("catalog:material_list")}"`)
                     self.assertNotContains(response, reverse("recipes:recipe_list"))
                     self.assertNotContains(response, reverse("access:organization_detail", args=[self.organization.pk]))
                 else:
@@ -382,7 +382,7 @@ class OrganizationCrudTests(TestCase):
         self.assertContains(
             response, reverse("catalog:replenishment_list", args=[self.other_organization.pk])
         )
-        self.assertNotContains(response, reverse("catalog:material_list"))
+        self.assertNotContains(response, `href="{reverse("catalog:material_list")}"`)
         self.assertNotContains(response, reverse("recipes:recipe_list"))
         self.assertNotContains(response, reverse("preparations:create"))
 

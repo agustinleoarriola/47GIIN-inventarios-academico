@@ -47,7 +47,7 @@ class AccessAcceptanceTests(TestCase):
                 self.client.force_login(self.users[role])
                 response = self.client.get(reverse("access:protected_test"))
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, "Consultar catálogo de materias primas")
+                self.assertContains(response, "Catálogo y equivalencias")
                 self.assertContains(response, "Consultar recetas")
                 self.assertNotContains(response, "fictici")
                 self.client.logout()
