@@ -26,3 +26,11 @@
 {% endif %}
 </nav>
 </header>
+<script>
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a.skip-link");
+  if (!link) return;
+  const target = document.querySelector(link.hash);
+  if (target) window.requestAnimationFrame(() => target.focus({preventScroll: true}));
+});
+</script>
