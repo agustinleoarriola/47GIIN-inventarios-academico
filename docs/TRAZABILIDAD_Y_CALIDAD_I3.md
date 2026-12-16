@@ -144,3 +144,17 @@ La ejecución Playwright [49698678930](https://github.com/agustinleoarriola/47GI
 Validación final del código [04aba757525e24e40ea43687a6fbe0aeaed33d29](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/04aba757525e24e40ea43687a6fbe0aeaed33d29): [CI 49708189767](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49708189767) aprobada; 192/192 en PostgreSQL 17.12, 33,989 s, check sin incidencias y sin migraciones pendientes. [Playwright 49709146786](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49709146786) satisfactorio con recorridos de los tres perfiles, teclado, permisos y capturas auténticas [artefacto 16958542580](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49709146786/artifacts/16958542580). SonarCloud Quality Gate aprobado, 0 incidencias nuevas y 0 Security Hotspots; cobertura reportada en código nuevo: 0,0 %.
 
 El check no expone la clave de la incidencia histórica de accesibilidad, así que no se atribuye resolución por clave. Se verifican el enlace de salto enfocable y su foco mediante Playwright. La identificación final de la incidencia histórica, la auditoría completa de accesibilidad, la batería visual integral y el seguimiento de cobertura permanecen para T28. PR #47 queda abierta para revisión independiente.
+
+
+## Reconciliación final I3 — Fase F de T28 (16/12/2026)
+
+La evaluación por caso se consolida en [RESULTADOS_I3.md](RESULTADOS_I3.md), con prueba, commit validado y evidencia individual para PT-I3-01…PT-I3-14. Este cierre técnico mantiene separadas aceptación independiente, estado de GitHub Projects e integración final de T28.
+
+- T18–T27 permanecen como incrementos aceptados según sus registros; el estado antiguo “pendiente” en sus informes es una fotografía histórica.
+- T28/PR #48 permanece en revisión independiente; sus resultados de Fase F no cierran la issue #35 ni la iteración.
+- Cobertura coverage.py: 95 % conjunto de sentencias y ramas para el alcance configurado `apps` y `config`; 4.913 sentencias, 172 no cubiertas, 622 ramas, 94 parciales. La cifra no representa solo código nuevo.
+- “Coverage on New Code” de SonarCloud: 0,0 % reportado por análisis automático sin importación externa del XML. No equivale a una medición coverage.py de código nuevo. Se documenta como limitación, sin falsear ni excluir código.
+- SonarCloud en el análisis actual de PR: Quality Gate aprobado, cero incidencias nuevas y cero Security Hotspots. Las anotaciones históricas conocidas son T18 S3752 `AaJcohru7mhT4IzxbDfF` y T24 S3776 `AaJvyL7IbOyaJPKosJI3`; las correcciones se verificaron en pruebas/análisis actual, pero no se afirma cierre global por clave. Las incidencias de mantenibilidad identificadas por anotaciones T18 se simplificaron en los scripts/código señalados en el registro de Fase E.
+- La cobertura visual/capturas auténticas y el escenario integrado de 11 preparaciones se indexan en [RESULTADOS_T28.md](RESULTADOS_T28.md) y [RESULTADOS_I3.md](RESULTADOS_I3.md).
+
+La línea base, 38 h estimadas, fechas originales y Product Backlog de 48 elementos no se reescriben. El esfuerzo real acumulado sigue sin medirse y no se marca como completado todo el Product Backlog.

@@ -75,3 +75,19 @@ python manage.py runserver
 ~~~
 
 La configuración no usa SQLite. Para crear las tres cuentas ficticias de demostración ejecuta `python manage.py seed_i1_demo`; las contraseñas aleatorias solo se muestran al crearlas y nunca se guardan en el repositorio. Después ejecuta `python manage.py seed_i1_catalog` para cargar de forma idempotente dos materias primas ficticias y sus presentaciones; no sobrescribe valores divergentes. Login: `/accounts/login/`; pantalla protegida: `/acceso/prueba/`; catálogo: `/catalogo/` (Responsable de barra y Administración pueden consultar; solo Responsable puede modificar las materias y presentaciones activas); cierre de sesión mediante POST desde la pantalla protegida. El alcance integral de PB-022 sigue pendiente. Consulta [RESULTADOS_T5.md](docs/RESULTADOS_T5.md), [RESULTADOS_T6.md](docs/RESULTADOS_T6.md), [RESULTADOS_T9.md](docs/RESULTADOS_T9.md), [RESULTADOS_T10.md](docs/RESULTADOS_T10.md) y [RESULTADOS_T11.md](docs/RESULTADOS_T11.md) para los resultados y límites de cada verificación.
+
+
+## Reconciliación documental de I3 · 16/12/2026
+
+El encabezado y las secciones históricas de I1/I2 reflejan el estado en la fecha en que fueron redactados. A la fecha de esta actualización, T18–T27 están integradas/aceptadas según sus informes; T28 continúa abierta en PR #48 hasta revisión independiente final. I3 no se declara cerrada ni se afirma que los 48 elementos del Product Backlog estén completados. Se conservan las fechas y las 38 h de línea base; no se han inventado horas efectivas.
+
+Para un entorno limpio de demostración I1–I2/I3 se requiere PostgreSQL 17.12 y los pasos de la sección de instalación anterior. Una vez migrada la base, se pueden ejecutar los seeds sintéticos idempotentes en este orden:
+
+~~~sh
+python manage.py seed_i1_demo
+python manage.py seed_i1_catalog
+python manage.py seed_i2_initial_stock
+python manage.py seed_i2_demo
+~~~
+
+El flujo visual integrado de 11 preparaciones se crea con datos sintéticos aislados por el workflow [evidencias T28](.github/workflows/evidence-t28.yml); no reutiliza credenciales ni datos de un negocio. Consulta la [guía reproducible de demostración](docs/GUIA_DEMOSTRACION_I3.md), [RESULTADOS_I3.md](docs/RESULTADOS_I3.md), [RESULTADOS_T28.md](docs/RESULTADOS_T28.md) y la [matriz PT-I3](docs/AUDITORIA_INICIAL_T28.md).

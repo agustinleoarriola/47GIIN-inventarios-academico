@@ -5,8 +5,45 @@
 
 ```mermaid
 erDiagram
-    ORGANIZATION ||--o{ ORGANIZATION_MEMBERSHIP : authorizes
+    ORGANIZATION ||--o{ ORGANIZATION_MEMBERSHIP : scope
     USER ||--o{ ORGANIZATION_MEMBERSHIP : member
+    ORGANIZATION ||--o{ SUPPLIER : owns
+    ORGANIZATION ||--o{ RAW_MATERIAL : owns
+    ORGANIZATION ||--o{ RECIPE : owns
+    ORGANIZATION ||--o{ PREPARATION : records
+    ORGANIZATION ||--o{ INVENTORY_MOVEMENT : scopes
+    ORGANIZATION ||--o{ REPLENISHMENT_REQUEST : scopes
+    USER ||--o{ PREPARATION : bartender
+    USER ||--o{ INVENTORY_MOVEMENT : records
+    USER o|--o{ REPLENISHMENT_REQUEST : authors
+    USER o|--o{ REPLENISHMENT_REQUEST : reviews
+    USER o|--o{ REQUEST_EVENT : acts
+    USER ||--o{ ALERT_REVIEW : reviews
+    SUPPLIER o|--o{ COMMERCIAL_PRESENTATION : supplies
+    RAW_MATERIAL ||--o{ COMMERCIAL_PRESENTATION : packaged_as
+    RAW_MATERIAL }o--|| UNIT : base_unit
+    RAW_MATERIAL o|--o| COMMERCIAL_PRESENTATION : replenishment_presentation
+    RECIPE ||--|{ RECIPE_INGREDIENT : contains
+    RAW_MATERIAL ||--o{ RECIPE_INGREDIENT : ingredient
+    UNIT ||--o{ RECIPE_INGREDIENT : quantity_unit
+    RECIPE ||--o{ PREPARATION : prepared_as
+    PREPARATION ||--o{ PREPARATION_CONSUMPTION : snapshots
+    RECIPE_INGREDIENT ||--o{ PREPARATION_CONSUMPTION : source
+    RAW_MATERIAL ||--o{ PREPARATION_CONSUMPTION : consumed
+    UNIT ||--o{ PREPARATION_CONSUMPTION : base_unit
+    PREPARATION ||--o{ PREPARATION_REQUEST : idempotency
+    INVENTORY_MOVEMENT ||--o| PREPARATION_CONSUMPTION : movement
+    RAW_MATERIAL ||--o{ INVENTORY_MOVEMENT : ledger
+    UNIT ||--o{ INVENTORY_MOVEMENT : quantity_unit
+    RAW_MATERIAL ||--o{ REPLENISHMENT_REQUEST : requested_for
+    COMMERCIAL_PRESENTATION ||--o{ REPLENISHMENT_REQUEST : snapshot_of
+    UNIT ||--o{ REPLENISHMENT_REQUEST : base_unit
+    REPLENISHMENT_REQUEST ||--|{ REQUEST_EVENT : history
+    PREPARATION_CONSUMPTION o|--o{ REQUEST_EVENT : origin
+    REPLENISHMENT_REQUEST ||--o{ REPLENISHMENT_ALERT : approved_basis
+    PREPARATION_CONSUMPTION ||--o| REPLENISHMENT_ALERT : triggered_by
+    REPLENISHMENT_ALERT ||--o| ALERT_REVIEW : reviewed
+    REPLENISHMENT_REQUEST o|--o| ALERT_REVIEW : resulting_request
 ```
 
 ## Campos y relaciones reutilizados
@@ -65,3 +102,10 @@ La vía interna comprueba que la preparación coincide con el contexto activo de
 AlertReview registra una sola decisión por alerta, con Responsable, fecha y referencia opcional a una solicitud separada. El gestor histórico y el disparador PostgreSQL protegen la decisión frente a actualización y borrado. La revisión bloquea primero la materia, siguiendo el orden de T22. Una decisión explícita puede archivar la alerta o iniciar una Pendiente. En el segundo caso se comprueban configuración, saldo actual y todas las cantidades aprobadas. Se redondea únicamente la necesidad residual, se rechaza una cantidad superior a la mostrada en la alerta y se bloquea el alta si ya hay una Pendiente. La decisión y la eventual solicitud se confirman juntas. El reenvío de una revisión confirmada conserva el resultado anterior.
 
 La consulta desde la organización incluye solicitudes, historial y alertas. Administración tiene lectura, Responsable puede revisar y Bartender carece de acceso. La actualización automática y sus eventos reutilizan T21/T22.
+
+
+## Diagrama ER consolidado al cierre técnico de I3 (16/12/2026)
+
+El diagrama reemplaza como referencia vigente al esquema parcial inicial; conserva el historial textual de cada tarea. Los campos específicos, restricciones PostgreSQL, instantáneas y límites de protección ORM continúan descritos en sus secciones T18–T23. `Unit` almacena dimensión y factor de conversión; no hay una entidad independiente de equivalencias. El actor es opcional donde la autoría de sistema es válida. El informe de stock y el indicador son consultas derivadas y no añaden entidades ni fuentes de saldo.
+
+La relación de `PREPARATION_REQUEST` conserva la idempotencia de I2; `PREPARATION_CONSUMPTION` enlaza una vez al movimiento generado; eventos y alertas apuntan a consumos persistidos. Las referencias de presentación/proveedor y las bajas lógicas no eliminan la historia.

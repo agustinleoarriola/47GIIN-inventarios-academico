@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - '.github/workflows/evidence-i1.yml'
+      - 'README.md'
+      - 'docs/AUDITORIA_INICIAL_T28.md'
+      - 'docs/MODELO_DATOS_I3.md'
+      - 'docs/MATRIZ_ROLES.md'
+      - 'docs/SPRINT_3.md'
+      - 'docs/TRAZABILIDAD_Y_CALIDAD_I3.md'
       - 'apps/**'
   workflow_dispatch:
 

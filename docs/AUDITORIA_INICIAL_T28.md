@@ -82,3 +82,8 @@ La revisión de Fase E conserva la matriz de 14 PT-I3 anterior y añade evidenci
 Se corrigió además el entorno de evidencia, que no servía estáticos con DJANGO_DEBUG=false; los servidores efímeros usan runserver --insecure y comprueban la carga de CSS. Es un cambio exclusivo de los workflows de prueba. No se alteró configuración de producción, reglas de negocio, permisos ni datos.
 
 Los resultados completos, links y límites están en [RESULTADOS_T28.md](RESULTADOS_T28.md). T28 permanece abierta; fase F no iniciada ni I3 cerrada.
+
+
+## Reconciliación de la matriz tras Fase F
+
+La matriz inicial sigue conservada como registro de trabajo. Los pendientes visuales de PT-I3-10 y PT-I3-11 quedan cubiertos por el recorrido T28: informe de movimientos filtrado, stock bajo e indicador en pantallas escritorio/móvil con CSS servido y enlaces de navegación. La limitación de importación de cobertura de SonarCloud y el estado de hallazgos históricos se describen en RESULTADOS_T28.md. La tabla de resultados final por cada PT-I3, con commit y prueba específica, está en RESULTADOS_I3.md.
