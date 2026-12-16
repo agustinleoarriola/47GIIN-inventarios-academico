@@ -138,3 +138,5 @@ Validación T26 sobre 5dabc7c: 187/187 pruebas PostgreSQL 17.12; dos específica
 ## T27 · Interfaz y navegación
 
 Respuesta a la observación docente aprobada el 10/12/2026: recursos CSS comunes, navegación por rutas nombradas y acceso al contenido. Se preservan las comprobaciones server-side. Validación integrada pendiente. Auditoría visual completa, accesibilidad y evidencias antes/después continúan en T28.
+
+Validación T27 sobre c4f6d25013bae659c71ba6279186ea8f80d3e108: 187 pruebas PostgreSQL 17.12 superadas; Django check y migraciones satisfactorios; regresión Playwright y SonarCloud aprobados. Evidencia visual existente corresponde a I1. Validación integral de interfaz, accesibilidad y recorridos completos se reserva para T28.
