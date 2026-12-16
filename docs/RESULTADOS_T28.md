@@ -146,3 +146,16 @@ Hallazgos históricos identificados y tratados en la rama: T18 python:S3752 señ
 El detalle por cada PT-I3, los checks, los enlaces y los límites queda en [RESULTADOS_I3.md](RESULTADOS_I3.md). La matriz inicial, los estados antiguos, los registros T18–T27 y las fases anteriores de T28 se conservan; este apartado prevalece para la validación final de 16/12/2026.
 
 T28/PR #48 permanece abierta para revisión independiente. No se integra la PR #48, no se cierra la issue #35 ni se declara cerrado I3. Las 38 h estimadas y las fechas originales se conservan; las horas efectivas acumuladas no se midieron. No se afirma que los 48 elementos del Product Backlog estén completados.
+
+
+## Revalidación final sobre la corrección documental · 16/12/2026
+
+Se corrigió la atribución de la anotación histórica para separar accesibilidad de python:S3752 (métodos HTTP). El commit [4d7a8599bff48338324fb68adca4bf6001552a49](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/commit/4d7a8599bff48338324fb68adca4bf6001552a49) contiene documentación; el código funcional permanece en 9eea642.
+
+Los workflows volvieron a ejecutar la validación del árbol corregido:
+- [CI integrada 49802266317](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266317): **194/194 en 47,146 s**, PostgreSQL 17.12 desde base vacía, migraciones/checks correctos y sin migraciones pendientes. Repite el reporte coverage.py: **95 % combinado de sentencias y ramas** (4.913 sentencias, 172 no cubiertas, 622 ramas, 94 parciales), XML artifact [17003405041](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266317/artifacts/17003405041).
+- [Playwright visual I1 49802266123](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266123) satisfactorio, capturas [16999349994](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266123/artifacts/16999349994).
+- [Playwright integrado I3 49802266328](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266328) satisfactorio, 13 capturas auténticas [17001886469](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/actions/runs/49802266328/artifacts/17001886469). Se repitió el escenario de 11 preparaciones con 12 movimientos, saldo 1.230 ml, solicitud/alerta de 700 ml, una fila de stock bajo, indicador 1 y tres denegaciones server-side a Bartender.
+- [SonarCloud 153437505314](https://github.com/agustinleoarriola/47GIIN-inventarios-academico/runs/153437505314): Quality Gate aprobado, 0 incidencias nuevas, 0 aceptadas y 0 Security Hotspots. Sonar sigue mostrando 0,0 % de cobertura de código nuevo por análisis automático sin importación del XML.
+
+Estos son los resultados más recientes y prevalecen para la validación de Fase F. La edición de los informes finales posterior a la revalidación es exclusivamente documental.
