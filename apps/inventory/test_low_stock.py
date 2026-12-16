@@ -128,6 +128,77 @@ class LowStockReportTests(LowStockFixtureMixin,TransactionTestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["request"].pk, approved_latest.pk)
 
+    def test_report_snapshot_stays_consistent_during_concurrent_write(self):
+        self.movement("1000", "t25:report-snapshot:initial", self.boundary)
+        recipe = Recipe.objects.create(organization=self.org, code="low-snapshot", name="Receta instantánea")
+        RecipeIngredient.objects.create(recipe=recipe, raw_material=self.boundary, quantity=Decimal("1"), unit=self.ml)
+        preparation = register_preparation(organization=self.org, actor=self.bartender, recipe_id=recipe.pk, produced_quantity=1, idempotency_key=uuid4())
+        consumption_id = preparation.consumptions.get(material=self.boundary).pk
+        self.configure(minimum="1000", target="2000", material=self.boundary)
+        self.assertEqual(stock_balance(organization=self.org, material=self.boundary), Decimal("999.000000"))
+        self.assertFalse(ReplenishmentRequest.objects.filter(material=self.boundary).exists())
+        snapshot_read = Event()
+        writer_finished = Event()
+        backend_pids = {}
+        original_balance = stock_balance
+
+        def pause_after_balance(**kwargs):
+            value = original_balance(**kwargs)
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_backend_pid()")
+                backend_pids["report"] = cursor.fetchone()[0]
+            snapshot_read.set()
+            if not writer_finished.wait(timeout=20):
+                raise AssertionError("La escritura concurrente no terminó durante el informe.")
+            return value
+
+        def read_report():
+            close_old_connections()
+            try:
+                client = Client()
+                client.force_login(self.responsable)
+                response = client.get(self.url())
+                rows = [row for row in response.context["rows"] if row["material"].pk == self.boundary.pk]
+                self.assertEqual(len(rows), 1)
+                row = rows[0]
+                return response.status_code, row["balance"], row["material"].minimum_stock, row["request"].pk if row["request"] else None
+            finally:
+                close_old_connections()
+
+        def write_concurrently():
+            close_old_connections()
+            try:
+                if not snapshot_read.wait(timeout=20):
+                    raise AssertionError("El informe no estableció su instantánea antes de la escritura.")
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    backend_pids["writer"] = cursor.fetchone()[0]
+                with transaction.atomic():
+                    material = RawMaterial.objects.get(pk=self.boundary.pk)
+                    material.minimum_stock = Decimal("999.000000")
+                    material.target_stock = Decimal("2000.000000")
+                    material.replenishment_presentation = self.boundary_pack
+                    material.save()
+                    record_movement(organization=self.org, material=material, actor=self.responsable, quantity=Decimal("1.000000"), movement_type=InventoryMovement.MovementType.IN, source_reference="t25:report-snapshot:concurrent")
+                    request = create_request(organization_id=self.org.pk, material_id=material.pk, presentation_id=self.boundary_pack.pk, quantity=Decimal("1.000000"), consumption_id=consumption_id, actor=self.responsable)
+                return request.pk
+            finally:
+                writer_finished.set()
+                close_old_connections()
+
+        with patch("apps.inventory.views.stock_balance", side_effect=pause_after_balance):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                report_future = pool.submit(read_report)
+                write_future = pool.submit(write_concurrently)
+                report_result = report_future.result(timeout=30)
+                request_id = write_future.result(timeout=30)
+        self.assertEqual(len(set(backend_pids.values())), 2)
+        self.assertEqual(report_result, (200, Decimal("999.000000"), Decimal("1000.000000"), None))
+        self.boundary.refresh_from_db()
+        self.assertEqual(self.boundary.minimum_stock, Decimal("999.000000"))
+        self.assertEqual(stock_balance(organization=self.org, material=self.boundary), Decimal("1000.000000"))
+        self.assertTrue(ReplenishmentRequest.objects.filter(pk=request_id, material=self.boundary).exists())
+
 class LowStockConsistencyTests(LowStockFixtureMixin,TransactionTestCase):
     reset_sequences=True
     def test_two_connections_keep_snapshot_consistent(self):
