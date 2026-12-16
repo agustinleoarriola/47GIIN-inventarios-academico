@@ -1,7 +1,7 @@
 # RESULTADOS_I3.md — Balance técnico y verificación final
 
 **Iteración:** I3 · línea base original: 10–23/12/2026 · **estimación conservada:** 38 h · **horas efectivas:** no medidas, por lo que no se calcula una desviación cuantitativa.  
-**Estado de entrega:** T28 aceptada independientemente y PR #48 integrada. Cierre técnico de I3 registrado el 16/12/2026 tras validación posintegración. La regularización de estado de T28 en GitHub Projects está pendiente por falta de acceso al tablero. El Product Backlog conserva 48 elementos; no se afirma que todos estén completados. El Product Backlog conserva sus 48 elementos; no se afirma que todos estén completados.
+**Estado de entrega:** T28 aceptada independientemente y PR #48 integrada. Cierre técnico de I3 registrado el 16/12/2026 tras validación posintegración. La regularización de estado de T28 en GitHub Projects está pendiente por falta de acceso al tablero. El Product Backlog conserva sus 48 elementos; no se afirma que todos estén completados.
 
 ## Commits y entorno validado
 
@@ -61,7 +61,7 @@ Las filas PT-I3-10 y PT-I3-11 ahora cuentan con evidencia específica de navegad
 
 | Criterio documentado en Sprint 3 | Evaluación Fase F |
 |---|---|
-| Criterios obligatorios de tarea verificados y resultados documentados | Evidencia técnica registrada para T18–T28; aceptación independiente final de T28 pendiente, por lo que no se cierra la tarea. |
+| Criterios obligatorios de tarea verificados y resultados documentados | Evidencia técnica y aceptación independiente final de T28 registradas; PR #48 integrada e issue #35 cerrada. La regularización de Projects queda pendiente. |
 | Compatibilidad, migraciones y datos I1/I2 | Base nueva migrada; pruebas de compatibilidad y preservación de datos sintéticos pasan. Sin restauración de un dump real, que está fuera del alcance académico. |
 | Autorización server-side y aislamiento organizativo | Suite y recorridos de perfiles pasan; acceso directo denegado según matriz. |
 | Decimal, unidades, límites y redondeo | Suite de configuración/reposición/consumos pasa; NUMERIC y Decimal conservados. |
@@ -72,16 +72,16 @@ Las filas PT-I3-10 y PT-I3-11 ahora cuentan con evidencia específica de navegad
 | Modelo ER, roles, trazabilidad, README y evidencias | Actualizados/preservados en PR #48; commits y artefactos indexados. |
 | Datos exclusivamente ficticios | Los tests y el recorrido usan datos sintéticos; no se incorporaron datos de un negocio. |
 | Horas reales observadas | No evaluable: no existe registro medido de esfuerzo efectivo. Se conservan las 38 h estimadas sin inventar horas ni desviación numérica. |
-| Aceptación independiente y estado de cierre | Pendientes de aceptación final; issue #35/PR #48 no se cierran y Projects no se presenta como actualizado. |
+| Aceptación independiente y estado de cierre | Aceptación favorable, PR #48 integrada e issue #35 cerrada; T28 → Done en Projects pendiente de acceso al tablero. |
 
-La Definition of Done está técnicamente respaldada excepto el registro de esfuerzo medido y la aceptación final externa; por ello este documento presenta el cierre como **propuesto**, no como completado.
+La Definition of Done queda satisfecha en los criterios técnicos y de aceptación. Las horas efectivas no fueron medidas y por ello no se calcula desviación; la actualización T28 → Done en GitHub Projects queda pendiente de regularización administrativa. El cierre técnico de I3 está registrado, sin declarar completos los 48 elementos del Product Backlog.
 
 ## Balance técnico, desviaciones y retrospectiva
 
 - **Alcance:** se completa el sistema académico I3 a través de T18–T28 dentro de sus historias aprobadas. Se conservan limitaciones funcionales documentadas (por ejemplo, los módulos I1/I2 que aún dependen de la organización demo); no se adelantan compras, recepción, precios ni facturación.
 - **Desviación de calendario/esfuerzo:** no puede cuantificarse el esfuerzo real porque no se midieron horas. No se modifica la línea base 10–23/12/2026, las estimaciones originales ni las 38 h; no se infiere que la planificación se cumpliera por duración de las Actions.
 - **Lecciones:** las verificaciones deben ejecutarse en una base PostgreSQL real desde estado limpio; fixtures y limpieza transaccional necesitan reflejar triggers históricos; la evidencia de navegador debe confirmar la carga efectiva de CSS; una fotografía de cobertura de Sonar no equivale al reporte coverage.py; conservar matrices históricas y añadir reconciliaciones fechadas evita perder trazabilidad.
-- **Pendientes:** revisión independiente final de PR #48; evaluación de Projects cuando corresponda; configuración administrativa de SonarCloud si se desea importar coverage.xml y conocer el estado global por clave de incidencias históricas. Ninguno se simula como hecho.
+- **Pendientes residuales:** regularizar/verificar T28 → Done en GitHub Projects; revisar las 19 incidencias que Sonar cuenta como nuevas en main, porque el detalle no fue accesible y no se atribuyen a T28; configuración administrativa de SonarCloud para importar coverage.xml. No se simula ninguno como hecho.
 
 
 ## Fase G — Aceptación, integración y cierre técnico · 16/12/2026
