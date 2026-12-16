@@ -40,10 +40,10 @@ BASE_URL = "http://127.0.0.1:8000"
 OUTPUT = Path(os.environ.get("T18_EVIDENCE_DIR", "evidencias-t18"))
 OUTPUT.mkdir(parents=True, exist_ok=True)
 RESULTS: list[dict[str, object]] = []
-ORGANIZATION_UPDATE_ROUTE = ORGANIZATION_UPDATE_ROUTE
-ORGANIZATION_DETAIL_ROUTE = ORGANIZATION_DETAIL_ROUTE
-PROTECTED_TEST_ROUTE = PROTECTED_TEST_ROUTE
-T18_REVIEW_NAME = T18_REVIEW_NAME
+ORGANIZATION_UPDATE_ROUTE = "access:organization_update"
+ORGANIZATION_DETAIL_ROUTE = "access:organization_detail"
+PROTECTED_TEST_ROUTE = "access:protected_test"
+T18_REVIEW_NAME = "Barra Central · revisión T18"
 
 
 def record(name: str, **details: object) -> None:

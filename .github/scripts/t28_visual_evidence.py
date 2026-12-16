@@ -18,6 +18,9 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from playwright.sync_api import expect, sync_playwright
 
+REQUESTS_ALERTS_LINK = "Solicitudes y alertas"
+APPROVE_REQUEST_BUTTON = "Aprobar solicitud"
+
 from apps.access.models import Organization
 from apps.catalog.models import CommercialPresentation, RawMaterial
 from apps.inventory.models import InventoryMovement
@@ -124,21 +127,21 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     login(bartender, BASE, "i1_bartender", credentials["i1_bartender"])
     expect(bartender.get_by_role("heading", name="Registrar preparación")).to_be_visible()
     submit_preparation(bartender, "Cóctel de la casa")
-    click_link(manager, "Solicitudes y alertas")
+    click_link(manager, REQUESTS_ALERTS_LINK)
     pending_heading = manager.locator("main section h2").first.inner_text()
     pending_id = int(pending_heading.split("·", 1)[0].replace("Solicitud", "").strip())
     expect(manager.get_by_role("heading", name=f"Solicitud {pending_id} · {material.name}")).to_be_visible()
-    expect(manager.get_by_role("button", name="Aprobar solicitud")).to_be_visible()
-    manager.get_by_role("button", name="Aprobar solicitud").click()
+    expect(manager.get_by_role("button", name=APPROVE_REQUEST_BUTTON)).to_be_visible()
+    manager.get_by_role("button", name=APPROVE_REQUEST_BUTTON).click()
     manager.wait_for_load_state("networkidle")
     expect(manager.locator("main section").first).to_contain_text("Aprobada")
 
-    for index in range(10):
+    for _ in range(10):
         submit_preparation(bartender, "Cóctel de la casa", another=True)
     reports["preparaciones"] = 11
     reports["movimientos_filtrados_esperados"] = 12
 
-    click_link(manager, "Solicitudes y alertas")
+    click_link(manager, REQUESTS_ALERTS_LINK)
     overview_text = manager.locator("main").inner_text()
     alert_match = re.search(r"Alerta (\d+)", overview_text)
     if not alert_match:
@@ -197,10 +200,10 @@ def integrated_flow(browser, credentials, organization, material, presentation):
     admin = browser.new_page(viewport=desktop, device_scale_factor=1)
     login(admin, BASE, "i1_administracion", credentials["i1_administracion"])
     enter_organization_home(admin)
-    for link_name in ("Solicitudes y alertas", "Movimientos", "Stock bajo", "Indicador"):
+    for link_name in (REQUESTS_ALERTS_LINK, "Movimientos", "Stock bajo", "Indicador"):
         click_link(admin, link_name)
         expect(admin.locator("main")).to_be_visible()
-        expect(admin.get_by_role("button", name="Aprobar solicitud")).to_have_count(0)
+        expect(admin.get_by_role("button", name=APPROVE_REQUEST_BUTTON)).to_have_count(0)
         expect(admin.get_by_role("button", name="Revisar sin iniciar solicitud")).to_have_count(0)
     click_link(admin, "Configuración de reposición")
     click_link(admin, material.name)
